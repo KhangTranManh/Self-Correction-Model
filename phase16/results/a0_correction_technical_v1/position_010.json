@@ -1,0 +1,116 @@
+{
+  "bank_local_near_duplicate": {
+    "bank_local_automated_status": "passed",
+    "frozen_component_size": 1,
+    "manual_cross_history_status": "pending",
+    "maximum_other_similarity": 0.00819672131147541,
+    "method": "token_5gram_jaccard",
+    "threshold": 0.8,
+    "top_ten_sha256": "93631f35bb2c9a22f06da16111497f977c7b67d1d56ea527869b959706d101c7"
+  },
+  "claims": {
+    "gpu_used": false,
+    "pool_certified": false,
+    "protected_data_opened": false,
+    "training_authorized": false
+  },
+  "contract": {
+    "case_sensitive": true,
+    "extra_robustness": "invalid JSON types rejected; primary residual is on strings",
+    "invalid_input_response": "Not a character",
+    "mapping_derived_from": "six explicit pairs in frozen prompt",
+    "valid_keys": 6
+  },
+  "correction_admitted": false,
+  "family_id": "taco-nd-68cd70a16d1b5217adbe",
+  "history": {
+    "fresh_unprotected_screen": {
+      "file_count": 286,
+      "keyword_hits": [],
+      "method": "source-specific keyword search only; not full semantic history review",
+      "parse_errors": [],
+      "phase_scope": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "source_manifest_sha256": "c69c7d20df10e8e5949e4dc2cee09ccf5e22b5297102b50d0b1af79cd3399ddd"
+    },
+    "full_semantic_history_review": "pending",
+    "prior_exact_scan_hit": false,
+    "protected_and_reserved_overlap_clearance": "pending"
+  },
+  "human_approval": "pending",
+  "independent_verification": {
+    "dataset_solutions_used": false,
+    "expected_sha256": "84b8abfe3fc17e689595be4508ef0179841abf4e6f03061d08d1a9106fddc3d9",
+    "extra_invalid_json_type_count": 11,
+    "input_sha256": "63795971742aa8a37f757e06b17061cacc3ec442f68248abe07db429ac93c202",
+    "invalid_string_count": 3124,
+    "mutant_fail_counts": {
+      "always_rejects": 6,
+      "casefolds_names": 794,
+      "prefixes_fallback": 3124,
+      "strips_whitespace": 48
+    },
+    "oracles": [
+      "dictionary_lookup",
+      "linear_pair_search"
+    ],
+    "published_test_values_used": false,
+    "string_case_count": 3130,
+    "valid_name_count": 6,
+    "validation_inputs_saved_in_candidate": false
+  },
+  "item_id": "taco_train_16524",
+  "position": 10,
+  "recovery": {
+    "idempotent": true,
+    "matches_frozen_recovered_code": true,
+    "status": "accepted"
+  },
+  "review_sha256": "4ae1376949c9b374e124e517d96b80e49f70bc2d1cef7c6fbe0bb6078c41ef55",
+  "sandbox": {
+    "corrected": {
+      "actual_sha256": "84b8abfe3fc17e689595be4508ef0179841abf4e6f03061d08d1a9106fddc3d9",
+      "all_correct": true,
+      "callable_shape": "top_level",
+      "match_count": 3130,
+      "status": "completed",
+      "test_count": 3130
+    },
+    "corrected_extra_invalid_types": {
+      "actual_sha256": "260fa756bde03b2edacf48a262062d9fd383ba2eee7ddb2171ad4136532fbc1a",
+      "all_correct": true,
+      "callable_shape": "top_level",
+      "match_count": 11,
+      "status": "completed",
+      "test_count": 11
+    },
+    "deterministic_reruns": true,
+    "original": {
+      "actual_sha256": "b2be19ec659ef70edd0659a7b2080d00397c196f7b51e30c9272ef5f80f76441",
+      "all_correct": false,
+      "callable_shape": "top_level",
+      "match_count": 6,
+      "status": "completed",
+      "test_count": 3130
+    }
+  },
+  "schema_version": "p16_a0_correction_technical_review_v1",
+  "source": {
+    "bank_sha256": "1a5334e86e8904a35aa4d04234480057523c801104ce991b6b1c1b237e19a352",
+    "inventory_sha256": "00743b1561a4c0e632ca2020c91e7a1c891e6d9e75af28b3ff04ad7edc6be377",
+    "recovered_output_sha256": "faba03c572037061b6fe2e1698e7a83a32f26f56637b8c895530a5319976a595",
+    "source_file_sha256": {
+      "candidates/position_010_v1/candidate.json": "076468fc34e5b41b492d9b07daec722057c65c796403fb5fe013545b1f5957e7",
+      "candidates/position_010_v1/correction.py": "2945990df38d25e2dd634fd74182726aeebd4c77808183f1f1824ab33edb9a37",
+      "results/a0_existing_history_evidence_v1.json": "2fe9d122e6f8d35a3d1e511e81083107b9d7a4efa26bb4431c7328c7e6202964",
+      "scripts/audit_a0_cpu_review_batch1.py": "4c56207a0ffe7534eb42c877c5f3fe077c44e65429ecaaa1fd15915123d5b8a2",
+      "scripts/colab_a0_discovery.py": "ea410e1ae18bc255b1b69693ab76cbd565960beffab631733d3f4296d1515885",
+      "scripts/verify_a0_position010_correction.py": "c2300a31d4f0581c0f9de2ddd4d84657df451b8dab2b46a979dcf14ff64ccf16"
+    }
+  },
+  "status": "technically_verified_draft_pending_history_and_human_review"
+}

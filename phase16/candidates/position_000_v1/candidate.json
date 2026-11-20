@@ -1,0 +1,16 @@
+{
+  "schema_version": "p16_correction_draft_v1",
+  "position": 0,
+  "item_id": "taco_train_14050",
+  "family_id": "taco-nd-f8c41954dae0b14ea76c",
+  "prompt_sha256": "aff07909c821f27932d63e9c8c2d425a3995fcb1feb28e2e7df21c3101bc8090",
+  "corrected_code_file": "correction.py",
+  "error_family": "nested_delimiter_state_loss",
+  "explanation": "A boolean loses the outer group's state when an inner closing parenthesis is encountered. Track the number of currently open parentheses and preserve a letter or space only when that count is zero.",
+  "applicability": "Remove parenthesized contents from strings containing letters, spaces and balanced, possibly nested parentheses.",
+  "boundary": "Unbalanced input is outside this correction's verified domain. Do not use this rule for tasks that preserve parenthesized contents, or parsers with quoted or escaped delimiters.",
+  "approval_status": "pending",
+  "eligibility_status": "excluded_for_semantic_history_overlap",
+  "exclusion_evidence": "Phase 1/3 mbpp_train_640 asks to remove the parenthesis area in a string; conservatively treat it as the same task family despite different wording/interface.",
+  "correction_admitted": false
+}

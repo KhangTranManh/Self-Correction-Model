@@ -1,0 +1,55 @@
+{
+  "attempt_file_sha256": "2b92e669f6e7d1e50430c1c9c87fc7721980b41fd7b1342efae4893e7d75bbf2",
+  "diagnostic": "Existing served model: gemma-4-12b-it-qat-w4a16-ct\n",
+  "position": 44,
+  "remote_exit_status": 0,
+  "result": {
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": null,
+            "audio": null,
+            "content": "```python\ndef search_substr(full_text, search_text, allow_overlap=True):\n    if not search_text:\n        return 0\n    \n    count = 0\n    start_index = 0\n    \n    while True:\n        index = full_text.find(search_text, start_index)\n        if index == -1:\n            break\n        \n        count += 1\n        if allow_overlap:\n            start_index = index + 1\n        else:\n            start_index = index + len(search_text)\n            \n    return count\n```",
+            "function_call": null,
+            "reasoning": null,
+            "refusal": null,
+            "role": "assistant"
+          },
+          "routed_experts": null,
+          "stop_reason": 106,
+          "token_ids": null,
+          "weight_versions": null
+        }
+      ],
+      "created": 1794883308,
+      "ec_transfer_params": null,
+      "id": "chatcmpl-b32d5272573bc296",
+      "kv_transfer_params": null,
+      "metrics": null,
+      "model": "gemma-4-12b-it-qat-w4a16-ct",
+      "object": "chat.completion",
+      "prompt_logprobs": null,
+      "prompt_text": null,
+      "prompt_token_ids": null,
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+      "usage": {
+        "completion_tokens": 139,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 270,
+        "prompt_tokens_details": null,
+        "total_tokens": 409
+      }
+    },
+    "selected_model": "gemma-4-12b-it-qat-w4a16-ct",
+    "served_models": [
+      "gemma-4-12b-it-qat-w4a16-ct"
+    ]
+  }
+}

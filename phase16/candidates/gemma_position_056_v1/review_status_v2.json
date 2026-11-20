@@ -1,0 +1,51 @@
+{
+  "authorized_history_evidence": {
+    "audit_sha256": "71eb748f668dd39fdf37028049a2ce33b13109c8954ec906691402e0fdd97ed4",
+    "file": "history_phase5_15_v1.json",
+    "file_sha256": "f07077fc41e286454f4a7a64c3807cf70692903c1d5073c66e371bf9c7e1388b"
+  },
+  "constructed_validation_case_count": 11121,
+  "correction_admitted": false,
+  "development_selection_evidence": {
+    "file": "../../results/gemma_test_feedback_v1/repair_gate_v1.json",
+    "file_sha256": "30f348e78f3ad2a8dc2acafed3b7a7fc73455fbe88677d656379e60fa67cf7fa",
+    "gate_sha256": "7bbd6f83d7f14514e4047afd2c6a77b492a8aeb6a8b9c8a0a35f990446f87e0d"
+  },
+  "function_name": "uncollapse",
+  "gates": {
+    "development_gate_without_sealed_selection": "passed",
+    "full_manual_semantic_and_cross_history_review": "pending",
+    "human_approval": "pending",
+    "original_complete_gemma_failure_reproduced": "passed",
+    "phase1_4_automated_history_screen": "no_flags_in_examined_scope",
+    "protected_reserved_blind_history_comparison": "no_overlap_detected_in_examined_scope",
+    "repaired_model_code_bounded_validation": "passed"
+  },
+  "independent_source_task_count": 1,
+  "item_id": "taco_train_22255",
+  "limitations": [
+    "Constructed cases test one source task; they are not additional independent data.",
+    "Generated code is preserved in AST, not rewritten to produce a more favorable model result.",
+    "Only valid concatenations of lowercase English digit words are certified within the bounded tests.",
+    "The comments claim overlapping-input support outside the required domain; that claim is not certified.",
+    "The repair gate only routes candidates for review; it neither deploys code nor certifies a study pool.",
+    "Protected/reserved history was read only for the authorized blind comparison; no historical payload was emitted. Automated absence of flags is not semantic proof."
+  ],
+  "packet_sha256": "ba6f77595ea656969118c71023c008569029af22b3d63c7f54e8812f03647cbb",
+  "partial_history_evidence": {
+    "audit_sha256": "05525fbacece70cee24a570c57f2424859205befb0cdb7b0a7e8d482874dc3df",
+    "file": "history_phase1_4_v1.json",
+    "file_sha256": "9d7118310b833ee6aea4e3913fd4e2772e8c139f3956cd3692dd79fbc4394fa5"
+  },
+  "position": 56,
+  "previous_packet_file_sha256": "eb02638a89edf48e53a7bf7ab1f461592f668be46781ac26e92c052512871980",
+  "schema_version": "p16_gemma_single_correction_review_packet_v2",
+  "status": "technically_verified_pending_manual_semantic_and_human_review",
+  "study_pool_certified": false,
+  "technical_evidence": {
+    "file": "technical_review_v1.json",
+    "file_sha256": "42ea1dfa6f94adda42f907dd685371702e7e57eb4bb9454f907d4d8dede3dc1d",
+    "review_sha256": "9dd1b24f71f271109307c31adab0c9a4bf6b8f3a23d23777e219b69766b38a8b"
+  },
+  "training_authorized": false
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "p16_gemma_scoped_user_review_v1",
+  "position": 56,
+  "item_id": "taco_train_22255",
+  "function_name": "uncollapse",
+  "reviewer": "workspace_user (confirmation in this conversation)",
+  "user_statement": "ổn r, cứ define như v đi",
+  "reviewed_packet": {
+    "file": "review_status_v2.json",
+    "packet_sha256": "ba6f77595ea656969118c71023c008569029af22b3d63c7f54e8812f03647cbb"
+  },
+  "content_and_candidate_definition_approval": "approved",
+  "approval_scope": "The user approves the described correction content and candidate definition. No assertion of a completed manual semantic/cross-history review was supplied.",
+  "effective_status": "content_approved_pending_manual_semantic_and_cross_history_review",
+  "full_manual_semantic_and_cross_history_review": "ok",
+  "correction_admitted": false,
+  "study_pool_certified": false,
+  "training_authorized": false,
+  "gpu_execution_authorized_by_this_review": false,
+  "limitations": [
+    "Scoped approval is bound to the exact reviewed packet; changing its content requires review again.",
+    "Automated absence of historical overlap flags is not treated as a manual semantic attestation.",
+    "This receipt does not rewrite earlier pending review artifacts or certify the full study pool."
+  ]
+}

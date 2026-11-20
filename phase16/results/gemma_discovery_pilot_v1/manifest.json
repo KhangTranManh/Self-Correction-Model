@@ -1,0 +1,646 @@
+{
+  "decision": "Find at least one reproducible Gemma failure on valid contract inputs; otherwise expand the development sample, not claim improvement.",
+  "limits": [
+    "Qwen-error-enriched convenience sample, not representative model accuracy.",
+    "One generation per task; no across-generation repeatability measured.",
+    "Historical semantic clearance and correction approval remain pending.",
+    "No protected tasks, training, or rules in inference requests."
+  ],
+  "model": "gemma-4-12b-it-qat-w4a16-ct",
+  "schema_version": "p16_gemma_discovery_pilot_manifest_v1",
+  "selection": "First five worklist positions excluding 0,10,392,398; frozen before Gemma outcomes.",
+  "source_file_sha256": {
+    "audit_a0_cpu_review_batch2.py": "286b1c31310d93900cb648740f8e5f3a052fc70d546f483a34eeac5e7d177397",
+    "audit_a0_cpu_review_batch3.py": "73ed828de5e14e2bffbcc8b78e70e59b9009ef4a073e30aa2d1a9a9dc11c34a7",
+    "audit_a0_cpu_review_batch4.py": "a1307e956f0f0fd0d7bdb3d5a3e3319fe7eeceebecf7adafdfe5738bba0438cd",
+    "run_gemma_discovery_pilot.py": "471aa2fbac3928cfa1fc77952e3b7ffb7d01095b13946611104d25f56e1d7054"
+  },
+  "tasks": [
+    {
+      "family_id": "taco-nd-98b987beeaed258df693",
+      "function_name": "transpose",
+      "item_id": "taco_train_24349",
+      "position": 6,
+      "prompt_sha256": "9f34fb46c118958d0d37fcf677ae00fdf2d9892f314418d6088985be0a3f00d9",
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 768,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\n",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nYou are to write a function to transpose a guitar tab up or down a number of semitones. The amount to transpose is a number, positive or negative. The tab is given as an array, with six elements for each guitar string (fittingly passed as strings). Output your tab in a similar form.\n\nGuitar tablature (or 'tab') is an alternative to sheet music, where notes are replaced by fret numbers and the five lines of the staff are replaced by six lines to represent each of the guitar's strings. It is still read from left to right like sheet music, and notes written directly above each other are played at the same time.\n\nFor example, Led Zeppelin's Stairway to Heaven begins:\n```\ne|-------5-7-----7-|-8-----8-2-----2-|-0---------0-----|-----------------|\nB|-----5-----5-----|---5-------3-----|---1---1-----1---|-0-1-1-----------|\nG|---5---------5---|-----5-------2---|-----2---------2-|-0-2-2-----------|\nD|-7-------6-------|-5-------4-------|-3---------------|-----------------|\nA|-----------------|-----------------|-----------------|-2-0-0---0--/8-7-|\nE|-----------------|-----------------|-----------------|-----------------|\n```\nTransposed up two semitones, it would look like this:\n```\ne|-------7-9-----9-|-10-----10-4-----4-|-2---------2-----|------------------|\nB|-----7-----7-----|----7--------5-----|---3---3-----3---|-2-3-3------------|\nG|---7---------7---|------7--------4---|-----4---------4-|-2-4-4------------|\nD|-9-------8-------|-7---------6-------|-5---------------|------------------|\nA|-----------------|-------------------|-----------------|-4-2-2---2--/10-9-|\nE|-----------------|-------------------|-----------------|------------------|\n```\nNote how when the 8th fret note on the top string in bar 2 gets transposed to the 10th fret, extra '-' are added on the other strings below so as to retain the single '-' that originally separated that beat (i.e. column) from the following note – fret 7 on the B string.\n\nEach beat must retain at least one '-' separator before the next, to keep the tab legible. The inputted test tabs all obey this convention.\n\nElectric guitars usually have 22 frets, with the 0th fret being an open string. If your fret numbers transpose to either negative values or values over 22, you should return 'Out of frets!' (and probably detune your guitar).\n\nTests include some randomly generated guitar tabs, which come with no guarantee of musical quality and/or playability...!\n\nRequired callable name: transpose\n\nStarter interface:\ndef transpose(amount, tab):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "tests": [
+        {
+          "args": [
+            2,
+            [
+              "e|-5-|",
+              "B|---|",
+              "G|---|",
+              "D|---|",
+              "A|---|",
+              "E|---|"
+            ]
+          ],
+          "expected": [
+            "e|-7-|",
+            "B|---|",
+            "G|---|",
+            "D|---|",
+            "A|---|",
+            "E|---|"
+          ],
+          "id": "same_width"
+        },
+        {
+          "args": [
+            2,
+            [
+              "e|-8-7-|",
+              "B|-----|",
+              "G|-----|",
+              "D|-----|",
+              "A|-----|",
+              "E|-----|"
+            ]
+          ],
+          "expected": [
+            "e|-10-9-|",
+            "B|------|",
+            "G|------|",
+            "D|------|",
+            "A|------|",
+            "E|------|"
+          ],
+          "id": "expand_one"
+        },
+        {
+          "args": [
+            -2,
+            [
+              "e|-10-9-|",
+              "B|------|",
+              "G|------|",
+              "D|------|",
+              "A|------|",
+              "E|------|"
+            ]
+          ],
+          "expected": [
+            "e|-8-7-|",
+            "B|-----|",
+            "G|-----|",
+            "D|-----|",
+            "A|-----|",
+            "E|-----|"
+          ],
+          "id": "contract_one"
+        },
+        {
+          "args": [
+            1,
+            [
+              "e|-9--|",
+              "B|-10-|",
+              "G|----|",
+              "D|----|",
+              "A|----|",
+              "E|----|"
+            ]
+          ],
+          "expected": [
+            "e|-10-|",
+            "B|-11-|",
+            "G|----|",
+            "D|----|",
+            "A|----|",
+            "E|----|"
+          ],
+          "id": "simultaneous_mixed_width"
+        },
+        {
+          "args": [
+            2,
+            [
+              "e|--/8-7-|",
+              "B|-------|",
+              "G|-------|",
+              "D|-------|",
+              "A|-------|",
+              "E|-------|"
+            ]
+          ],
+          "expected": [
+            "e|--/10-9-|",
+            "B|--------|",
+            "G|--------|",
+            "D|--------|",
+            "A|--------|",
+            "E|--------|"
+          ],
+          "id": "slide_marker"
+        },
+        {
+          "args": [
+            -1,
+            [
+              "e|-0-|",
+              "B|---|",
+              "G|---|",
+              "D|---|",
+              "A|---|",
+              "E|---|"
+            ]
+          ],
+          "expected": "Out of frets!",
+          "id": "lower_bound"
+        },
+        {
+          "args": [
+            1,
+            [
+              "e|-22-|",
+              "B|----|",
+              "G|----|",
+              "D|----|",
+              "A|----|",
+              "E|----|"
+            ]
+          ],
+          "expected": "Out of frets!",
+          "id": "upper_bound"
+        }
+      ]
+    },
+    {
+      "family_id": "taco-nd-84f763cd1e9e312c177b",
+      "function_name": "closest_pair_tonum",
+      "item_id": "taco_train_19256",
+      "position": 12,
+      "prompt_sha256": "a8efd8debf15407a17f563632af5fd8c900c04f07ccf521eb0f4777a36ee5d80",
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 768,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\n",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nThe pair of integer numbers `(m, n)`, such that `10 > m > n > 0`,  (below 10), that its sum, `(m + n)`, and rest, `(m - n)`, are perfect squares, is (5, 4).\n\nLet's see what we have explained with numbers.\n```\n5 + 4 = 9 = 3²\n5 - 4 = 1 = 1²\n(10 > 5 > 4 > 0)\n```\n\nThe pair of numbers `(m, n)`, closest to and below 50, having the property described above is `(45, 36)`.\n```\n45 + 36 = 81 = 9²\n45 - 36 = 9 = 3²\n(50 > 45 > 36 > 0)\n```\n\nWith the function `closest_pair_tonum()`, that receives a number `upper_limit`, as an upper limit, we should be able to obtain the closest pair to `upper_limit`, that fulfills the property described above.\n\nThe function should return the largest pair of numbers `(m, n)`, satisfying `upper_limit > m > n > 0`. Note that we say pair A `(a0, a1)` is larger than pair B `(b0, b1)` when `a0 > b0` or `a0 == b0 and\na1 > b1`.\n\nLet's see some cases:\n\n```python\nclosest_pair_tonum(10) == (5, 4) # (m = 5, n = 4)\n\nclosest_pair_tonum(30) == (29, 20)\n\nclosest_pair_tonum(50) == (45, 36)\n```\n\nHappy coding and enjoy it!!\n(We will be having a second part of a similar exercise (in some days) that will need a faster algorithm for values of `upper_limit` < 1000)\n\nRequired callable name: closest_pair_tonum\n\nStarter interface:\ndef closest_pair_tonum(upper_lim):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "tests": [
+        {
+          "args": [
+            6
+          ],
+          "expected": [
+            5,
+            4
+          ],
+          "id": "minimum_pair"
+        },
+        {
+          "args": [
+            10
+          ],
+          "expected": [
+            5,
+            4
+          ],
+          "id": "contract_ten"
+        },
+        {
+          "args": [
+            11
+          ],
+          "expected": [
+            10,
+            6
+          ],
+          "id": "just_above_ten"
+        },
+        {
+          "args": [
+            30
+          ],
+          "expected": [
+            29,
+            20
+          ],
+          "id": "contract_thirty"
+        },
+        {
+          "args": [
+            50
+          ],
+          "expected": [
+            45,
+            36
+          ],
+          "id": "contract_fifty"
+        },
+        {
+          "args": [
+            51
+          ],
+          "expected": [
+            50,
+            14
+          ],
+          "id": "above_example"
+        },
+        {
+          "args": [
+            100
+          ],
+          "expected": [
+            97,
+            72
+          ],
+          "id": "round_hundred"
+        },
+        {
+          "args": [
+            123
+          ],
+          "expected": [
+            122,
+            22
+          ],
+          "id": "non_round"
+        },
+        {
+          "args": [
+            999
+          ],
+          "expected": [
+            997,
+            372
+          ],
+          "id": "upper_range"
+        }
+      ]
+    },
+    {
+      "family_id": "taco-nd-3107335478c21aae1d6c",
+      "function_name": "case_id",
+      "item_id": "taco_train_14075",
+      "position": 21,
+      "prompt_sha256": "440fad830fe990545f3efb1c5a792d6b564d688aa87500404d3f220b4080ddb5",
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 768,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\n",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nWe’ve all seen katas that ask for conversion from snake-case to camel-case, from camel-case to snake-case, or from camel-case to kebab-case — the possibilities are endless.\n\nBut if we don’t know the case our inputs are in, these are not very helpful.\n\n### Task:\n\nSo the task here is to implement a function (called `id` in Ruby/Crystal/JavaScript/CoffeeScript and `case_id` in Python/C) that takes a string, `c_str`, and returns a string with the case the input is in. The possible case types are “kebab”, “camel”, and ”snake”. If none of the cases match with the input, or if there are no 'spaces' in the input (for example in snake case, spaces would be '_'s), return “none”. Inputs will only have letters (no numbers or special characters).\n\n### Some definitions\n\nKebab case: `lowercase-words-separated-by-hyphens`\n\nCamel case: `lowercaseFirstWordFollowedByCapitalizedWords`\n\nSnake case: `lowercase_words_separated_by_underscores`\n\n### Examples:\n\n```python\ncase_id(“hello-world”) #=> “kebab”\ncase_id(“hello-to-the-world”) #=> “kebab”\ncase_id(“helloWorld”) #=> “camel”\ncase_id(“helloToTheWorld”) #=> “camel”\ncase_id(“hello_world”) #=> “snake”\ncase_id(“hello_to_the_world”) #=> “snake”\ncase_id(“hello__world”) #=> “none”\ncase_id(“hello_World”) #=> “none”\ncase_id(“helloworld”) #=> “none”\ncase_id(“hello-World”) #=> “none”\n```\n\nAlso check out my other creations — [Split Without Loss](https://www.codewars.com/kata/split-without-loss), [Adding Fractions](https://www.codewars.com/kata/adding-fractions),\n[Random Integers](https://www.codewars.com/kata/random-integers), [Implement String#transpose](https://www.codewars.com/kata/implement-string-number-transpose), [Implement Array#transpose!](https://www.codewars.com/kata/implement-array-number-transpose), [Arrays and Procs #1](https://www.codewars.com/kata/arrays-and-procs-number-1), and [Arrays and Procs #2](https://www.codewars.com/kata/arrays-and-procs-number-2)\n\nRequired callable name: case_id\n\nStarter interface:\ndef case_id(c_str):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "tests": [
+        {
+          "args": [
+            "hello-world"
+          ],
+          "expected": "kebab",
+          "id": "kebab_two"
+        },
+        {
+          "args": [
+            "hello-to-the-world"
+          ],
+          "expected": "kebab",
+          "id": "kebab_many"
+        },
+        {
+          "args": [
+            "a-b"
+          ],
+          "expected": "kebab",
+          "id": "kebab_short"
+        },
+        {
+          "args": [
+            "hello_world"
+          ],
+          "expected": "snake",
+          "id": "snake_two"
+        },
+        {
+          "args": [
+            "hello_to_the_world"
+          ],
+          "expected": "snake",
+          "id": "snake_many"
+        },
+        {
+          "args": [
+            "helloWorld"
+          ],
+          "expected": "camel",
+          "id": "camel_two"
+        },
+        {
+          "args": [
+            "helloToTheWorld"
+          ],
+          "expected": "camel",
+          "id": "camel_many"
+        },
+        {
+          "args": [
+            "aB"
+          ],
+          "expected": "camel",
+          "id": "camel_short"
+        },
+        {
+          "args": [
+            "helloworld"
+          ],
+          "expected": "none",
+          "id": "none_plain"
+        },
+        {
+          "args": [
+            "hello__world"
+          ],
+          "expected": "none",
+          "id": "none_double_separator"
+        },
+        {
+          "args": [
+            "hello_World"
+          ],
+          "expected": "none",
+          "id": "none_mixed_case_snake"
+        },
+        {
+          "args": [
+            "hello-World"
+          ],
+          "expected": "none",
+          "id": "none_mixed_case_kebab"
+        },
+        {
+          "args": [
+            "HelloWorld"
+          ],
+          "expected": "none",
+          "id": "none_upper_initial"
+        },
+        {
+          "args": [
+            "-hello-world"
+          ],
+          "expected": "none",
+          "id": "none_leading_separator"
+        },
+        {
+          "args": [
+            "hello-world-"
+          ],
+          "expected": "none",
+          "id": "none_trailing_separator"
+        },
+        {
+          "args": [
+            "hello_world-more"
+          ],
+          "expected": "none",
+          "id": "none_mixed_separators"
+        }
+      ]
+    },
+    {
+      "family_id": "taco-nd-ad5c2a66200191af60bb",
+      "function_name": "diff",
+      "item_id": "taco_train_00638",
+      "position": 22,
+      "prompt_sha256": "aa78604706d43d8018777dd5bcc918382d167ecbfbb03e783304aaf41313f333",
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 768,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\n",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nYour task is to find the number couple with the greatest difference from a given array of number-couples. \n\nAll number couples will be given as strings and all numbers in them will be positive integers.  \n\nFor instance: ['56-23','1-100']; in this case, you should identify '1-100' as the number couple with the greatest difference and return it.\n\nIn case there are more than one option, for instance ['1-3','5-7','2-3'], you should identify whichever is first, so in this case '1-3'. \n\nIf there is no difference, like so ['11-11', '344-344'], return false.\n\nRequired callable name: diff\n\nStarter interface:\ndef diff(arr):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "tests": [
+        {
+          "args": [
+            [
+              "56-23",
+              "1-100"
+            ]
+          ],
+          "expected": "1-100",
+          "id": "contract_example"
+        },
+        {
+          "args": [
+            [
+              "1-3",
+              "5-7",
+              "2-3"
+            ]
+          ],
+          "expected": "1-3",
+          "id": "first_tie"
+        },
+        {
+          "args": [
+            [
+              "11-11",
+              "344-344"
+            ]
+          ],
+          "expected": false,
+          "id": "all_equal"
+        },
+        {
+          "args": [
+            [
+              "7-7"
+            ]
+          ],
+          "expected": false,
+          "id": "single_equal"
+        },
+        {
+          "args": [
+            [
+              "7-2"
+            ]
+          ],
+          "expected": "7-2",
+          "id": "single_difference"
+        },
+        {
+          "args": [
+            [
+              "100-1",
+              "2-90"
+            ]
+          ],
+          "expected": "100-1",
+          "id": "reversed_numbers"
+        },
+        {
+          "args": [
+            [
+              "1000-999",
+              "1-500",
+              "2-2"
+            ]
+          ],
+          "expected": "1-500",
+          "id": "later_larger"
+        }
+      ]
+    },
+    {
+      "family_id": "taco-nd-29c500f219b20f10e588",
+      "function_name": "calculate_scrap",
+      "item_id": "taco_train_17641",
+      "position": 23,
+      "prompt_sha256": "dbef894ba3d9d319a37e69fef8a3ba1cfcf2ae9ce30f2f5e980874e6e2e86dc6",
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 768,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\n",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\n# Explanation\n\nIt's your first day in the robot factory and your supervisor thinks that you should start with an easy task. So you are responsible for purchasing raw materials needed to produce the robots.\n\nA complete robot weights `50` kilogram. Iron is the only material needed to create a robot. All iron is inserted in the first machine; the output of this machine is the input for the next one, and so on. The whole process is sequential. Unfortunately not all machines are first class, so a given percentage of their inputs are destroyed during processing.\n\n# Task\n\nYou need to figure out how many kilograms of iron you need to buy to build the requested number of robots.\n\n# Example\n\nThree machines are used to create a robot. Each of them produces `10%` scrap. Your target is to deliver `90` robots.  \nThe method will be called with the following parameters:\n\n```\nCalculateScrap(scrapOfTheUsedMachines, numberOfRobotsToProduce)\nCalculateScrap(int[] { 10, 10, 10 }, 90)\n```\n\n# Assumptions\n\n* The scrap is less than `100%`.\n* The scrap is never negative.\n* There is at least one machine in the manufacturing line.\n* Except for scrap there is no material lost during manufacturing.\n* The number of produced robots is always a positive number.\n* You can only buy full kilograms of iron.\n\nRequired callable name: calculate_scrap\n\nStarter interface:\ndef calculate_scrap(scraps, number_of_robots):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "tests": [
+        {
+          "args": [
+            [
+              0
+            ],
+            1
+          ],
+          "expected": 50,
+          "id": "no_effect"
+        },
+        {
+          "args": [
+            [
+              10
+            ],
+            1
+          ],
+          "expected": 56,
+          "id": "single_fractional"
+        },
+        {
+          "args": [
+            [
+              50
+            ],
+            1
+          ],
+          "expected": 100,
+          "id": "single_exact"
+        },
+        {
+          "args": [
+            [
+              10,
+              10,
+              10
+            ],
+            90
+          ],
+          "expected": 6173,
+          "id": "contract_example"
+        },
+        {
+          "args": [
+            [
+              1
+            ],
+            1
+          ],
+          "expected": 51,
+          "id": "small_loss"
+        },
+        {
+          "args": [
+            [
+              5,
+              20,
+              33
+            ],
+            7
+          ],
+          "expected": 688,
+          "id": "mixed_losses"
+        },
+        {
+          "args": [
+            [
+              99
+            ],
+            2
+          ],
+          "expected": 10000,
+          "id": "large_loss"
+        }
+      ]
+    }
+  ]
+}

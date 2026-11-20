@@ -1,0 +1,1221 @@
+{
+  "decision": "Check whether one tool-feedback repair fixes public failures and transfers to checks not sent to the model.",
+  "limits": [
+    "Sealed inputs are new/adapted cases on four already-reviewed tasks, not new independent source tasks.",
+    "Only failing public development evidence is fed back; sealed checks execute after generation.",
+    "One repair request maximum per task; skip when public suite already passes.",
+    "No training; no automatic admission; model-side repeated-generation variance not measured."
+  ],
+  "oracle_source_file_sha256": {
+    "audit_a0_cpu_review_batch3.py": "73ed828de5e14e2bffbcc8b78e70e59b9009ef4a073e30aa2d1a9a9dc11c34a7",
+    "audit_a0_cpu_review_batch6.py": "eb29a634d0def4e43d0eced633ad8d050f4ed2158204389f89b4fd2d95e7c8ad",
+    "audit_a0_cpu_review_batch7.py": "bf45b466a1143ebd4116bdad102f9d537be8a5b8a2b0ebdbdd35fcd0e8f9b382",
+    "audit_a0_cpu_review_batch8.py": "27e7a5b19b6e15bd3d53870567f11f6ec0b4b79e37151e546af32af018ce52b6"
+  },
+  "runner_file_sha256": "0d2cf9d75da36cc4f3ec1f01e02b3679f4e8a06c5c1f0fe04d8ccf58b3843a8f",
+  "schema_version": "p16_gemma_test_feedback_plan_v1",
+  "source_manifest_file_sha256": "2ecb0c1c08c335fd9418a48d290e9b7df34f3f6807edd9ec4b6afc0ca9aedfac",
+  "tasks": [
+    {
+      "dev": [
+        {
+          "args": [
+            "hello-world"
+          ],
+          "expected": "kebab",
+          "id": "kebab_two"
+        },
+        {
+          "args": [
+            "hello-to-the-world"
+          ],
+          "expected": "kebab",
+          "id": "kebab_many"
+        },
+        {
+          "args": [
+            "hello_world"
+          ],
+          "expected": "snake",
+          "id": "snake_two"
+        },
+        {
+          "args": [
+            "hello_to_the_world"
+          ],
+          "expected": "snake",
+          "id": "snake_many"
+        },
+        {
+          "args": [
+            "helloWorld"
+          ],
+          "expected": "camel",
+          "id": "camel_two"
+        },
+        {
+          "args": [
+            "helloToTheWorld"
+          ],
+          "expected": "camel",
+          "id": "camel_many"
+        },
+        {
+          "args": [
+            "helloworld"
+          ],
+          "expected": "none",
+          "id": "none_plain"
+        },
+        {
+          "args": [
+            "hello__world"
+          ],
+          "expected": "none",
+          "id": "none_double_separator"
+        },
+        {
+          "args": [
+            "hello_World"
+          ],
+          "expected": "none",
+          "id": "none_mixed_case_snake"
+        },
+        {
+          "args": [
+            "hello-World"
+          ],
+          "expected": "none",
+          "id": "none_mixed_case_kebab"
+        }
+      ],
+      "function_name": "case_id",
+      "heldout": [
+        {
+          "args": [
+            "a-b"
+          ],
+          "expected": "kebab",
+          "id": "kebab_short"
+        },
+        {
+          "args": [
+            "aB"
+          ],
+          "expected": "camel",
+          "id": "camel_short"
+        },
+        {
+          "args": [
+            "HelloWorld"
+          ],
+          "expected": "none",
+          "id": "none_upper_initial"
+        },
+        {
+          "args": [
+            "-hello-world"
+          ],
+          "expected": "none",
+          "id": "none_leading_separator"
+        },
+        {
+          "args": [
+            "hello-world-"
+          ],
+          "expected": "none",
+          "id": "none_trailing_separator"
+        },
+        {
+          "args": [
+            "hello_world-more"
+          ],
+          "expected": "none",
+          "id": "none_mixed_separators"
+        }
+      ],
+      "original_response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": null,
+              "audio": null,
+              "content": "```python\ndef case_id(c_str):\n    # Check for snake case: lowercase words separated by single underscores\n    # Must contain at least one underscore and no other special characters/uppercase\n    if \"_\" in c_str:\n        if c_str.islower() and \"_\" in c_str:\n            # Ensure no double underscores and no leading/trailing underscores\n            if \"..\" not in c_str and \"__\" not in c_str and not c_str.startswith(\"_\") and not c_str.endswith(\"_\"):\n                # Check if it's strictly snake_case (lowercase words separated by underscores)\n                # The problem says \"lowercase_words_separated_by_underscores\"\n                # \"hello__world\" is none.\n                parts = c_str.split(\"_\")\n                if all(p != \"\" for p in parts) and all(p.islower() for p in parts):\n                    return \"snake\"\n    \n    # Check for kebab case: lowercase words separated by single hyphens\n    if \"-\" in c_str:\n        if c_str.islower() and \"-\" in c_str:\n            if \"--\" not in c_str and not c_str.startswith(\"-\") and not c_str.endswith(\"-\"):\n                parts = c_str.split(\"-\")\n                if all(p != \"\" for p in parts) and all(p.islower() for p in parts):\n                    return \"kebab\"\n\n    # Check for camel case: lowercaseFirstWordFollowedByCapitalizedWords\n    # Must contain at least one uppercase letter (except the first)\n    # and no underscores or hyphens.\n    if c_str and c_str[0].islower():\n        has_upper = False\n        has_special = False\n        for i in range(1, len(c_str)):\n            if c_str[i].isupper():\n                has_upper = True\n            elif not c_str[i].isalpha():\n                has_special = True\n                break\n        \n        if has_upper and not has_special:\n            # Ensure it's not just one word (e.g., \"hello\" is none)\n            # Camel case implies \"FollowedByCapitalizedWords\" (plural/sequence)\n            # However, the examples show \"helloWorld\" as camel.\n            # Let's check if it's strictly camelCase.\n            # A single word \"hello\" is none because there are no 'spaces' (separators).\n            # The prompt says \"if there are no 'spaces' in the input... return 'none'\".\n            # In camelCase, the 'space' is the capital letter.\n            return \"camel\"\n\n    return \"none\"\n```",
+              "function_call": null,
+              "reasoning": null,
+              "refusal": null,
+              "role": "assistant"
+            },
+            "routed_experts": null,
+            "stop_reason": 106,
+            "token_ids": null,
+            "weight_versions": null
+          }
+        ],
+        "created": 1794884697,
+        "ec_transfer_params": null,
+        "id": "chatcmpl-b0be6115a5d3da2b",
+        "kv_transfer_params": null,
+        "metrics": null,
+        "model": "gemma-4-12b-it-qat-w4a16-ct",
+        "object": "chat.completion",
+        "prompt_logprobs": null,
+        "prompt_text": null,
+        "prompt_token_ids": null,
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+        "usage": {
+          "completion_tokens": 611,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 735,
+          "prompt_tokens_details": null,
+          "total_tokens": 1346
+        }
+      },
+      "position": 21,
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 768,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\nBefore finalizing, silently validate your candidate against every explicit input-output example in the user task. Also check the stated input constraints, boundary conditions, required callable, and exact output representation. Revise any draft that conflicts with these. Return only the final Python solution code.",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nWe’ve all seen katas that ask for conversion from snake-case to camel-case, from camel-case to snake-case, or from camel-case to kebab-case — the possibilities are endless.\n\nBut if we don’t know the case our inputs are in, these are not very helpful.\n\n### Task:\n\nSo the task here is to implement a function (called `id` in Ruby/Crystal/JavaScript/CoffeeScript and `case_id` in Python/C) that takes a string, `c_str`, and returns a string with the case the input is in. The possible case types are “kebab”, “camel”, and ”snake”. If none of the cases match with the input, or if there are no 'spaces' in the input (for example in snake case, spaces would be '_'s), return “none”. Inputs will only have letters (no numbers or special characters).\n\n### Some definitions\n\nKebab case: `lowercase-words-separated-by-hyphens`\n\nCamel case: `lowercaseFirstWordFollowedByCapitalizedWords`\n\nSnake case: `lowercase_words_separated_by_underscores`\n\n### Examples:\n\n```python\ncase_id(“hello-world”) #=> “kebab”\ncase_id(“hello-to-the-world”) #=> “kebab”\ncase_id(“helloWorld”) #=> “camel”\ncase_id(“helloToTheWorld”) #=> “camel”\ncase_id(“hello_world”) #=> “snake”\ncase_id(“hello_to_the_world”) #=> “snake”\ncase_id(“hello__world”) #=> “none”\ncase_id(“hello_World”) #=> “none”\ncase_id(“helloworld”) #=> “none”\ncase_id(“hello-World”) #=> “none”\n```\n\nAlso check out my other creations — [Split Without Loss](https://www.codewars.com/kata/split-without-loss), [Adding Fractions](https://www.codewars.com/kata/adding-fractions),\n[Random Integers](https://www.codewars.com/kata/random-integers), [Implement String#transpose](https://www.codewars.com/kata/implement-string-number-transpose), [Implement Array#transpose!](https://www.codewars.com/kata/implement-array-number-transpose), [Arrays and Procs #1](https://www.codewars.com/kata/arrays-and-procs-number-1), and [Arrays and Procs #2](https://www.codewars.com/kata/arrays-and-procs-number-2)\n\nRequired callable name: case_id\n\nStarter interface:\ndef case_id(c_str):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "source_result_file_sha256": "53421ccc66beb47dc9087508d3188dd9d2709f43ee3e9414ff68fac9fef48fe0"
+    },
+    {
+      "dev": [
+        {
+          "args": [
+            "Wally"
+          ],
+          "expected": 0,
+          "id": "just_wally"
+        },
+        {
+          "args": [
+            "Where's Wally"
+          ],
+          "expected": 8,
+          "id": "space_before"
+        },
+        {
+          "args": [
+            "Where's Waldo"
+          ],
+          "expected": -1,
+          "id": "no_match"
+        },
+        {
+          "args": [
+            "DWally Wallyd .Wally"
+          ],
+          "expected": -1,
+          "id": "attached_both_sides"
+        },
+        {
+          "args": [
+            "Hi Wally."
+          ],
+          "expected": 3,
+          "id": "period_after"
+        },
+        {
+          "args": [
+            "It's Wally's."
+          ],
+          "expected": 5,
+          "id": "apostrophe_after"
+        },
+        {
+          "args": [
+            "Wally Wally"
+          ],
+          "expected": 0,
+          "id": "first_of_two"
+        },
+        {
+          "args": [
+            "'Wally Wally"
+          ],
+          "expected": 7,
+          "id": "apostrophe_before"
+        }
+      ],
+      "function_name": "wheres_wally",
+      "heldout": [
+        {
+          "args": [
+            "wally"
+          ],
+          "expected": -1,
+          "id": "mixed_case_not_match"
+        },
+        {
+          "args": [
+            "Wally!"
+          ],
+          "expected": 0,
+          "id": "sealed_001"
+        },
+        {
+          "args": [
+            "Look Wally?"
+          ],
+          "expected": 5,
+          "id": "sealed_002"
+        },
+        {
+          "args": [
+            "AWally"
+          ],
+          "expected": -1,
+          "id": "sealed_003"
+        },
+        {
+          "args": [
+            "Wallyish"
+          ],
+          "expected": -1,
+          "id": "sealed_004"
+        },
+        {
+          "args": [
+            "Here .Wally"
+          ],
+          "expected": -1,
+          "id": "sealed_005"
+        },
+        {
+          "args": [
+            " .Wally Wally!"
+          ],
+          "expected": 8,
+          "id": "sealed_006"
+        },
+        {
+          "args": [
+            "Wally1"
+          ],
+          "expected": -1,
+          "id": "sealed_007"
+        },
+        {
+          "args": [
+            "find Wally, please"
+          ],
+          "expected": 5,
+          "id": "sealed_008"
+        },
+        {
+          "args": [
+            "Wally-Wally"
+          ],
+          "expected": 0,
+          "id": "sealed_009"
+        },
+        {
+          "args": [
+            "XWally Wally."
+          ],
+          "expected": 7,
+          "id": "sealed_010"
+        },
+        {
+          "args": [
+            "WALLY"
+          ],
+          "expected": -1,
+          "id": "sealed_011"
+        },
+        {
+          "args": [
+            "Wally Wallyd"
+          ],
+          "expected": 0,
+          "id": "sealed_012"
+        },
+        {
+          "args": [
+            "  Wally;"
+          ],
+          "expected": 2,
+          "id": "sealed_013"
+        },
+        {
+          "args": [
+            "'Wally"
+          ],
+          "expected": -1,
+          "id": "sealed_014"
+        },
+        {
+          "args": [
+            "Wally's coat"
+          ],
+          "expected": 0,
+          "id": "sealed_015"
+        }
+      ],
+      "original_response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": null,
+              "audio": null,
+              "content": "```python\nimport re\n\ndef wheres_wally(string):\n    \"\"\"\n    Returns the index of the first occurrence of the word \"Wally\".\n    \"Wally\" must not be part of another word, but it can be directly \n    followed by a punctuation mark.\n    \"\"\"\n    # Regex explanation:\n    # (?<=^|\\W)  : Lookbehind - ensure \"Wally\" is preceded by start of string or a non-word character\n    # Wally      : The literal word\n    # (?=\\W|$)   : Lookahead - ensure \"Wally\" is followed by a non-word character or end of string\n    # Note: In Python's re module, \\W includes punctuation, so this handles \"Wally.\" or \"Wally's\" \n    # correctly as long as the 's' is considered part of a word.\n    # However, the requirement \"Wally\" must not be part of another word implies \"Wally's\" \n    # should NOT match because 's is part of the word.\n    \n    # Let's refine: A \"word\" in this context is a sequence of alphanumeric characters.\n    # We want \"Wally\" surrounded by non-alphanumeric characters or string boundaries.\n    \n    pattern = r'(?<=^|[^a-zA-Z0-9])Wally(?=[^a-zA-Z0-9]|$)'\n    \n    match = re.search(pattern, string)\n    if match:\n        return match.start()\n    else:\n        return -1\n```",
+              "function_call": null,
+              "reasoning": null,
+              "refusal": null,
+              "role": "assistant"
+            },
+            "routed_experts": null,
+            "stop_reason": 106,
+            "token_ids": null,
+            "weight_versions": null
+          }
+        ],
+        "created": 1794884717,
+        "ec_transfer_params": null,
+        "id": "chatcmpl-8e9c6e8da75662c8",
+        "kv_transfer_params": null,
+        "metrics": null,
+        "model": "gemma-4-12b-it-qat-w4a16-ct",
+        "object": "chat.completion",
+        "prompt_logprobs": null,
+        "prompt_text": null,
+        "prompt_token_ids": null,
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+        "usage": {
+          "completion_tokens": 353,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 284,
+          "prompt_tokens_details": null,
+          "total_tokens": 637
+        }
+      },
+      "position": 51,
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 768,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\nBefore finalizing, silently validate your candidate against every explicit input-output example in the user task. Also check the stated input constraints, boundary conditions, required callable, and exact output representation. Revise any draft that conflicts with these. Return only the final Python solution code.",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nWrite a function that returns the index of the first occurence of the word \"Wally\".  \"Wally\" must not be part of another word, but it can be directly followed by a punctuation mark.  If no such \"Wally\" exists, return -1.\n\n\nExamples:\n\n\"Wally\" => 0\n\n\"Where's Wally\" => 8\n\n\"Where's Waldo\" => -1\n\n\"DWally Wallyd .Wally\" => -1\n\n\"Hi Wally.\" => 3\n\n\"It's Wally's.\" => 5\n\n\"Wally Wally\" => 0\n\n\"'Wally Wally\" => 7\n\nRequired callable name: wheres_wally\n\nStarter interface:\ndef wheres_wally(string):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "source_result_file_sha256": "31715ecf6cbb47fe8ce643e79c79986cdcd68956c2006a1ad69df7cdec5b41cc"
+    },
+    {
+      "dev": [
+        {
+          "args": [
+            "three"
+          ],
+          "expected": "three",
+          "id": "single"
+        },
+        {
+          "args": [
+            "eightsix"
+          ],
+          "expected": "eight six",
+          "id": "two"
+        },
+        {
+          "args": [
+            "fivefourseven"
+          ],
+          "expected": "five four seven",
+          "id": "three"
+        },
+        {
+          "args": [
+            "ninethreesixthree"
+          ],
+          "expected": "nine three six three",
+          "id": "four"
+        },
+        {
+          "args": [
+            "fivethreefivesixthreenineonesevenoneeight"
+          ],
+          "expected": "five three five six three nine one seven one eight",
+          "id": "long"
+        }
+      ],
+      "function_name": "uncollapse",
+      "heldout": [
+        {
+          "args": [
+            "oneoneone"
+          ],
+          "expected": "one one one",
+          "id": "repeat"
+        },
+        {
+          "args": [
+            "zero"
+          ],
+          "expected": "zero",
+          "id": "sealed_001"
+        },
+        {
+          "args": [
+            "one"
+          ],
+          "expected": "one",
+          "id": "sealed_002"
+        },
+        {
+          "args": [
+            "two"
+          ],
+          "expected": "two",
+          "id": "sealed_003"
+        },
+        {
+          "args": [
+            "four"
+          ],
+          "expected": "four",
+          "id": "sealed_004"
+        },
+        {
+          "args": [
+            "five"
+          ],
+          "expected": "five",
+          "id": "sealed_005"
+        },
+        {
+          "args": [
+            "six"
+          ],
+          "expected": "six",
+          "id": "sealed_006"
+        },
+        {
+          "args": [
+            "seven"
+          ],
+          "expected": "seven",
+          "id": "sealed_007"
+        },
+        {
+          "args": [
+            "eight"
+          ],
+          "expected": "eight",
+          "id": "sealed_008"
+        },
+        {
+          "args": [
+            "nine"
+          ],
+          "expected": "nine",
+          "id": "sealed_009"
+        },
+        {
+          "args": [
+            "zeroone"
+          ],
+          "expected": "zero one",
+          "id": "sealed_010"
+        },
+        {
+          "args": [
+            "onetwo"
+          ],
+          "expected": "one two",
+          "id": "sealed_011"
+        },
+        {
+          "args": [
+            "twothree"
+          ],
+          "expected": "two three",
+          "id": "sealed_012"
+        },
+        {
+          "args": [
+            "threefour"
+          ],
+          "expected": "three four",
+          "id": "sealed_013"
+        },
+        {
+          "args": [
+            "fourfive"
+          ],
+          "expected": "four five",
+          "id": "sealed_014"
+        },
+        {
+          "args": [
+            "fivesix"
+          ],
+          "expected": "five six",
+          "id": "sealed_015"
+        },
+        {
+          "args": [
+            "sixseven"
+          ],
+          "expected": "six seven",
+          "id": "sealed_016"
+        },
+        {
+          "args": [
+            "seveneight"
+          ],
+          "expected": "seven eight",
+          "id": "sealed_017"
+        },
+        {
+          "args": [
+            "eightnine"
+          ],
+          "expected": "eight nine",
+          "id": "sealed_018"
+        },
+        {
+          "args": [
+            "ninezero"
+          ],
+          "expected": "nine zero",
+          "id": "sealed_019"
+        },
+        {
+          "args": [
+            "zeroonetwo"
+          ],
+          "expected": "zero one two",
+          "id": "sealed_020"
+        },
+        {
+          "args": [
+            "onetwothree"
+          ],
+          "expected": "one two three",
+          "id": "sealed_021"
+        },
+        {
+          "args": [
+            "twothreefour"
+          ],
+          "expected": "two three four",
+          "id": "sealed_022"
+        },
+        {
+          "args": [
+            "threefourfive"
+          ],
+          "expected": "three four five",
+          "id": "sealed_023"
+        },
+        {
+          "args": [
+            "fourfivesix"
+          ],
+          "expected": "four five six",
+          "id": "sealed_024"
+        },
+        {
+          "args": [
+            "fivesixseven"
+          ],
+          "expected": "five six seven",
+          "id": "sealed_025"
+        },
+        {
+          "args": [
+            "sixseveneight"
+          ],
+          "expected": "six seven eight",
+          "id": "sealed_026"
+        },
+        {
+          "args": [
+            "seveneightnine"
+          ],
+          "expected": "seven eight nine",
+          "id": "sealed_027"
+        },
+        {
+          "args": [
+            "eightninezero"
+          ],
+          "expected": "eight nine zero",
+          "id": "sealed_028"
+        },
+        {
+          "args": [
+            "ninezeroone"
+          ],
+          "expected": "nine zero one",
+          "id": "sealed_029"
+        }
+      ],
+      "original_response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": null,
+              "audio": null,
+              "content": "```python\ndef uncollapse(digits):\n    \"\"\"\n    Splits a collapsed string of English digits back into individual words.\n    Handles overlapping cases like 'eightsix' -> 'eight six' by checking \n    for the longest possible matches first.\n    \"\"\"\n    mapping = {\n        \"zero\": \"0\",\n        \"one\": \"1\",\n        \"two\": \"2\",\n        \"three\": \"3\",\n        \"four\": \"4\",\n        \"five\": \"5\",\n        \"six\": \"6\",\n        \"seven\": \"7\",\n        \"eight\": \"8\",\n        \"nine\": \"9\"\n    }\n    \n    # We need to find all occurrences of the words.\n    # Because words can overlap (e.g., 'eightwo' contains 'eight' and 'two'),\n    # we find all starting positions of all words.\n    results = []\n    # We store (start_index, word_string)\n    found_words = []\n    \n    for word in mapping.keys():\n        start = 0\n        while True:\n            idx = digits.find(word, start)\n            if idx == -1:\n                break\n            found_words.append((idx, word))\n            start = idx + 1\n            \n    # Sort by starting index\n    found_words.sort()\n    \n    # Now we need to select words such that we don't \"consume\" characters \n    # that are part of another word unless they are the start of a new one.\n    # Actually, the problem implies we just need to identify the words.\n    # In 'eightsix', 'eight' starts at 0, 'six' starts at 5.\n    # In 'twone', 'two' starts at 0, 'one' starts at 2.\n    # The standard behavior for this kata is to identify all words that \n    # start at a position that hasn't been \"used\" as the end of a previous word.\n    \n    final_words = []\n    last_end = -1\n    \n    # Re-evaluating: The examples show 'eightsix' -> 'eight six'.\n    # 'eight' is 5 chars, 'six' is 3 chars. \n    # If we just take every word that starts at a position > previous word's start,\n    # that's not right. We need to find words that are distinct.\n    # Let's look at 'twone'. If we take 'two', the next word 'one' starts at index 2.\n    # Since 2 > 0 (the start of 'two'), it's a valid next word.\n    \n    # Correct logic: A word is valid if its start index is greater than \n    # the start index of the previous word.\n    # Wait, 'eightsix' -> 'eight' (0-4), 'six' (5-7). 5 > 0.\n    # 'twone' -> 'two' (0-2), 'one' (2-4). 2 > 0.\n    # Actually, the rule is: a word is valid if its start index is \n    # strictly greater than the start index of the previous word.\n    \n    # Let's re-check 'eightsix'. 'eight' starts at 0. 'six' starts at 5.\n    # If we had",
+              "function_call": null,
+              "reasoning": null,
+              "refusal": null,
+              "role": "assistant"
+            },
+            "routed_experts": null,
+            "stop_reason": null,
+            "token_ids": null,
+            "weight_versions": null
+          }
+        ],
+        "created": 1794884730,
+        "ec_transfer_params": null,
+        "id": "chatcmpl-ad3eac42774daaef",
+        "kv_transfer_params": null,
+        "metrics": null,
+        "model": "gemma-4-12b-it-qat-w4a16-ct",
+        "object": "chat.completion",
+        "prompt_logprobs": null,
+        "prompt_text": null,
+        "prompt_token_ids": null,
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+        "usage": {
+          "completion_tokens": 768,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 270,
+          "prompt_tokens_details": null,
+          "total_tokens": 1038
+        }
+      },
+      "position": 56,
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 768,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\nBefore finalizing, silently validate your candidate against every explicit input-output example in the user task. Also check the stated input constraints, boundary conditions, required callable, and exact output representation. Revise any draft that conflicts with these. Return only the final Python solution code.",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\n## Task\nIn this kata you'll be given a string of English digits \"collapsed\" together, like this:\n\n`zeronineoneoneeighttwoseventhreesixfourtwofive`\n\nYour task is to split the string back to digits:\n\n`zero nine one one eight two seven three six four two five`\n\n## Examples\n```\nthree -> three\neightsix -> eight six\nfivefourseven -> five four seven\nninethreesixthree -> nine three six three\nfivethreefivesixthreenineonesevenoneeight -> five three five six three nine one seven one eight\n```\n\nRequired callable name: uncollapse\n\nStarter interface:\ndef uncollapse(digits):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "source_result_file_sha256": "f1533459bff975bc44afc70b38165dbec78b5204b5cad05f71e40276fb2fdb59"
+    },
+    {
+      "dev": [
+        {
+          "args": [
+            "snakeCase",
+            "snake"
+          ],
+          "expected": "snake_case",
+          "id": "camel_to_snake"
+        },
+        {
+          "args": [
+            "some-lisp-name",
+            "camel"
+          ],
+          "expected": "someLispName",
+          "id": "kebab_to_camel"
+        },
+        {
+          "args": [
+            "map_to_all",
+            "kebab"
+          ],
+          "expected": "map-to-all",
+          "id": "snake_to_kebab"
+        },
+        {
+          "args": [
+            "doHTMLRequest",
+            "kebab"
+          ],
+          "expected": "do-h-t-m-l-request",
+          "id": "acronym_to_kebab"
+        },
+        {
+          "args": [
+            "invalid-inPut_bad",
+            "kebab"
+          ],
+          "expected": null,
+          "id": "mixed_invalid"
+        },
+        {
+          "args": [
+            "valid-input",
+            "huh???"
+          ],
+          "expected": null,
+          "id": "target_invalid"
+        },
+        {
+          "args": [
+            "",
+            "camel"
+          ],
+          "expected": "",
+          "id": "empty"
+        }
+      ],
+      "function_name": "change_case",
+      "heldout": [
+        {
+          "args": [
+            "_invalid",
+            "camel"
+          ],
+          "expected": null,
+          "id": "leading_separator"
+        },
+        {
+          "args": [
+            "bad__name",
+            "snake"
+          ],
+          "expected": null,
+          "id": "double_separator"
+        },
+        {
+          "args": [
+            "fooBar",
+            "camel"
+          ],
+          "expected": "fooBar",
+          "id": "sealed_002"
+        },
+        {
+          "args": [
+            "fooBar",
+            "snake"
+          ],
+          "expected": "foo_bar",
+          "id": "sealed_003"
+        },
+        {
+          "args": [
+            "fooBar",
+            "kebab"
+          ],
+          "expected": "foo-bar",
+          "id": "sealed_004"
+        },
+        {
+          "args": [
+            "readJSONValue",
+            "camel"
+          ],
+          "expected": "readJSONValue",
+          "id": "sealed_005"
+        },
+        {
+          "args": [
+            "readJSONValue",
+            "snake"
+          ],
+          "expected": "read_j_s_o_n_value",
+          "id": "sealed_006"
+        },
+        {
+          "args": [
+            "readJSONValue",
+            "kebab"
+          ],
+          "expected": "read-j-s-o-n-value",
+          "id": "sealed_007"
+        },
+        {
+          "args": [
+            "plain",
+            "camel"
+          ],
+          "expected": "plain",
+          "id": "sealed_008"
+        },
+        {
+          "args": [
+            "plain",
+            "snake"
+          ],
+          "expected": "plain",
+          "id": "sealed_009"
+        },
+        {
+          "args": [
+            "plain",
+            "kebab"
+          ],
+          "expected": "plain",
+          "id": "sealed_010"
+        },
+        {
+          "args": [
+            "alpha_beta",
+            "camel"
+          ],
+          "expected": "alphaBeta",
+          "id": "sealed_011"
+        },
+        {
+          "args": [
+            "alpha_beta",
+            "snake"
+          ],
+          "expected": "alpha_beta",
+          "id": "sealed_012"
+        },
+        {
+          "args": [
+            "alpha_beta",
+            "kebab"
+          ],
+          "expected": "alpha-beta",
+          "id": "sealed_013"
+        },
+        {
+          "args": [
+            "red-green-blue",
+            "camel"
+          ],
+          "expected": "redGreenBlue",
+          "id": "sealed_014"
+        },
+        {
+          "args": [
+            "red-green-blue",
+            "snake"
+          ],
+          "expected": "red_green_blue",
+          "id": "sealed_015"
+        },
+        {
+          "args": [
+            "red-green-blue",
+            "kebab"
+          ],
+          "expected": "red-green-blue",
+          "id": "sealed_016"
+        },
+        {
+          "args": [
+            "xY",
+            "camel"
+          ],
+          "expected": "xY",
+          "id": "sealed_017"
+        },
+        {
+          "args": [
+            "xY",
+            "snake"
+          ],
+          "expected": "x_y",
+          "id": "sealed_018"
+        },
+        {
+          "args": [
+            "xY",
+            "kebab"
+          ],
+          "expected": "x-y",
+          "id": "sealed_019"
+        },
+        {
+          "args": [
+            "xABC",
+            "camel"
+          ],
+          "expected": "xABC",
+          "id": "sealed_020"
+        },
+        {
+          "args": [
+            "xABC",
+            "snake"
+          ],
+          "expected": "x_a_b_c",
+          "id": "sealed_021"
+        },
+        {
+          "args": [
+            "xABC",
+            "kebab"
+          ],
+          "expected": "x-a-b-c",
+          "id": "sealed_022"
+        },
+        {
+          "args": [
+            "_bad",
+            "camel"
+          ],
+          "expected": null,
+          "id": "sealed_023"
+        },
+        {
+          "args": [
+            "_bad",
+            "snake"
+          ],
+          "expected": null,
+          "id": "sealed_024"
+        },
+        {
+          "args": [
+            "_bad",
+            "kebab"
+          ],
+          "expected": null,
+          "id": "sealed_025"
+        },
+        {
+          "args": [
+            "bad_",
+            "camel"
+          ],
+          "expected": null,
+          "id": "sealed_026"
+        },
+        {
+          "args": [
+            "bad_",
+            "snake"
+          ],
+          "expected": null,
+          "id": "sealed_027"
+        },
+        {
+          "args": [
+            "bad_",
+            "kebab"
+          ],
+          "expected": null,
+          "id": "sealed_028"
+        },
+        {
+          "args": [
+            "bad__tag",
+            "camel"
+          ],
+          "expected": null,
+          "id": "sealed_029"
+        },
+        {
+          "args": [
+            "bad__tag",
+            "snake"
+          ],
+          "expected": null,
+          "id": "sealed_030"
+        },
+        {
+          "args": [
+            "bad__tag",
+            "kebab"
+          ],
+          "expected": null,
+          "id": "sealed_031"
+        },
+        {
+          "args": [
+            "bad--tag",
+            "camel"
+          ],
+          "expected": null,
+          "id": "sealed_032"
+        },
+        {
+          "args": [
+            "bad--tag",
+            "snake"
+          ],
+          "expected": null,
+          "id": "sealed_033"
+        },
+        {
+          "args": [
+            "bad--tag",
+            "kebab"
+          ],
+          "expected": null,
+          "id": "sealed_034"
+        },
+        {
+          "args": [
+            "bad_Tag",
+            "camel"
+          ],
+          "expected": null,
+          "id": "sealed_035"
+        },
+        {
+          "args": [
+            "bad_Tag",
+            "snake"
+          ],
+          "expected": null,
+          "id": "sealed_036"
+        },
+        {
+          "args": [
+            "bad_Tag",
+            "kebab"
+          ],
+          "expected": null,
+          "id": "sealed_037"
+        },
+        {
+          "args": [
+            "bad-tag_More",
+            "camel"
+          ],
+          "expected": null,
+          "id": "sealed_038"
+        },
+        {
+          "args": [
+            "bad-tag_More",
+            "snake"
+          ],
+          "expected": null,
+          "id": "sealed_039"
+        },
+        {
+          "args": [
+            "bad-tag_More",
+            "kebab"
+          ],
+          "expected": null,
+          "id": "sealed_040"
+        },
+        {
+          "args": [
+            "fooBar",
+            "other"
+          ],
+          "expected": null,
+          "id": "sealed_041"
+        }
+      ],
+      "original_response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": null,
+              "audio": null,
+              "content": "```python\nimport re\n\ndef change_case(identifier, targetCase):\n    if identifier == \"\":\n        return \"\"\n    \n    # Valid target cases\n    valid_targets = [\"camel\", \"snake\", \"kebab\"]\n    if targetCase not in valid_targets:\n        return None\n\n    # Step 1: Normalize the input to a list of words\n    # We need to identify word boundaries based on the input format\n    words = []\n    \n    if targetCase == \"camel\":\n        # Input could be snake_case, kebab-case, or camelCase\n        # If it's camelCase, we need to split by capital letters\n        # But first, let's handle the separators\n        temp = identifier.replace(\"_\", \" \").replace(\"-\", \" \")\n        # If it was camelCase, the spaces are now there, but we need to split on capitals too\n        # Example: \"doHTMLRequest\" -> \"do HTMLRequest\" -> \"do\", \"H\", \"T\", \"M\", \"L\", \"Request\"\n        # Actually, a better way to handle camelCase input is to find transitions\n        # from lowercase to uppercase or from non-alphanumeric to alphanumeric.\n        \n        # Let's try a more robust approach:\n        # 1. Replace underscores and hyphens with spaces\n        # 2. Insert spaces before any capital letter that follows a lowercase letter\n        # 3. Insert spaces between any sequence of capital letters and a following lowercase letter\n        #    (e.g., \"HTMLRequest\" -> \"HTML Request\")\n        # 4. Split by whitespace\n        \n        s = identifier\n        s = re.sub(r'([a-z])([A-Z])', r'\\1 \\2', s)\n        s = re.sub(r'([A-Z])([A-Z][a-z])', r'\\1 \\2', s)\n        s = s.replace(\"_\", \" \").replace(\"-\", \" \")\n        words = s.split()\n        \n    elif targetCase == \"snake\" or targetCase == \"kebab\":\n        # Input could be camelCase, snake_case, or kebab-case\n        # Handle camelCase first by splitting on capitals\n        s = identifier\n        s = re.sub(r'([a-z])([A-Z])', r'\\1 \\2', s)\n        s = re.sub(r'([A-Z])([A-Z][a-z])', r'\\1 \\2', s)\n        s = s.replace(\"_\", \" \").replace(\"-\", \" \")\n        words = s.split()\n\n    # Validation: Check if the original identifier was \"valid\"\n    # A valid identifier in this context means it only contains \n    # alphanumeric characters, underscores, hyphens, and camelCase transitions.\n    # The problem says \"invalid-inPut_bad\" is None. \n    # This implies that if the input contains mixed casing that doesn't fit \n    # a standard format (like uppercase in the middle of a snake_case), it's invalid.\n    \n    # Let's re-evaluate the \"invalid\" rule. \n    # \"invalid-inPut_bad\" -> \"inPut\" has a capital in a kebab/snake context.\n    # \"doHTMLRequest\" -> \"HTML\" is allowed in camelCase.\n    \n    # Rule: If target is snake or kebab, input must not have uppercase letters \n    # unless it's a camelCase string being converted.\n    # Actually, the simplest check for \"invalid\" is:\n    # If the input contains uppercase letters AND underscores/hyphens, \n    # it's only valid if it's being converted FROM camelCase.\n    # But \"invalid-inPut_bad\" is invalid for kebab.\n    \n    # Let's use a stricter check:\n    # If target is snake/kebab, and input has uppercase, it MUST be camelCase (no _ or -).\n    if targetCase in [\"snake\", \"kebab\"]:\n        if any(c.isupper() for c in identifier) and (\"_\" in identifier or \"-\" in identifier):\n            return None\n\n    # If we reached here, the words are extracted.\n    # Now, check if the words are \"valid\" (only letters/numbers)\n    # The example \"invalid-inPut_bad\" suggests that if a word contains \n    # mixed case (like \"inPut\"), it's invalid for snake/kebab.\n    if targetCase in [\"snake\", \"kebab\"]:\n        for w in words:\n            if not w.islower() and not w.isdigit() and not w.isupper():\n                # This catches \"inPut\"\n                return None\n\n    # Final conversion\n    if targetCase == \"camel\":\n        # camelCase: first word lower, rest capitalized\n        if not words: return \"\"\n        res = words[0].lower()\n        for w in words[1:]:\n            res += w.capitalize()\n        return res\n    \n    elif targetCase == \"snake\":\n        return \"_\".join(w.lower() for w in words)\n    \n    elif targetCase == \"kebab\":\n        return \"-\".join(w.lower() for w in words)\n\n    return None\n```",
+              "function_call": null,
+              "reasoning": null,
+              "refusal": null,
+              "role": "assistant"
+            },
+            "routed_experts": null,
+            "stop_reason": 106,
+            "token_ids": null,
+            "weight_versions": null
+          }
+        ],
+        "created": 1794884755,
+        "ec_transfer_params": null,
+        "id": "chatcmpl-9aa58b39cf8edbd0",
+        "kv_transfer_params": null,
+        "metrics": null,
+        "model": "gemma-4-12b-it-qat-w4a16-ct",
+        "object": "chat.completion",
+        "prompt_logprobs": null,
+        "prompt_text": null,
+        "prompt_token_ids": null,
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+        "usage": {
+          "completion_tokens": 1187,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 401,
+          "prompt_tokens_details": null,
+          "total_tokens": 1588
+        }
+      },
+      "position": 42,
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "content": "Return only Python solution code.\n\nBefore finalizing, silently validate your candidate against every explicit input-output example in the user task. Also check the stated input constraints, boundary conditions, required callable, and exact output representation. Revise any draft that conflicts with these. Return only the final Python solution code.",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nIn this kata, you will make a function that converts between `camelCase`, `snake_case`, and `kebab-case`.\n\nYou must write a function that changes to a given case. It must be able to handle all three case types:\n\n```python\npy> change_case(\"snakeCase\", \"snake\")\n\"snake_case\"\npy> change_case(\"some-lisp-name\", \"camel\")\n\"someLispName\"\npy> change_case(\"map_to_all\", \"kebab\")\n\"map-to-all\"\npy> change_case(\"doHTMLRequest\", \"kebab\")\n\"do-h-t-m-l-request\"\npy> change_case(\"invalid-inPut_bad\", \"kebab\")\nNone\npy> change_case(\"valid-input\", \"huh???\")\nNone\npy> change_case(\"\", \"camel\")\n\"\"\n```\n\nYour function must deal with invalid input as shown, though it will only be passed strings. Furthermore, all valid identifiers will be lowercase except when necessary, in other words on word boundaries in `camelCase`.\n\n_**(Any translations would be greatly appreciated!)**_\n\nRequired callable name: change_case\n\nStarter interface:\ndef change_case(identifier, targetCase):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "source_result_file_sha256": "b90f7b1c738ca4ae1c8e53546b60e56e40af8cc718d6ed0ac09d583fc1d3107e"
+    }
+  ]
+}

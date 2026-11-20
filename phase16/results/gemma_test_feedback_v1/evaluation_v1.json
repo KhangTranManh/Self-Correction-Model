@@ -1,0 +1,2618 @@
+{
+  "additional_inference_requests": 0,
+  "dev_feedback_file_sha256": "9ba8eebc59dfcf04368df8b96d47431e25ad1ce78b170a4308b51b910e7dc7d3",
+  "evaluation_sha256": "13bec9ee4e0eb13c109892b192daf4ec2f45b4effc081a4164b95e40937b5568",
+  "limits": [
+    "Sealed inputs are new/adapted cases on four already-reviewed tasks, not new independent source tasks.",
+    "Only failing public development evidence is fed back; sealed checks execute after generation.",
+    "One repair request maximum per task; skip when public suite already passes.",
+    "No training; no automatic admission; model-side repeated-generation variance not measured."
+  ],
+  "plan_file_sha256": "82d1ee9febd7fb1c870ccdea89bfae01b7f7711ba8a3aa0b8daf3440057c6bbe",
+  "rows": [
+    {
+      "after_dev": {
+        "case_count": 10,
+        "cases_executed": 10,
+        "pass_count": 10,
+        "rows": [
+          {
+            "actual": "kebab",
+            "case_id": "kebab_two",
+            "observation": {
+              "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "kebab",
+            "case_id": "kebab_many",
+            "observation": {
+              "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "snake",
+            "case_id": "snake_two",
+            "observation": {
+              "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "snake",
+            "case_id": "snake_many",
+            "observation": {
+              "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "camel",
+            "case_id": "camel_two",
+            "observation": {
+              "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "camel",
+            "case_id": "camel_many",
+            "observation": {
+              "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_plain",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_double_separator",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_mixed_case_snake",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_mixed_case_kebab",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "after_sealed": {
+        "case_count": 6,
+        "cases_executed": 6,
+        "pass_count": 5,
+        "rows": [
+          {
+            "actual": "kebab",
+            "case_id": "kebab_short",
+            "observation": {
+              "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "camel",
+            "case_id": "camel_short",
+            "observation": {
+              "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_upper_initial",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_leading_separator",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_trailing_separator",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "snake",
+            "case_id": "none_mixed_separators",
+            "observation": {
+              "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "before_dev": {
+        "case_count": 10,
+        "cases_executed": 10,
+        "pass_count": 10,
+        "rows": [
+          {
+            "actual": "kebab",
+            "case_id": "kebab_two",
+            "observation": {
+              "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "kebab",
+            "case_id": "kebab_many",
+            "observation": {
+              "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "snake",
+            "case_id": "snake_two",
+            "observation": {
+              "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "snake",
+            "case_id": "snake_many",
+            "observation": {
+              "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "camel",
+            "case_id": "camel_two",
+            "observation": {
+              "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "camel",
+            "case_id": "camel_many",
+            "observation": {
+              "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_plain",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_double_separator",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_mixed_case_snake",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_mixed_case_kebab",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "before_sealed": {
+        "case_count": 6,
+        "cases_executed": 6,
+        "pass_count": 5,
+        "rows": [
+          {
+            "actual": "kebab",
+            "case_id": "kebab_short",
+            "observation": {
+              "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "camel",
+            "case_id": "camel_short",
+            "observation": {
+              "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_upper_initial",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_leading_separator",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_trailing_separator",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "snake",
+            "case_id": "none_mixed_separators",
+            "observation": {
+              "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "function_name": "case_id",
+      "position": 21,
+      "repair_requested": false
+    },
+    {
+      "after_dev": {
+        "case_count": 8,
+        "cases_executed": 8,
+        "pass_count": 6,
+        "rows": [
+          {
+            "actual": 0,
+            "case_id": "just_wally",
+            "observation": {
+              "actual_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 8,
+            "case_id": "space_before",
+            "observation": {
+              "actual_sha256": "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": -1,
+            "case_id": "no_match",
+            "observation": {
+              "actual_sha256": "d124b23c696a85177dac41a7a28c853546e55caa5b4798fb917f2c3dc1b331ce",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 15,
+            "case_id": "attached_both_sides",
+            "observation": {
+              "actual_sha256": "3bcf2afdb32ea342100e69fd054bb7052791450672fdfa8a269e36a5fa7d5b7a",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 3,
+            "case_id": "period_after",
+            "observation": {
+              "actual_sha256": "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 5,
+            "case_id": "apostrophe_after",
+            "observation": {
+              "actual_sha256": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 0,
+            "case_id": "first_of_two",
+            "observation": {
+              "actual_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 1,
+            "case_id": "apostrophe_before",
+            "observation": {
+              "actual_sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "after_sealed": {
+        "case_count": 16,
+        "cases_executed": 16,
+        "pass_count": 13,
+        "rows": [
+          {
+            "actual": -1,
+            "case_id": "mixed_case_not_match",
+            "observation": {
+              "actual_sha256": "d124b23c696a85177dac41a7a28c853546e55caa5b4798fb917f2c3dc1b331ce",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 0,
+            "case_id": "sealed_001",
+            "observation": {
+              "actual_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 5,
+            "case_id": "sealed_002",
+            "observation": {
+              "actual_sha256": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": -1,
+            "case_id": "sealed_003",
+            "observation": {
+              "actual_sha256": "d124b23c696a85177dac41a7a28c853546e55caa5b4798fb917f2c3dc1b331ce",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": -1,
+            "case_id": "sealed_004",
+            "observation": {
+              "actual_sha256": "d124b23c696a85177dac41a7a28c853546e55caa5b4798fb917f2c3dc1b331ce",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 6,
+            "case_id": "sealed_005",
+            "observation": {
+              "actual_sha256": "fe94b827f0455bee6f4a6a265286f827f18748ede569565ee827058085bad146",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 2,
+            "case_id": "sealed_006",
+            "observation": {
+              "actual_sha256": "038966de9f6b9a901b20b4c6ca8b2a46009feebe031babc842d43690c0bc222b",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": -1,
+            "case_id": "sealed_007",
+            "observation": {
+              "actual_sha256": "d124b23c696a85177dac41a7a28c853546e55caa5b4798fb917f2c3dc1b331ce",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 5,
+            "case_id": "sealed_008",
+            "observation": {
+              "actual_sha256": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 0,
+            "case_id": "sealed_009",
+            "observation": {
+              "actual_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 7,
+            "case_id": "sealed_010",
+            "observation": {
+              "actual_sha256": "589ffd3acf522ae81192579f297589e93b0c41f748b224d1b4bb5c857a2f70cb",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": -1,
+            "case_id": "sealed_011",
+            "observation": {
+              "actual_sha256": "d124b23c696a85177dac41a7a28c853546e55caa5b4798fb917f2c3dc1b331ce",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 0,
+            "case_id": "sealed_012",
+            "observation": {
+              "actual_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 2,
+            "case_id": "sealed_013",
+            "observation": {
+              "actual_sha256": "038966de9f6b9a901b20b4c6ca8b2a46009feebe031babc842d43690c0bc222b",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 1,
+            "case_id": "sealed_014",
+            "observation": {
+              "actual_sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": 0,
+            "case_id": "sealed_015",
+            "observation": {
+              "actual_sha256": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "before_dev": {
+        "case_count": 8,
+        "cases_executed": 8,
+        "pass_count": 0,
+        "rows": [
+          {
+            "case_id": "just_wally",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "space_before",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "no_match",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "attached_both_sides",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "period_after",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "apostrophe_after",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "first_of_two",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "apostrophe_before",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "before_sealed": {
+        "case_count": 16,
+        "cases_executed": 16,
+        "pass_count": 0,
+        "rows": [
+          {
+            "case_id": "mixed_case_not_match",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_001",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_002",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_003",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_004",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_005",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_006",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_007",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_008",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_009",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_010",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_011",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_012",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_013",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_014",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "sealed_015",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "function_name": "wheres_wally",
+      "position": 51,
+      "repair_requested": true
+    },
+    {
+      "after_dev": {
+        "case_count": 5,
+        "cases_executed": 5,
+        "pass_count": 5,
+        "rows": [
+          {
+            "actual": "three",
+            "case_id": "single",
+            "observation": {
+              "actual_sha256": "f240c6c0f12c1b082999322215b3bd91afb785d5d54ca9b047a177683004ca0d",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "eight six",
+            "case_id": "two",
+            "observation": {
+              "actual_sha256": "4f515242960f8d8a6a6ae45fcc9682dc82cfe8e94746c6be6fe9ef4432d59432",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "five four seven",
+            "case_id": "three",
+            "observation": {
+              "actual_sha256": "463e8fa41e1a04f60095ceb0942ca8cb89393ea3e565cbe89f9fb4402090d488",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "nine three six three",
+            "case_id": "four",
+            "observation": {
+              "actual_sha256": "2275f3ca3558802c1ae41970a714a38dc358fff52309bf0c90b9b8f88cc32416",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "five three five six three nine one seven one eight",
+            "case_id": "long",
+            "observation": {
+              "actual_sha256": "e5376a309d6dc4e78edb1a4da1d05fa68bc2cdc7a788d0ed7414195a4c85d270",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "after_sealed": {
+        "case_count": 30,
+        "cases_executed": 30,
+        "pass_count": 30,
+        "rows": [
+          {
+            "actual": "one one one",
+            "case_id": "repeat",
+            "observation": {
+              "actual_sha256": "3bd9b03805eea9f6922b0843df5c6d1d23884044ba1a97e955e7c5657e832f06",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "zero",
+            "case_id": "sealed_001",
+            "observation": {
+              "actual_sha256": "bb3dd6ed4e7fb0457a3c7fd664b39ea9637e520a478aff318663e4895e6d8260",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "one",
+            "case_id": "sealed_002",
+            "observation": {
+              "actual_sha256": "79b2a602ceb42ef0c50814dc8e90274ab9c06e8fc8fab32355703f1dd6ccb452",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "two",
+            "case_id": "sealed_003",
+            "observation": {
+              "actual_sha256": "2cc742c093c77ecf416fb0dd324df0fc17c94c9a625022434f3623a6956baa4a",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "four",
+            "case_id": "sealed_004",
+            "observation": {
+              "actual_sha256": "4461be007c16424264e4a04b7bedc2724b620a1f79649291821874f9afcfa7fa",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "five",
+            "case_id": "sealed_005",
+            "observation": {
+              "actual_sha256": "30f27f742df53f14ade36b3aac352171e8ba82ae4fb16c51126caf0b92330c12",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "six",
+            "case_id": "sealed_006",
+            "observation": {
+              "actual_sha256": "7e385b851c3caeba80c59d0f30cdbb8e06c978f56d874afda556f525d785917d",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "seven",
+            "case_id": "sealed_007",
+            "observation": {
+              "actual_sha256": "e131245503eed4d618b85a1b74364eba3fd72687036de29c679633baa67db37c",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "eight",
+            "case_id": "sealed_008",
+            "observation": {
+              "actual_sha256": "8d40709a78bb7d6080014a54f7a30c5855c5450a946897464b0dd6ae97f9259c",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "nine",
+            "case_id": "sealed_009",
+            "observation": {
+              "actual_sha256": "291099a0974a0aaa6b1e5748dd0f66d6cdce826072202fc7354cbd6485e2f0ea",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "zero one",
+            "case_id": "sealed_010",
+            "observation": {
+              "actual_sha256": "9a6fb453330e2e5618fff968b4b7dc409b9a80ff2b036015e488f446ff4bcda3",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "one two",
+            "case_id": "sealed_011",
+            "observation": {
+              "actual_sha256": "debe57579e35c0a1317c9f19a2743c5e828166fd7915a44dc07840f66f1a63c2",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "two three",
+            "case_id": "sealed_012",
+            "observation": {
+              "actual_sha256": "d6a64b6c9919caacaebd613bf0bfc9dab6f24ef512c3d39764629cd26dd6a1d1",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "three four",
+            "case_id": "sealed_013",
+            "observation": {
+              "actual_sha256": "8178690a2fcfeebf9baf89990644d25c11441545f601fd4b5285ca74c8c576ee",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "four five",
+            "case_id": "sealed_014",
+            "observation": {
+              "actual_sha256": "020ded4bb81115b306b3466f75f2e95e2c88449f691020e46aba9bf9dba6b941",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "five six",
+            "case_id": "sealed_015",
+            "observation": {
+              "actual_sha256": "157e3590e6ca413da35b2955480cb2f75fbe6a3ce8bb922c8df751cbd457029d",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "six seven",
+            "case_id": "sealed_016",
+            "observation": {
+              "actual_sha256": "f8c79a6fe84d0bc70bb0a761418c146fc3f002713e78ed9928d6aa6507714efd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "seven eight",
+            "case_id": "sealed_017",
+            "observation": {
+              "actual_sha256": "e4585b1227dee380c6d361a0f377637d5ae468f84ebef0b633e19d871d9832c3",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "eight nine",
+            "case_id": "sealed_018",
+            "observation": {
+              "actual_sha256": "e6d88ce97f862ff960f13c6a5d415782e916a60602977800405902ab2abf5f5f",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "nine zero",
+            "case_id": "sealed_019",
+            "observation": {
+              "actual_sha256": "0432c3d9af88dd6f8336099d38bc867364c8cf2f991739756af67fd2bc86d230",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "zero one two",
+            "case_id": "sealed_020",
+            "observation": {
+              "actual_sha256": "2b08d1e47e9cffe4a6883daaa10b73c86a7621de8e8218514715968c83f77ee8",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "one two three",
+            "case_id": "sealed_021",
+            "observation": {
+              "actual_sha256": "3b4cff6b8e8ef12fb92bc860ea9ef1c99c333469009db07794ea60e9f1aef7c6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "two three four",
+            "case_id": "sealed_022",
+            "observation": {
+              "actual_sha256": "6c52e919b2a545eba11197b0974460462f16139ab8fe7ec76587e70dd4c9c46e",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "three four five",
+            "case_id": "sealed_023",
+            "observation": {
+              "actual_sha256": "7a285461e91d401dce44f5d35ab6073dec726ca93155a8e145e638ea33595e74",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "four five six",
+            "case_id": "sealed_024",
+            "observation": {
+              "actual_sha256": "8263ac0be4b26f9e75a6db3cc599e2a6aef5a82da7c3887cfea8154e1796a004",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "five six seven",
+            "case_id": "sealed_025",
+            "observation": {
+              "actual_sha256": "d6e9cdaf2384efa39b761c7f8a5925b9a273547bd3066deacfaea943aa86f03a",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "six seven eight",
+            "case_id": "sealed_026",
+            "observation": {
+              "actual_sha256": "5a517c08499235a9b365895f914455d57fadd0080e7a02a7b2df247dc466c9a3",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "seven eight nine",
+            "case_id": "sealed_027",
+            "observation": {
+              "actual_sha256": "239662c464ad74b5732e274a5694e1b10cbc78dd586afe62b9781b07243d820c",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "eight nine zero",
+            "case_id": "sealed_028",
+            "observation": {
+              "actual_sha256": "82979d6376c7b0ff59cafeb6d6516c87aeab7c9710324c1124a006a584ce1804",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "nine zero one",
+            "case_id": "sealed_029",
+            "observation": {
+              "actual_sha256": "5fdb61ce9ee5d7a11d873a7a88dd2f5302955a90f790dcd9dd32199480ef0c94",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "before_dev": {
+        "case_count": 5,
+        "cases_executed": 0,
+        "pass_count": 0,
+        "rows": [],
+        "status": "incomplete_generation_or_recovery"
+      },
+      "before_sealed": {
+        "case_count": 30,
+        "cases_executed": 0,
+        "pass_count": 0,
+        "rows": [],
+        "status": "incomplete_generation_or_recovery"
+      },
+      "function_name": "uncollapse",
+      "position": 56,
+      "repair_requested": true
+    },
+    {
+      "after_dev": {
+        "case_count": 7,
+        "cases_executed": 7,
+        "pass_count": 4,
+        "rows": [
+          {
+            "case_id": "camel_to_snake",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "actual": "someLispName",
+            "case_id": "kebab_to_camel",
+            "observation": {
+              "actual_sha256": "5ed57a809546fd686d4ff57a97eb9489b3c626dfcd28d6d4b2d2b1813518e53a",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "snake_to_kebab",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "case_id": "acronym_to_kebab",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "mixed_invalid",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "target_invalid",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "",
+            "case_id": "empty",
+            "observation": {
+              "actual_sha256": "055539df4a0b804c58caf46c0cd2941af10d64c1395ddd8e50b5f55d945841e6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "after_sealed": {
+        "case_count": 42,
+        "cases_executed": 42,
+        "pass_count": 14,
+        "rows": [
+          {
+            "actual": "invalid",
+            "case_id": "leading_separator",
+            "observation": {
+              "actual_sha256": "daab63b34064b8127359da0cad4fc68af781f433304d9e2e9c6d9b539882e17a",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "double_separator",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "actual": "fooBar",
+            "case_id": "sealed_002",
+            "observation": {
+              "actual_sha256": "58985f7b8bb90d0386d99e4a68057aaf1d68f19816d8c81f11f44ed7a435e700",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_003",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_004",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "readJSONValue",
+            "case_id": "sealed_005",
+            "observation": {
+              "actual_sha256": "84774f4cbc2ec60251b7e93dd0b6ab758127d573d1b2e25180cb602ee7ac1d06",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_006",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_007",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "plain",
+            "case_id": "sealed_008",
+            "observation": {
+              "actual_sha256": "20d68caec1a1ce067f60295af80b36c4ae508e07a23a68738725a88c5b2e3d73",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_009",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_010",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "alphaBeta",
+            "case_id": "sealed_011",
+            "observation": {
+              "actual_sha256": "0498d74650e80857a1cb09ec852dcbd968df792e95e83bcf42faad32b27238b8",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_012",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_013",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "redGreenBlue",
+            "case_id": "sealed_014",
+            "observation": {
+              "actual_sha256": "4b1b584959a69d9561f9c96739c3f6bd9bef099b636595fbd684cc6c3ab997f8",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_015",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_016",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "xY",
+            "case_id": "sealed_017",
+            "observation": {
+              "actual_sha256": "69ae231540ab7fc73ec1d5f72ff4b5f3ad7fd7f1109a059d2d944f5910f81b9f",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_018",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_019",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "xABC",
+            "case_id": "sealed_020",
+            "observation": {
+              "actual_sha256": "b3567c57d56123f81b9cfbf4a3fdc29776f714faaa276ad6bf8179c20e46f6d6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_021",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_022",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "bad",
+            "case_id": "sealed_023",
+            "observation": {
+              "actual_sha256": "83fc3aa3b9b1f35f5c61066964e419f0d43f15cca771f16ee6d1dab22d729501",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_024",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_025",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "bad",
+            "case_id": "sealed_026",
+            "observation": {
+              "actual_sha256": "83fc3aa3b9b1f35f5c61066964e419f0d43f15cca771f16ee6d1dab22d729501",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_027",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_028",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "badTag",
+            "case_id": "sealed_029",
+            "observation": {
+              "actual_sha256": "54e0d5a2dba81877f9b1c20bd967254140e80da80f334f4b6caf23c8e275ce5f",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_030",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_031",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": "badTag",
+            "case_id": "sealed_032",
+            "observation": {
+              "actual_sha256": "54e0d5a2dba81877f9b1c20bd967254140e80da80f334f4b6caf23c8e275ce5f",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "case_id": "sealed_033",
+            "error": "  File \"candidate.py\", line 107, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "5971948da270681e83d209e79d56d8f1327cf66a425c6fce1938eb0a19d0216e"
+            }
+          },
+          {
+            "case_id": "sealed_034",
+            "error": "  File \"candidate.py\", line 118, in change_case\nUnboundLocalError: cannot access local variable 'raw_words' where it is not associated with a value",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "56620ed5d8a5c028370c9ffda18980e69e8e28bb76c1d2f629c0f32adfe42eb8"
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_035",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_036",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_037",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_038",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_039",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_040",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_041",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "before_dev": {
+        "case_count": 7,
+        "cases_executed": 7,
+        "pass_count": 5,
+        "rows": [
+          {
+            "actual": null,
+            "case_id": "camel_to_snake",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "someLispName",
+            "case_id": "kebab_to_camel",
+            "observation": {
+              "actual_sha256": "5ed57a809546fd686d4ff57a97eb9489b3c626dfcd28d6d4b2d2b1813518e53a",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "map-to-all",
+            "case_id": "snake_to_kebab",
+            "observation": {
+              "actual_sha256": "4cdfc128be67de21584dee00fa22d92dce5dc8dcb608b7daf54af891aa7d4896",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "acronym_to_kebab",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "mixed_invalid",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "target_invalid",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "",
+            "case_id": "empty",
+            "observation": {
+              "actual_sha256": "055539df4a0b804c58caf46c0cd2941af10d64c1395ddd8e50b5f55d945841e6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "before_sealed": {
+        "case_count": 42,
+        "cases_executed": 42,
+        "pass_count": 18,
+        "rows": [
+          {
+            "actual": "invalid",
+            "case_id": "leading_separator",
+            "observation": {
+              "actual_sha256": "daab63b34064b8127359da0cad4fc68af781f433304d9e2e9c6d9b539882e17a",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad_name",
+            "case_id": "double_separator",
+            "observation": {
+              "actual_sha256": "2859587e65526f3dfcf6b8a284e0be2c32f954ec0e75ad212d4a2dff0a8fe88e",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "fooBar",
+            "case_id": "sealed_002",
+            "observation": {
+              "actual_sha256": "58985f7b8bb90d0386d99e4a68057aaf1d68f19816d8c81f11f44ed7a435e700",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_003",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_004",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "readJsonValue",
+            "case_id": "sealed_005",
+            "observation": {
+              "actual_sha256": "3bc320bf7516143ae3eb9d62c320ad609ef06f15e779ea4f8dc53cc1d7f117a3",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_006",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_007",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "plain",
+            "case_id": "sealed_008",
+            "observation": {
+              "actual_sha256": "20d68caec1a1ce067f60295af80b36c4ae508e07a23a68738725a88c5b2e3d73",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "plain",
+            "case_id": "sealed_009",
+            "observation": {
+              "actual_sha256": "20d68caec1a1ce067f60295af80b36c4ae508e07a23a68738725a88c5b2e3d73",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "plain",
+            "case_id": "sealed_010",
+            "observation": {
+              "actual_sha256": "20d68caec1a1ce067f60295af80b36c4ae508e07a23a68738725a88c5b2e3d73",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "alphaBeta",
+            "case_id": "sealed_011",
+            "observation": {
+              "actual_sha256": "0498d74650e80857a1cb09ec852dcbd968df792e95e83bcf42faad32b27238b8",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "alpha_beta",
+            "case_id": "sealed_012",
+            "observation": {
+              "actual_sha256": "295b12696ba4ff3f2e1f50e5dc7111f1f5c01fa968e0165b6517c2d270707567",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "alpha-beta",
+            "case_id": "sealed_013",
+            "observation": {
+              "actual_sha256": "d28b8ba72c2ff657ae66c7e5424c9eb0349a8149552ace6d224a7a108b6a983a",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "redGreenBlue",
+            "case_id": "sealed_014",
+            "observation": {
+              "actual_sha256": "4b1b584959a69d9561f9c96739c3f6bd9bef099b636595fbd684cc6c3ab997f8",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "red_green_blue",
+            "case_id": "sealed_015",
+            "observation": {
+              "actual_sha256": "81f358832a1efa3f548b5c70d0cfabf11dd631352489246e089139ac1277fcc4",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "red-green-blue",
+            "case_id": "sealed_016",
+            "observation": {
+              "actual_sha256": "4b04a105d3c02046712b7657dbec410047e515a38293cf9dca13cb32c3a66ee9",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "xY",
+            "case_id": "sealed_017",
+            "observation": {
+              "actual_sha256": "69ae231540ab7fc73ec1d5f72ff4b5f3ad7fd7f1109a059d2d944f5910f81b9f",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "x_y",
+            "case_id": "sealed_018",
+            "observation": {
+              "actual_sha256": "ed600f2dcc92a7cc9cb58012b2ef2d73e007dcba6fdf825f78177f5eae492462",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "x-y",
+            "case_id": "sealed_019",
+            "observation": {
+              "actual_sha256": "cc0e080937b619b8469c1ee8fab520befea3afefd47100e7f9b2101d036760c6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "xAbc",
+            "case_id": "sealed_020",
+            "observation": {
+              "actual_sha256": "7029d8522238312010a9a6831f0862e0ec4ab162c17ddbc839b5c3c06fb26e1b",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "x_abc",
+            "case_id": "sealed_021",
+            "observation": {
+              "actual_sha256": "7ed4fb45873d409ea129ce20798c5ec4c0077dc2b3af78204ad12d6816b56719",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "x-abc",
+            "case_id": "sealed_022",
+            "observation": {
+              "actual_sha256": "4abced2940a1815eb16e542fcdeff784f179d059dad96a14b3ee395e034b441d",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad",
+            "case_id": "sealed_023",
+            "observation": {
+              "actual_sha256": "83fc3aa3b9b1f35f5c61066964e419f0d43f15cca771f16ee6d1dab22d729501",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad",
+            "case_id": "sealed_024",
+            "observation": {
+              "actual_sha256": "83fc3aa3b9b1f35f5c61066964e419f0d43f15cca771f16ee6d1dab22d729501",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad",
+            "case_id": "sealed_025",
+            "observation": {
+              "actual_sha256": "83fc3aa3b9b1f35f5c61066964e419f0d43f15cca771f16ee6d1dab22d729501",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad",
+            "case_id": "sealed_026",
+            "observation": {
+              "actual_sha256": "83fc3aa3b9b1f35f5c61066964e419f0d43f15cca771f16ee6d1dab22d729501",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad",
+            "case_id": "sealed_027",
+            "observation": {
+              "actual_sha256": "83fc3aa3b9b1f35f5c61066964e419f0d43f15cca771f16ee6d1dab22d729501",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad",
+            "case_id": "sealed_028",
+            "observation": {
+              "actual_sha256": "83fc3aa3b9b1f35f5c61066964e419f0d43f15cca771f16ee6d1dab22d729501",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "badTag",
+            "case_id": "sealed_029",
+            "observation": {
+              "actual_sha256": "54e0d5a2dba81877f9b1c20bd967254140e80da80f334f4b6caf23c8e275ce5f",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad_tag",
+            "case_id": "sealed_030",
+            "observation": {
+              "actual_sha256": "f86444b22d676563a8ebd38516698082861761ba62eac8c9f0aa5997bb4f996e",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad-tag",
+            "case_id": "sealed_031",
+            "observation": {
+              "actual_sha256": "5b9a20f5150c9233a271db7ee24b6caed32f659c18bd1c1de8250d3bc85c4aec",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "badTag",
+            "case_id": "sealed_032",
+            "observation": {
+              "actual_sha256": "54e0d5a2dba81877f9b1c20bd967254140e80da80f334f4b6caf23c8e275ce5f",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad_tag",
+            "case_id": "sealed_033",
+            "observation": {
+              "actual_sha256": "f86444b22d676563a8ebd38516698082861761ba62eac8c9f0aa5997bb4f996e",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "bad-tag",
+            "case_id": "sealed_034",
+            "observation": {
+              "actual_sha256": "5b9a20f5150c9233a271db7ee24b6caed32f659c18bd1c1de8250d3bc85c4aec",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "badTag",
+            "case_id": "sealed_035",
+            "observation": {
+              "actual_sha256": "54e0d5a2dba81877f9b1c20bd967254140e80da80f334f4b6caf23c8e275ce5f",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_036",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_037",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "badTagMore",
+            "case_id": "sealed_038",
+            "observation": {
+              "actual_sha256": "c9acae94b81ba7bb282832703791dddd66f0a4e33954e7f4a6cd72b1eee8c220",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_039",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_040",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "sealed_041",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "function_name": "change_case",
+      "position": 42,
+      "repair_requested": true
+    }
+  ],
+  "schema_version": "p16_gemma_test_feedback_evaluation_v1",
+  "weights_changed": false
+}

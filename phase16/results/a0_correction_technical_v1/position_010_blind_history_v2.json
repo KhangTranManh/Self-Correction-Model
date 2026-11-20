@@ -1,0 +1,349 @@
+{
+  "audit_sha256": "ed668e7f6d5ece1628c53d69f9fb3dd6557aeb3f91c1713b1a7fafccb335e3c0",
+  "authorization": {
+    "allows_training": false,
+    "grants_human_approval": false,
+    "scope": "user approved blind local historical comparison after reviewing position 10 draft"
+  },
+  "claims": {
+    "candidate_or_history_code_executed": false,
+    "historical_text_emitted": false,
+    "model_called": false,
+    "protected_history_read_for_authorized_blind_comparison": true,
+    "training_authorized": false
+  },
+  "counts": {
+    "documents_scanned": 107594,
+    "files_scanned": 900,
+    "protected_or_reserved_files_scanned": 362,
+    "string_fields_scanned": 2300000,
+    "unique_strings_scored": 180902
+  },
+  "errors": [],
+  "limitations": [
+    "Lexical and task-family heuristics cannot prove arbitrary semantic non-overlap.",
+    "Skipped binary/archived formats and remote registries are not covered.",
+    "No historical prompts, answers, source IDs or paths are emitted."
+  ],
+  "positive_control_position0_detected": true,
+  "rule_revision": "v2 adds source-URL/hash checks and requires lookup, entity and invalid-fallback cues within 600 characters of a weapon cue; supersedes broad v1 co-occurrence flags",
+  "schema_version": "p16_authorized_blind_history_audit_v2",
+  "scope": {
+    "engineering_smoke_included": true,
+    "formats_scanned": [
+      ".bak",
+      ".csv",
+      ".html",
+      ".ipynb",
+      ".json",
+      ".jsonl",
+      ".log",
+      ".md",
+      ".parquet",
+      ".py",
+      ".tsv",
+      ".txt",
+      ".yaml",
+      ".yml"
+    ],
+    "phases": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "remote_registries_scanned": false,
+    "skipped_format_counts": {
+      ".npz": 2,
+      ".pdf": 1,
+      ".pid": 10,
+      ".ps1": 6,
+      ".sh": 34,
+      ".xml": 1,
+      ".zip": 1,
+      "<none>": 3
+    }
+  },
+  "source": {
+    "bank_sha256": "1a5334e86e8904a35aa4d04234480057523c801104ce991b6b1c1b237e19a352",
+    "script_sha256": "bcb5b383ddfc420cea4cb52efabe8e88cb78db31be33cdf881d0cd24527dd34f",
+    "source_manifest_sha256": "4fcdd1a031df3abdf4f166d50671b8726bcc28e8904adc3c3edb1a6864755d35",
+    "source_metadata_sha256": "3bc4902460890c3d5cbb422a7ad20647c33e90c22cee20a3ef6747e09c731b48"
+  },
+  "targets": [
+    {
+      "automated_screen": "overlap_flags_require_review",
+      "correction_admitted": false,
+      "full_semantic_independence_certified": false,
+      "human_approval": "pending",
+      "item_id": "taco_train_14050",
+      "match_count": 24,
+      "matches": [
+        {
+          "document_index": 614,
+          "file_sha256": "f3a57a94ba95a4c13ec03ab4b60f861f23706fd9ff700a0ad4f7dff5b5e4f6bd",
+          "jaccard": 0.0,
+          "phase": "phase1",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "043960870243c77cdc569eba9735e71ef9d1322b8bda4defc7151933464976de"
+        },
+        {
+          "document_index": 1,
+          "file_sha256": "94bd03e28409b0f7d8ea3adfd6f8f064b81193aa2cb20f8cda52d35a312ccb23",
+          "jaccard": 0.0,
+          "phase": "phase1",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "2b54fc631606c031a856fc340e88daea7be4469700dc0b58cbc4233eafeda38d"
+        },
+        {
+          "document_index": 614,
+          "file_sha256": "fb415e28d72f0eab00ccb60340b173e11f1e094d2637feb7edb59973ad3501fb",
+          "jaccard": 0.0,
+          "phase": "phase1",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "043960870243c77cdc569eba9735e71ef9d1322b8bda4defc7151933464976de"
+        },
+        {
+          "document_index": 190,
+          "file_sha256": "224c15aa465e43aeb2328bff6aa4ef83019faf350b8403e77071d27b70711bd0",
+          "jaccard": 0.0,
+          "phase": "phase1",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a6703e08a24090811c578da59bd776a6e9d83bbcc289409d7381576fae547349"
+        },
+        {
+          "document_index": 43,
+          "file_sha256": "d43f80cabe0881a4256e9bd3a639435d8efdcc93953a98efed365b08738f8b5b",
+          "jaccard": 0.0,
+          "phase": "phase1",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "f5a053ea2f864303b6241a68f38896e7b8e78233e02b2170b3ff6e56dfb15696"
+        },
+        {
+          "document_index": 43,
+          "file_sha256": "d43f80cabe0881a4256e9bd3a639435d8efdcc93953a98efed365b08738f8b5b",
+          "jaccard": 0.0,
+          "phase": "phase1",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "7a999895c7b4c0513c6aa8efa94d70d8430110904b5c3d26bf8d96286d1c7021"
+        },
+        {
+          "document_index": 1,
+          "file_sha256": "f9bc143e87b5ebb224e1191e78ec8d00162e719e3075128cf0ee11c74d2c988a",
+          "jaccard": 0.0,
+          "phase": "phase14",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "91f2debee37c5428b8f58a08abd4391d85ff90feb5789b5f406417e60d96dd7c"
+        },
+        {
+          "document_index": 889,
+          "file_sha256": "5843de7a1c18b17d1b43349dc74c47d4ee97c56b35a568420518bf19d838cf17",
+          "jaccard": 0.0,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a0eee6c3885370226c2b7a7e3c3775f1a2f291670cd31959c8928da7bd3e3569"
+        },
+        {
+          "document_index": 889,
+          "file_sha256": "5843de7a1c18b17d1b43349dc74c47d4ee97c56b35a568420518bf19d838cf17",
+          "jaccard": 0.002109704641350211,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "643d0d8ebe79864bd37fab161df23b5adcf75fbf32388af833b9c8ef29f15d8f"
+        },
+        {
+          "document_index": 890,
+          "file_sha256": "5843de7a1c18b17d1b43349dc74c47d4ee97c56b35a568420518bf19d838cf17",
+          "jaccard": 0.0,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a0eee6c3885370226c2b7a7e3c3775f1a2f291670cd31959c8928da7bd3e3569"
+        },
+        {
+          "document_index": 890,
+          "file_sha256": "5843de7a1c18b17d1b43349dc74c47d4ee97c56b35a568420518bf19d838cf17",
+          "jaccard": 0.0011235955056179776,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "475ab0d34bc51c01b6a467a594805230ed693c29389115d853eae47a409b461e"
+        },
+        {
+          "document_index": 891,
+          "file_sha256": "5843de7a1c18b17d1b43349dc74c47d4ee97c56b35a568420518bf19d838cf17",
+          "jaccard": 0.0,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a0eee6c3885370226c2b7a7e3c3775f1a2f291670cd31959c8928da7bd3e3569"
+        },
+        {
+          "document_index": 891,
+          "file_sha256": "5843de7a1c18b17d1b43349dc74c47d4ee97c56b35a568420518bf19d838cf17",
+          "jaccard": 0.0,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "3b0e69ab077b90b84d116c7bc0b15254d1565d6d18b452d717b824d416417acc"
+        },
+        {
+          "document_index": 892,
+          "file_sha256": "5843de7a1c18b17d1b43349dc74c47d4ee97c56b35a568420518bf19d838cf17",
+          "jaccard": 0.0,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a0eee6c3885370226c2b7a7e3c3775f1a2f291670cd31959c8928da7bd3e3569"
+        },
+        {
+          "document_index": 892,
+          "file_sha256": "5843de7a1c18b17d1b43349dc74c47d4ee97c56b35a568420518bf19d838cf17",
+          "jaccard": 0.0029850746268656717,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "23b72a9b1d98f2822611a9547b783bb771f74fd8a4f1fddd97278a425a22b88b"
+        },
+        {
+          "document_index": 614,
+          "file_sha256": "f90c67e12aa5bbe4ffb1bd336c13644d671f862fbe404da2bf56375d02555460",
+          "jaccard": 0.0,
+          "phase": "phase2",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "043960870243c77cdc569eba9735e71ef9d1322b8bda4defc7151933464976de"
+        },
+        {
+          "document_index": 1040,
+          "file_sha256": "f77e3558324b25b1497040f4d9bc8bd18a750061c7f4fda9308496ef48c207b8",
+          "jaccard": 0.0,
+          "phase": "phase3",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a6703e08a24090811c578da59bd776a6e9d83bbcc289409d7381576fae547349"
+        },
+        {
+          "document_index": 1040,
+          "file_sha256": "f77e3558324b25b1497040f4d9bc8bd18a750061c7f4fda9308496ef48c207b8",
+          "jaccard": 0.0,
+          "phase": "phase3",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "3cfac737d03fcc6f4ec243622b37d89d81633bd048acdb30d47c1b263e0bef7a"
+        },
+        {
+          "document_index": 1040,
+          "file_sha256": "f77e3558324b25b1497040f4d9bc8bd18a750061c7f4fda9308496ef48c207b8",
+          "jaccard": 0.0,
+          "phase": "phase3",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "cee41351f5c0423dbf06f71eeeed098e474c1d1490bc5c6148b564c0a996785e"
+        },
+        {
+          "document_index": 1040,
+          "file_sha256": "dffe7aaff9a5c3db7140a221be5d8aa75f94eb99fceb5a42dad3c595db285411",
+          "jaccard": 0.0,
+          "phase": "phase3",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a6703e08a24090811c578da59bd776a6e9d83bbcc289409d7381576fae547349"
+        },
+        {
+          "document_index": 19,
+          "file_sha256": "b0710f4d449865d1d0d70dd5e829218560529375510db4fd1e26fd0dc3f8d977",
+          "jaccard": 0.0,
+          "phase": "phase3",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a0eee6c3885370226c2b7a7e3c3775f1a2f291670cd31959c8928da7bd3e3569"
+        },
+        {
+          "document_index": 139,
+          "file_sha256": "95ef0c4c9ff2c9e8f753fc3772fa0812dca2b885ea4ec8660e2448251420ca0f",
+          "jaccard": 0.0,
+          "phase": "phase3",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a0eee6c3885370226c2b7a7e3c3775f1a2f291670cd31959c8928da7bd3e3569"
+        },
+        {
+          "document_index": 1040,
+          "file_sha256": "1049d5c84d68eac3af5b5b8567904da77aca9b33785b82f0b919e6d875f7d02a",
+          "jaccard": 0.0,
+          "phase": "phase3",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "a6703e08a24090811c578da59bd776a6e9d83bbcc289409d7381576fae547349"
+        },
+        {
+          "document_index": 1,
+          "file_sha256": "268d8a9ec160faa41212d8a5fd026334a8a8d579d56ac311143d6cb69a5d8768",
+          "jaccard": 0.0,
+          "phase": "phase5",
+          "reasons": [
+            "parenthesized_content_removal_family"
+          ],
+          "text_sha256": "2331af879d73e39c9c8b1e3e6bc84790696f86293291f9e86e13746ab1811c08"
+        }
+      ],
+      "maximum_token_5gram_jaccard": 0.00909090909090909,
+      "position": 0
+    },
+    {
+      "automated_screen": "no_overlap_detected_in_examined_local_corpus",
+      "correction_admitted": false,
+      "full_semantic_independence_certified": false,
+      "human_approval": "pending",
+      "item_id": "taco_train_16524",
+      "match_count": 0,
+      "matches": [],
+      "maximum_token_5gram_jaccard": 0.0,
+      "position": 10
+    }
+  ]
+}

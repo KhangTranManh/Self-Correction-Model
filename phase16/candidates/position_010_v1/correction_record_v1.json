@@ -1,0 +1,92 @@
+{
+  "approval_limit": "Recorded reviewer attestation only; no identity authentication or pool/training authorization.",
+  "correction_admitted": false,
+  "final_review": {
+    "decision": "pending",
+    "human_attestation": false,
+    "manual_semantic_and_cross_history": "pending",
+    "proposal_sha256": "9486053faccfa0b3806ae8c89a8648a1fdf176fd35e468835570c50f7aa4eca8",
+    "reason": "",
+    "reviewer": "",
+    "schema_version": "p16_single_correction_final_review_v1"
+  },
+  "proposal": {
+    "applicability": "Lookup tasks that define a distinct exact response for inputs outside a finite set of valid keys.",
+    "boundary": "Keep the success format for recognized keys. Do not trim, case-fold, or otherwise accept aliases unless the task permits it. Other tasks may intentionally format missing values and need their own contract.",
+    "corrected_code": "def identify_weapon(character):\n    pairs = {\n        \"Laval\": \"Shado Valious\",\n        \"Cragger\": \"Vengdualize\",\n        \"Lagravis\": \"Blazeprowlor\",\n        \"Crominus\": \"Grandorius\",\n        \"Tormak\": \"Tygafyre\",\n        \"LiElla\": \"Roarburn\",\n    }\n    if not isinstance(character, str) or character not in pairs:\n        return \"Not a character\"\n    return character + \"-\" + pairs[character]\n",
+    "error_family": "fallback_value_wrapped_as_success",
+    "evidence": {
+      "blind_history_audit_sha256": "ed668e7f6d5ece1628c53d69f9fb3dd6557aeb3f91c1713b1a7fafccb335e3c0",
+      "review_packet_file_sha256": "684e2778ff2bc0aa5e82dd5965dfc3d904fd841f230ede0e23b09a9dbf7499f5",
+      "technical_review_sha256": "4ae1376949c9b374e124e517d96b80e49f70bc2d1cef7c6fbe0bb6078c41ef55"
+    },
+    "examples": {
+      "mapping": {
+        "amber": "A7",
+        "cobalt": "B9"
+      },
+      "mutant_fail_counts": {
+        "applies_to_different_contract": 1,
+        "prefixes_invalid_response": 3,
+        "rejects_valid_key": 1
+      },
+      "provenance": "new synthetic rule illustrations; zero additional independent source tasks",
+      "rows": [
+        {
+          "contract": "distinct_invalid_response",
+          "expected": "UNKNOWN_KEY",
+          "id": "invalid_key",
+          "input": "mauve",
+          "rule_applies": true
+        },
+        {
+          "contract": "distinct_invalid_response",
+          "expected": "cobalt:B9",
+          "id": "valid_key",
+          "input": "cobalt",
+          "rule_applies": false
+        },
+        {
+          "contract": "distinct_invalid_response",
+          "expected": "UNKNOWN_KEY",
+          "id": "case_is_significant",
+          "input": "Amber",
+          "rule_applies": true
+        },
+        {
+          "contract": "distinct_invalid_response",
+          "expected": "UNKNOWN_KEY",
+          "id": "whitespace_is_significant",
+          "input": "amber ",
+          "rule_applies": true
+        },
+        {
+          "contract": "always_format_with_default",
+          "expected": "mauve:NONE",
+          "id": "different_missing_value_contract",
+          "input": "mauve",
+          "rule_applies": false
+        }
+      ],
+      "verification": "dictionary and linear-search oracles agree on all five examples"
+    },
+    "explanation": "The model inserts the invalid-input message into the success template, so an unknown name gets an unwanted name prefix. Return the exact invalid-input message before formatting a successful lookup.",
+    "family_id": "taco-nd-68cd70a16d1b5217adbe",
+    "independent_source_task_count": 1,
+    "item_id": "taco_train_16524",
+    "position": 10,
+    "prompt_sha256": "bb2b44b48456825582972b5e87d8037954f8e041cfa3271918c67687a6f906dd",
+    "rule": "Check membership; return the exact distinct invalid-input response before formatting a successful lookup.",
+    "schema_version": "p16_single_correction_proposal_v1",
+    "scope_limits": [
+      "No-overlap is a result of the stated exact, lexical and localized task-family checks, not proof of all semantic independence.",
+      "Binary/archive formats listed in the audit and remote registries remain outside the scan."
+    ]
+  },
+  "proposal_sha256": "9486053faccfa0b3806ae8c89a8648a1fdf176fd35e468835570c50f7aa4eca8",
+  "record_sha256": "d29aae2b0fae0aa95643d05ac866b7042d21b044640091c11aa3d4c73bfe0696",
+  "schema_version": "p16_single_correction_record_v1",
+  "status": "ready_for_final_review",
+  "study_pool_certified": false,
+  "training_authorized": false
+}

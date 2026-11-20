@@ -1,0 +1,55 @@
+{
+  "attempt_file_sha256": "caef958cea79b1703528d2ba7accdce1cb2b2d8efaf07809fca8cab2df9321c7",
+  "diagnostic": "Existing served model: gemma-4-12b-it-qat-w4a16-ct\n",
+  "position": 21,
+  "remote_exit_status": 0,
+  "result": {
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": null,
+            "audio": null,
+            "content": "```python\ndef case_id(c_str):\n    # Check for snake case: lowercase words separated by single underscores\n    # Must contain at least one underscore and no other special characters/uppercase\n    if \"_\" in c_str:\n        if c_str.islower() and \"_\" in c_str:\n            # Ensure no double underscores and no leading/trailing underscores\n            if \"..\" not in c_str and \"__\" not in c_str and not c_str.startswith(\"_\") and not c_str.endswith(\"_\"):\n                # Check if it's strictly snake_case (lowercase words separated by underscores)\n                # The problem says \"lowercase_words_separated_by_underscores\"\n                # \"hello__world\" is none.\n                parts = c_str.split(\"_\")\n                if all(p != \"\" for p in parts) and all(p.islower() for p in parts):\n                    return \"snake\"\n    \n    # Check for kebab case: lowercase words separated by single hyphens\n    if \"-\" in c_str:\n        if c_str.islower() and \"-\" in c_str:\n            if \"--\" not in c_str and not c_str.startswith(\"-\") and not c_str.endswith(\"-\"):\n                parts = c_str.split(\"-\")\n                if all(p != \"\" for p in parts) and all(p.islower() for p in parts):\n                    return \"kebab\"\n\n    # Check for camel case: lowercaseFirstWordFollowedByCapitalizedWords\n    # Must contain at least one uppercase letter (except the first)\n    # and no underscores or hyphens.\n    if c_str and c_str[0].islower():\n        has_upper = False\n        has_special = False\n        for i in range(1, len(c_str)):\n            if c_str[i].isupper():\n                has_upper = True\n            elif not c_str[i].isalpha():\n                has_special = True\n                break\n        \n        if has_upper and not has_special:\n            # Ensure it's not just one word (e.g., \"hello\" is none)\n            # Camel case implies \"FollowedByCapitalizedWords\" (plural/sequence)\n            # However, the examples show \"helloWorld\" as camel.\n            # Let's check if it's strictly camelCase.\n            # A single word \"hello\" is none because there are no 'spaces' (separators).\n            # The prompt says \"if there are no 'spaces' in the input... return 'none'\".\n            # In camelCase, the 'space' is the capital letter.\n            return \"camel\"\n\n    return \"none\"\n```",
+            "function_call": null,
+            "reasoning": null,
+            "refusal": null,
+            "role": "assistant"
+          },
+          "routed_experts": null,
+          "stop_reason": 106,
+          "token_ids": null,
+          "weight_versions": null
+        }
+      ],
+      "created": 1794884697,
+      "ec_transfer_params": null,
+      "id": "chatcmpl-b0be6115a5d3da2b",
+      "kv_transfer_params": null,
+      "metrics": null,
+      "model": "gemma-4-12b-it-qat-w4a16-ct",
+      "object": "chat.completion",
+      "prompt_logprobs": null,
+      "prompt_text": null,
+      "prompt_token_ids": null,
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+      "usage": {
+        "completion_tokens": 611,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 735,
+        "prompt_tokens_details": null,
+        "total_tokens": 1346
+      }
+    },
+    "selected_model": "gemma-4-12b-it-qat-w4a16-ct",
+    "served_models": [
+      "gemma-4-12b-it-qat-w4a16-ct"
+    ]
+  }
+}

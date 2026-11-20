@@ -1,0 +1,37 @@
+{
+  "comparison_sha256": "5fdfd49d785cbc1c3f40a9ae816923a27efc116aeb8216f113824289e5b9b90a",
+  "generations_per_arm": 1,
+  "limits": [
+    "One already-reviewed task, one generation per arm; not independent model-wide evidence.",
+    "Same served model label and server fingerprint, but weight-file identity was not independently hashed.",
+    "Synthetic test cases are not additional independent source tasks.",
+    "No training and no additional inference performed by this comparison."
+  ],
+  "model": "gemma-4-12b-it-qat-w4a16-ct",
+  "primary_pass_delta_with_minus_without": 0,
+  "request_difference_verified": "only removal of rule patch",
+  "schema_version": "p16_vps_single_task_arm_comparison_v1",
+  "source_file_sha256": {
+    "position_010_vps_one_turn_v1.json": "725ac4f50d853a2628b3e590f4fee75dc57e2d2ae55e89f1202937cd1f8a7680",
+    "position_010_vps_with_rule_evaluation_v2.json": "f79b21cc31e918eee923b85a729e75c92e14c646056b848a846000066686ae4b",
+    "position_010_vps_without_rule_evaluation_v1.json": "82040487fe41446f2b4dd2201b930d7ae3115fa282f89ff8f9d03ae39de80ed6",
+    "position_010_vps_without_rule_v1.json": "8432c0cc78397f83ec93c3993dd2bdf42975d6f7081603f0b4266a915569b176"
+  },
+  "source_tasks": 1,
+  "supplemental_pass_delta_with_minus_without": 0,
+  "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+  "with_rule": {
+    "primary_case_count": 3130,
+    "primary_pass_count": 3130,
+    "recovered_code_sha256": "143bc55e775fc4236c21e87f247d9166802174e25012f26dce66fbb5b6c9889f",
+    "supplemental_case_count": 11,
+    "supplemental_pass_count": 7
+  },
+  "without_rule": {
+    "primary_case_count": 3130,
+    "primary_pass_count": 3130,
+    "recovered_code_sha256": "999e47a06a24a939b324ddb52880f67d811784f92731ecf2e88e24baebd44a4a",
+    "supplemental_case_count": 11,
+    "supplemental_pass_count": 7
+  }
+}

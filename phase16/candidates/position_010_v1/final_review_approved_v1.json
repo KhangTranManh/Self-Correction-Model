@@ -1,0 +1,9 @@
+{
+  "decision": "approved",
+  "human_attestation": true,
+  "manual_semantic_and_cross_history": "passed",
+  "proposal_sha256": "9486053faccfa0b3806ae8c89a8648a1fdf176fd35e468835570c50f7aa4eca8",
+  "reason": "User confirmed with 'ok rồi' after the explicit question asking whether this sample had been reviewed for content and semantic duplication against history. Recorded as user attestation, not an independent agent certification. Approval is limited to this single correction; it does not authorize training or GPU execution.",
+  "reviewer": "workspace_user (confirmation in this conversation)",
+  "schema_version": "p16_single_correction_final_review_v1"
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "p16_correction_draft_v1",
+  "position": 10,
+  "item_id": "taco_train_16524",
+  "family_id": "taco-nd-68cd70a16d1b5217adbe",
+  "prompt_sha256": "bb2b44b48456825582972b5e87d8037954f8e041cfa3271918c67687a6f906dd",
+  "corrected_code_file": "correction.py",
+  "error_family": "fallback_value_wrapped_as_success",
+  "explanation": "The model inserts the invalid-input message into the success template, so an unknown name gets an unwanted name prefix. Return the exact invalid-input message before formatting a successful lookup.",
+  "applicability": "Lookup tasks that define a distinct exact response for inputs outside a finite set of valid keys.",
+  "boundary": "Keep the success format for recognized keys. Do not trim, case-fold, or otherwise accept aliases unless the task permits it. Other tasks may intentionally format missing values and need their own contract.",
+  "approval_status": "pending",
+  "correction_admitted": false
+}

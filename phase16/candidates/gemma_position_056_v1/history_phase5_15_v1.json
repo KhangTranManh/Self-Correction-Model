@@ -1,0 +1,95 @@
+{
+  "audit_sha256": "71eb748f668dd39fdf37028049a2ce33b13109c8954ec906691402e0fdd97ed4",
+  "authorization": {
+    "allows_training": false,
+    "grants_human_approval": false,
+    "historical_payload_may_be_emitted": false,
+    "scope_position": 56,
+    "source": "User replied cho phép to the explicit blind Phase 5-15 comparison request for this candidate."
+  },
+  "automated_screen": "no_overlap_detected_in_examined_scope",
+  "candidate_or_history_code_executed": false,
+  "controls": {
+    "synthetic_exact": true,
+    "synthetic_renamed_family": true,
+    "synthetic_source_identity": true,
+    "synthetic_unrelated_not_flagged": true
+  },
+  "correction_admitted": false,
+  "counts": {
+    "documents_scanned": 35735,
+    "files_scanned": 362,
+    "string_fields_scanned": 467001,
+    "unique_strings_scored": 88815
+  },
+  "errors": [],
+  "full_semantic_independence_certified": false,
+  "historical_payload_emitted": false,
+  "human_approval": "pending",
+  "limitations": [
+    "Exact, source-identity, lexical and localized family checks are not proof of semantic independence.",
+    "Skipped formats and remote registries are not covered.",
+    "Only hashes, reason flags and aggregate statistics are retained; historical task contents remain private."
+  ],
+  "match_count": 0,
+  "matches": [],
+  "maximum_token_5gram_jaccard": 0.0,
+  "model_called": false,
+  "schema_version": "p16_gemma_uncollapse_authorized_blind_history_v1",
+  "scope": {
+    "formats_scanned": [
+      ".bak",
+      ".csv",
+      ".html",
+      ".ipynb",
+      ".json",
+      ".jsonl",
+      ".log",
+      ".md",
+      ".parquet",
+      ".py",
+      ".tsv",
+      ".txt",
+      ".yaml",
+      ".yml"
+    ],
+    "phases": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "remote_registries_scanned": false,
+    "skipped_format_counts": {
+      ".ps1": 5,
+      ".sh": 27,
+      ".xml": 1,
+      "<none>": 1
+    }
+  },
+  "source": {
+    "bank_sha256": "1a5334e86e8904a35aa4d04234480057523c801104ce991b6b1c1b237e19a352",
+    "candidate_source_file_sha256": {
+      "candidate_code": "a0e465a816fe1f256a6791084d5af8e0ce243abbaf358ecc2f1f08f711185369",
+      "candidate_metadata": "bd829f289382534aa90a8acd5721c5bd823a231d52e83ab6c8b2980729d0b3f3",
+      "evaluator": "c2753871601abd5464ece2b18458e0f0f025427d26906470046c030b01dd974d",
+      "original_gemma_result": "3f2c33f7597bc74a72bb40459b09df6f4b8879793d1207f58a0b5949b438ecaf",
+      "repair_attempt": "40f3651f72acfeb867077db762fd9450c857821dc347340e643094fcc8dc2ad7",
+      "repair_evaluation": "33dfb823432f3fcd1fd395a5eeaaee9e8b11216a6aff9f8d79fe6f22c42b1d2f",
+      "repair_gemma_result": "e83b15b14469b06436c464e2887563b607ecc750b13816a3a1cc0944ef167fcd"
+    },
+    "file_manifest_sha256": "28c21b85afa468c086bf5f399f257d64a9f5cfcdb7556beeb3268e85f99f66e4",
+    "generic_scanner_sha256": "bcb5b383ddfc420cea4cb52efabe8e88cb78db31be33cdf881d0cd24527dd34f",
+    "metadata_file_sha256": "3bc4902460890c3d5cbb422a7ad20647c33e90c22cee20a3ef6747e09c731b48",
+    "scanner_sha256": "41c6c51f75030edf01487ef5eedf5fd856f8fc2ec873c6c4fc2868fc41855a5a",
+    "target_item_id": "taco_train_22255"
+  },
+  "training_authorized": false
+}

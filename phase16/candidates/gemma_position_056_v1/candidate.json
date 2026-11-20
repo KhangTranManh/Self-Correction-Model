@@ -1,0 +1,17 @@
+{
+  "schema_version": "p16_gemma_correction_candidate_v1",
+  "position": 56,
+  "function_name": "uncollapse",
+  "error_family": "output_representation_substituted",
+  "rule": "When the task asks to separate concatenated words, preserve the words and insert the required separator; do not reinterpret them as numeric symbols.",
+  "applicability": "Inputs are valid, non-overlapping concatenations of lowercase English digit words; the requested output is the original words separated by one space.",
+  "boundary": "Numeric conversion is a different contract. Malformed, overlapping, uppercase and non-string inputs are outside the tested task domain. Empty input is not part of the primary certification.",
+  "code_file": "correction.py",
+  "code_provenance": "Gemma repair response preserved semantically and in AST; whitespace normalized only. Original raw response remains in results/gemma_test_feedback_v1/position_056.json.",
+  "code_review_limit": "The generated comments claim support for overlapping spellings not required by the task. Those claims are not certified. The all-occurrences strategy is more elaborate than needed; it has not been rewritten and passed off as model output.",
+  "history_scope": "Fresh checks may read Phases 1-4 only; protected/reserved comparison and full manual semantic review remain pending.",
+  "human_approval": "pending",
+  "correction_admitted": false,
+  "study_pool_certified": false,
+  "training_authorized": false
+}

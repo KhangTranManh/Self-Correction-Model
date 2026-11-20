@@ -1,0 +1,272 @@
+{
+  "additional_inference_requests": 0,
+  "baseline_evaluation_file_sha256": "b646741694f9b3ae38e490efbcbde63bcd9d9081dcc7ef53e6dd55cc406e7cc9",
+  "baseline_rows": [
+    {
+      "case_count": 7,
+      "cases_executed": 0,
+      "completion_tokens": 2048,
+      "finish_reason": "length",
+      "function_name": "transpose",
+      "observations": [],
+      "pass_count": 0,
+      "position": 6,
+      "recovery": "rejected",
+      "result_file_sha256": "9114b713084cc98e4517ab6885cdcd8c87ee8a206006d1cc55c74a1ab9254f3f"
+    },
+    {
+      "case_count": 9,
+      "cases_executed": 9,
+      "completion_tokens": 1722,
+      "finish_reason": "stop",
+      "function_name": "change_case",
+      "observations": [
+        {
+          "case_id": "camel_to_snake",
+          "observation": {
+            "actual_sha256": "20b3ddb93e06f0dbd0c68aac89a249836be72ac76f5b0a6dd2281a6b0bbfb77b",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "kebab_to_camel",
+          "observation": {
+            "actual_sha256": "5ed57a809546fd686d4ff57a97eb9489b3c626dfcd28d6d4b2d2b1813518e53a",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "snake_to_kebab",
+          "observation": {
+            "actual_sha256": "4cdfc128be67de21584dee00fa22d92dce5dc8dcb608b7daf54af891aa7d4896",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "acronym_to_kebab",
+          "observation": {
+            "actual_sha256": "8af9aa2e914bf1c0475c5c22ea358ce162843b3128d8608fb60e10bd628c9521",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "mixed_invalid",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "target_invalid",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "empty",
+          "observation": {
+            "actual_sha256": "055539df4a0b804c58caf46c0cd2941af10d64c1395ddd8e50b5f55d945841e6",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "leading_separator",
+          "observation": {
+            "actual_sha256": "daab63b34064b8127359da0cad4fc68af781f433304d9e2e9c6d9b539882e17a",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "double_separator",
+          "observation": {
+            "actual_sha256": "2859587e65526f3dfcf6b8a284e0be2c32f954ec0e75ad212d4a2dff0a8fe88e",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "pass_count": 5,
+      "position": 42,
+      "recovery": "accepted",
+      "result_file_sha256": "fb074442fb1b559d78637fcbb4b37b99391457ebd3b0dc397672eb39477cbaf9"
+    }
+  ],
+  "evaluation_sha256": "95c8a3371780f23994caba32d5a96dd5a1e98ec7164ca1d35aa9c220d78ce215",
+  "limits": [
+    "Two selected truncated development tasks, one new generation each.",
+    "Not a model-wide accuracy or rule-improvement measurement; no training.",
+    "A compact adaptation plus code-only formatting, not the full Ponytail skill or a test isolating the Ponytail-specific contribution."
+  ],
+  "manifest_file_sha256": "50dfb42192b9f328622e0d7e30bd7125b52bd4f51c3f0f9fda845294692ad907",
+  "rows": [
+    {
+      "case_count": 7,
+      "cases_executed": 0,
+      "completion_tokens": 2048,
+      "finish_reason": "length",
+      "function_name": "transpose",
+      "observations": [],
+      "output_comment_lines": 101,
+      "output_nonblank_lines": 106,
+      "pass_count": 0,
+      "position": 6,
+      "recovery": "unchanged",
+      "result_file_sha256": "b6f1240cdda2dd0945e5aadfdaba879ea86684fd2e5b402bc73561c6c29c260b"
+    },
+    {
+      "case_count": 9,
+      "cases_executed": 9,
+      "completion_tokens": 814,
+      "finish_reason": "stop",
+      "function_name": "change_case",
+      "observations": [
+        {
+          "case_id": "camel_to_snake",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "kebab_to_camel",
+          "observation": {
+            "actual_sha256": "5ed57a809546fd686d4ff57a97eb9489b3c626dfcd28d6d4b2d2b1813518e53a",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "snake_to_kebab",
+          "observation": {
+            "actual_sha256": "4cdfc128be67de21584dee00fa22d92dce5dc8dcb608b7daf54af891aa7d4896",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "acronym_to_kebab",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "mixed_invalid",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "target_invalid",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "empty",
+          "observation": {
+            "actual_sha256": "055539df4a0b804c58caf46c0cd2941af10d64c1395ddd8e50b5f55d945841e6",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "leading_separator",
+          "observation": {
+            "actual_sha256": "daab63b34064b8127359da0cad4fc68af781f433304d9e2e9c6d9b539882e17a",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "double_separator",
+          "observation": {
+            "actual_sha256": "2859587e65526f3dfcf6b8a284e0be2c32f954ec0e75ad212d4a2dff0a8fe88e",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "output_comment_lines": 24,
+      "output_nonblank_lines": 77,
+      "pass_count": 5,
+      "position": 42,
+      "recovery": "unchanged",
+      "result_file_sha256": "b4ef27d27cfddb35755cbd432a6ce3b52997ab79df83ebaf46c7461e18238e4b"
+    }
+  ],
+  "sandbox_deterministic_reruns": true,
+  "sandbox_image": "sha256:ecc56b2fc3d60f568616d658c95125ec793a9ee6a9a2d5e20a87085e35cbed58",
+  "sandbox_init_reaper": true,
+  "schema_version": "p16_gemma_ponytail_prompt_evaluation_v1",
+  "weights_changed": false
+}

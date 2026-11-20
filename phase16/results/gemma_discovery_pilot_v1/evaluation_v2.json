@@ -1,0 +1,535 @@
+{
+  "additional_inference_requests": 0,
+  "candidate_failure_count": 1,
+  "evaluation_sha256": "fbd728ffe4b3126e44fede7fad369d00dad2610d3a076579e5edf4a9e1874598",
+  "limits": [
+    "Qwen-error-enriched convenience sample, not representative model accuracy.",
+    "One generation per task; no across-generation repeatability measured.",
+    "Historical semantic clearance and correction approval remain pending.",
+    "No protected tasks, training, or rules in inference requests."
+  ],
+  "manifest_file_sha256": "d4d238de20b56ecc91134a7ef5b771404e620b9130897f3bd597b1207e8a5465",
+  "reviewed_failure": {
+    "contract_reason": "Neither lowercase words separated only by underscores nor words separated only by hyphens; it is not camel case either.",
+    "correction_admitted": false,
+    "expected": "none",
+    "function_name": "case_id",
+    "input": "hello_world-more",
+    "input_scope": "ASCII letters and the two separator characters explicitly used in task examples; no other special characters.",
+    "observed": "snake",
+    "position": 21,
+    "root_cause": "str.islower() accepts non-letter separators. The underscore branch accepts a hyphen inside one component because it never validates each component as letters only.",
+    "semantic_history_review": "pending"
+  },
+  "rows": [
+    {
+      "case_count": 7,
+      "cases_executed": 0,
+      "finish_reason": "length",
+      "function_name": "transpose",
+      "item_id": "taco_train_24349",
+      "observations": [],
+      "pass_count": 0,
+      "position": 6,
+      "recovery": "rejected",
+      "result_file_sha256": "85e9f546dd43795d3897386441992630cc4bfdd4d93d5a0c2233b00f8547a11c",
+      "verdict": "generation_or_recovery_incomplete_not_semantic_error"
+    },
+    {
+      "case_count": 9,
+      "cases_executed": 9,
+      "finish_reason": "stop",
+      "function_name": "closest_pair_tonum",
+      "item_id": "taco_train_19256",
+      "observations": [
+        {
+          "case_id": "minimum_pair",
+          "observation": {
+            "actual_sha256": "63a3e12c0922fda3e78ad6031a1e731e4cad37a78a47dd69927a06e6c434145c",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "contract_ten",
+          "observation": {
+            "actual_sha256": "63a3e12c0922fda3e78ad6031a1e731e4cad37a78a47dd69927a06e6c434145c",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "just_above_ten",
+          "observation": {
+            "actual_sha256": "884871486f5666f8a6cb891810d3d79375a9707a9ddd3fe7d72bf413ff63019d",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "contract_thirty",
+          "observation": {
+            "actual_sha256": "ebf76504aebf3b901c813c18850a0d0707ba3e511edeb4ed66a9a7576f00746a",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "contract_fifty",
+          "observation": {
+            "actual_sha256": "75336a1ba23054958e1d6dd322853d1ce0e3aae608a2fceb5a07c6a6a172428d",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "above_example",
+          "observation": {
+            "actual_sha256": "9c54c3ebbe5d5c2ba682b8aaa3ecb09f31ed711fd0db7d2253cf9048ab6d373a",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "round_hundred",
+          "observation": {
+            "actual_sha256": "7a9dcc7b7d4541caae912bcedac8b977eef83d3af25adb0a91a90710ff7f6bdc",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "non_round",
+          "observation": {
+            "actual_sha256": "6945496c60910e63395324ea4f4e674dce57b5ec4adcf2cb541f09147d5cbba7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "upper_range",
+          "observation": {
+            "actual_sha256": "d7b0b877d112ac2832f432c889a13231e0a3437118529cd19edc85b12197a866",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "pass_count": 9,
+      "position": 12,
+      "recovery": "accepted",
+      "result_file_sha256": "d629a9ba4c8004f7c6a96ffe39d0c8f5c478a23f13424c30c7ac467d40cd76a8",
+      "verdict": "passes_examined_cases"
+    },
+    {
+      "case_count": 16,
+      "cases_executed": 16,
+      "finish_reason": "stop",
+      "function_name": "case_id",
+      "item_id": "taco_train_14075",
+      "observations": [
+        {
+          "case_id": "kebab_two",
+          "observation": {
+            "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "kebab_many",
+          "observation": {
+            "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "kebab_short",
+          "observation": {
+            "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "snake_two",
+          "observation": {
+            "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "snake_many",
+          "observation": {
+            "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "camel_two",
+          "observation": {
+            "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "camel_many",
+          "observation": {
+            "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "camel_short",
+          "observation": {
+            "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_plain",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_double_separator",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_mixed_case_snake",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_mixed_case_kebab",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_upper_initial",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_leading_separator",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_trailing_separator",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_mixed_separators",
+          "observation": {
+            "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "pass_count": 15,
+      "position": 21,
+      "recovery": "accepted",
+      "result_file_sha256": "3ddab3fabbd38b123b5fccb2d020f13f2d2f4fe5faeb0ee6a955ee1ec632e475",
+      "verdict": "candidate_failure_requires_contract_review"
+    },
+    {
+      "case_count": 7,
+      "cases_executed": 7,
+      "finish_reason": "stop",
+      "function_name": "diff",
+      "item_id": "taco_train_00638",
+      "observations": [
+        {
+          "case_id": "contract_example",
+          "observation": {
+            "actual_sha256": "8ebb3ccb02ed265630764a5ba6fadf0eaa0b3d07f87d4b3677c372d5503b2f01",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "first_tie",
+          "observation": {
+            "actual_sha256": "abe3844e98b1fbf1d437c640d91039df85487e7224b4bdc0673f1a6e6f79d137",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "all_equal",
+          "observation": {
+            "actual_sha256": "456e2e3fa05ee1e2f4e529558008ce162bbd388a9dd4a923c79543a4a1dba618",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "single_equal",
+          "observation": {
+            "actual_sha256": "456e2e3fa05ee1e2f4e529558008ce162bbd388a9dd4a923c79543a4a1dba618",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "single_difference",
+          "observation": {
+            "actual_sha256": "9fba426e03bb97c963da9afc62f6c3d64aa901c7350bc8ae332025f79d536c7c",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "reversed_numbers",
+          "observation": {
+            "actual_sha256": "7272f90436780da14abd470c82adf134af75bd1263329bf50a126e53b4e61209",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "later_larger",
+          "observation": {
+            "actual_sha256": "39a2d19745cf36e223d0cfc52eadcb52206c0528575ac9207122904e858f2116",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "pass_count": 7,
+      "position": 22,
+      "recovery": "accepted",
+      "result_file_sha256": "7f3fe8cadd4a87f033d9eeafade3a58ca1517d57b02eb85e1645a93ec09ee775",
+      "verdict": "passes_examined_cases"
+    },
+    {
+      "case_count": 7,
+      "cases_executed": 7,
+      "finish_reason": "stop",
+      "function_name": "calculate_scrap",
+      "item_id": "taco_train_17641",
+      "observations": [
+        {
+          "case_id": "no_effect",
+          "observation": {
+            "actual_sha256": "2e826489cf9b9ae4387d7d0ff1c53e20764bab885bb8bcc36bad62c2f7dd97b1",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "single_fractional",
+          "observation": {
+            "actual_sha256": "0494aeb56d68d0683dcdc2856752cd331cb1a9112b239e9a529519dbe29e3e63",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "single_exact",
+          "observation": {
+            "actual_sha256": "40d9afd03b3d591c7ae198b6e1f985bd67bd98442def97adb1ad2f6756bfddac",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "contract_example",
+          "observation": {
+            "actual_sha256": "a025c986f5a1922a3041435bfd5130b0631136f7ad17ef6f4f70093761d2fff7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "small_loss",
+          "observation": {
+            "actual_sha256": "4982ba8cd50f8f24b3ef7453b753d3cf8e1b05ab79794e14168d8010c31fc3d7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "mixed_losses",
+          "observation": {
+            "actual_sha256": "02a44037a5f7585808380f46937c85c2159decfb986d0368d07fbb0247b2daa2",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "large_loss",
+          "observation": {
+            "actual_sha256": "fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "pass_count": 7,
+      "position": 23,
+      "recovery": "accepted",
+      "result_file_sha256": "24a997e8392454f540fa34c8caec7410d1fd242263d835b992142f63d4ae86cf",
+      "verdict": "passes_examined_cases"
+    }
+  ],
+  "sandbox_amendment": {
+    "amendment_evaluator_sha256": "9d695b48b83cadcb24b92080501c749e622c271b1ff701748bd1856b434121b5",
+    "bwrap_infrastructure_errors_fail_closed": true,
+    "docker_init_enabled": true,
+    "reason": "Without an init reaper, repeated sandbox launches exhausted the 64-PID container limit. Adding --init removed the reproduced bwrap fork failures without changing model outputs or limits."
+  },
+  "sandbox_deterministic_reruns": true,
+  "sandbox_image": "sha256:ecc56b2fc3d60f568616d658c95125ec793a9ee6a9a2d5e20a87085e35cbed58",
+  "schema_version": "p16_gemma_discovery_pilot_evaluation_v2",
+  "supersedes_evaluation_file_sha256": "6344f1f47cf8392988f6b08b4e07d608e4b88bdb1f49cf8a0858c2eb5ab91e21",
+  "training_performed": false
+}

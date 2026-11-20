@@ -1,0 +1,23 @@
+{
+  "audit_sha256": "05525fbacece70cee24a570c57f2424859205befb0cdb7b0a7e8d482874dc3df",
+  "counts": {
+    "documents": 71858,
+    "files": 537,
+    "string_fields": 1831884
+  },
+  "errors": [],
+  "full_history_certified": false,
+  "historical_text_emitted": false,
+  "human_approval": "pending",
+  "matches": [],
+  "protected_or_reserved_files_scanned": 0,
+  "schema_version": "p16_gemma_uncollapse_partial_history_v1",
+  "scope_phases": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "source_manifest_sha256": "b3fdf6cba59e4a9556ae52089c7ea8de4f062d5134644e806ffa0bc26d662435",
+  "status": "no_flags_in_examined_scope"
+}

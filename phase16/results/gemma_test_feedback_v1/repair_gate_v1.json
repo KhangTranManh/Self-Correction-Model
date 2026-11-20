@@ -1,0 +1,43 @@
+{
+  "correction_admitted": false,
+  "deployment_authorized": false,
+  "gate_sha256": "7bbd6f83d7f14514e4047afd2c6a77b492a8aeb6a8b9c8a0a35f990446f87e0d",
+  "limit": "Candidate routing only. Keeping a previous failing candidate does not certify or deploy it.",
+  "policy_file_sha256": "c32437bbcf151974b511eff9b0f8008136507cbbe27248f3914b5e19081315c8",
+  "rows": [
+    {
+      "decision": "keep_previous",
+      "function_name": "case_id",
+      "lost_case_ids": [],
+      "position": 21,
+      "reason": "no_repair_requested"
+    },
+    {
+      "decision": "keep_previous",
+      "function_name": "wheres_wally",
+      "lost_case_ids": [],
+      "position": 51,
+      "reason": "development_suite_not_all_passed"
+    },
+    {
+      "decision": "select_repair_for_further_review",
+      "function_name": "uncollapse",
+      "lost_case_ids": [],
+      "position": 56,
+      "reason": "all_development_passed_without_regression"
+    },
+    {
+      "decision": "keep_previous",
+      "function_name": "change_case",
+      "lost_case_ids": [
+        "snake_to_kebab"
+      ],
+      "position": 42,
+      "reason": "regression_on_previous_passes"
+    }
+  ],
+  "schema_version": "p16_gemma_development_repair_gate_v1",
+  "selection_uses_sealed_results": false,
+  "source_evaluation_file_sha256": "33dfb823432f3fcd1fd395a5eeaaee9e8b11216a6aff9f8d79fe6f22c42b1d2f",
+  "training_authorized": false
+}

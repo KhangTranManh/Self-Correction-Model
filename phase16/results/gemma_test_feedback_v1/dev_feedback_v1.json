@@ -1,0 +1,532 @@
+{
+  "feedback_sha256": "327669e3205612162e8c890710b77f09a529ffd508519e30cce97b789be1aca5",
+  "plan_file_sha256": "82d1ee9febd7fb1c870ccdea89bfae01b7f7711ba8a3aa0b8daf3440057c6bbe",
+  "rows": [
+    {
+      "evaluation": {
+        "case_count": 10,
+        "cases_executed": 10,
+        "pass_count": 10,
+        "rows": [
+          {
+            "actual": "kebab",
+            "case_id": "kebab_two",
+            "observation": {
+              "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "kebab",
+            "case_id": "kebab_many",
+            "observation": {
+              "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "snake",
+            "case_id": "snake_two",
+            "observation": {
+              "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "snake",
+            "case_id": "snake_many",
+            "observation": {
+              "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "camel",
+            "case_id": "camel_two",
+            "observation": {
+              "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "camel",
+            "case_id": "camel_many",
+            "observation": {
+              "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_plain",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_double_separator",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_mixed_case_snake",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "none",
+            "case_id": "none_mixed_case_kebab",
+            "observation": {
+              "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "feedback": [],
+      "position": 21,
+      "repair_needed": false
+    },
+    {
+      "evaluation": {
+        "case_count": 8,
+        "cases_executed": 8,
+        "pass_count": 0,
+        "rows": [
+          {
+            "case_id": "just_wally",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "space_before",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "no_match",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "attached_both_sides",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "period_after",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "apostrophe_after",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "first_of_two",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          },
+          {
+            "case_id": "apostrophe_before",
+            "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+            "observation": {
+              "callable_shape": "top_level",
+              "returncode": 1,
+              "status": "runtime_error",
+              "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "feedback": [
+        {
+          "case_id": "just_wally",
+          "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+          "expected": 0,
+          "input_arguments": [
+            "Wally"
+          ],
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "space_before",
+          "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+          "expected": 8,
+          "input_arguments": [
+            "Where's Wally"
+          ],
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "no_match",
+          "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+          "expected": -1,
+          "input_arguments": [
+            "Where's Waldo"
+          ],
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "attached_both_sides",
+          "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+          "expected": -1,
+          "input_arguments": [
+            "DWally Wallyd .Wally"
+          ],
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "period_after",
+          "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+          "expected": 3,
+          "input_arguments": [
+            "Hi Wally."
+          ],
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "apostrophe_after",
+          "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+          "expected": 5,
+          "input_arguments": [
+            "It's Wally's."
+          ],
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "first_of_two",
+          "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+          "expected": 0,
+          "input_arguments": [
+            "Wally Wally"
+          ],
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "apostrophe_before",
+          "error": "    raise error(\"look-behind requires fixed-width pattern\")\nre.error: look-behind requires fixed-width pattern",
+          "expected": 7,
+          "input_arguments": [
+            "'Wally Wally"
+          ],
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        }
+      ],
+      "position": 51,
+      "repair_needed": true
+    },
+    {
+      "evaluation": {
+        "case_count": 5,
+        "cases_executed": 0,
+        "pass_count": 0,
+        "rows": [],
+        "status": "incomplete_generation_or_recovery"
+      },
+      "feedback": [
+        {
+          "error": "Previous output was truncated or did not complete its code fence; no executable final answer.",
+          "public_examples": [
+            {
+              "args": [
+                "three"
+              ],
+              "expected": "three",
+              "id": "single"
+            },
+            {
+              "args": [
+                "eightsix"
+              ],
+              "expected": "eight six",
+              "id": "two"
+            },
+            {
+              "args": [
+                "fivefourseven"
+              ],
+              "expected": "five four seven",
+              "id": "three"
+            },
+            {
+              "args": [
+                "ninethreesixthree"
+              ],
+              "expected": "nine three six three",
+              "id": "four"
+            },
+            {
+              "args": [
+                "fivethreefivesixthreenineonesevenoneeight"
+              ],
+              "expected": "five three five six three nine one seven one eight",
+              "id": "long"
+            }
+          ]
+        }
+      ],
+      "position": 56,
+      "repair_needed": true
+    },
+    {
+      "evaluation": {
+        "case_count": 7,
+        "cases_executed": 7,
+        "pass_count": 5,
+        "rows": [
+          {
+            "actual": null,
+            "case_id": "camel_to_snake",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "someLispName",
+            "case_id": "kebab_to_camel",
+            "observation": {
+              "actual_sha256": "5ed57a809546fd686d4ff57a97eb9489b3c626dfcd28d6d4b2d2b1813518e53a",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "map-to-all",
+            "case_id": "snake_to_kebab",
+            "observation": {
+              "actual_sha256": "4cdfc128be67de21584dee00fa22d92dce5dc8dcb608b7daf54af891aa7d4896",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "acronym_to_kebab",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": false,
+              "callable_shape": "top_level",
+              "match_count": 0,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "mixed_invalid",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": null,
+            "case_id": "target_invalid",
+            "observation": {
+              "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          },
+          {
+            "actual": "",
+            "case_id": "empty",
+            "observation": {
+              "actual_sha256": "055539df4a0b804c58caf46c0cd2941af10d64c1395ddd8e50b5f55d945841e6",
+              "all_correct": true,
+              "callable_shape": "top_level",
+              "match_count": 1,
+              "status": "completed",
+              "test_count": 1
+            }
+          }
+        ],
+        "status": "tested"
+      },
+      "feedback": [
+        {
+          "actual": null,
+          "case_id": "camel_to_snake",
+          "expected": "snake_case",
+          "input_arguments": [
+            "snakeCase",
+            "snake"
+          ],
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "actual": null,
+          "case_id": "acronym_to_kebab",
+          "expected": "do-h-t-m-l-request",
+          "input_arguments": [
+            "doHTMLRequest",
+            "kebab"
+          ],
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "position": 42,
+      "repair_needed": true
+    }
+  ],
+  "schema_version": "p16_gemma_public_dev_feedback_v1",
+  "sealed_cases_executed": false
+}

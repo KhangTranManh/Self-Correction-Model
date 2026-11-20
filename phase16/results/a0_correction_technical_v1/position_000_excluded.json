@@ -1,0 +1,92 @@
+{
+  "bank_local_near_duplicate": {
+    "bank_local_automated_status": "passed",
+    "frozen_component_size": 1,
+    "manual_cross_history_status": "pending",
+    "maximum_other_similarity": 0.01092896174863388,
+    "method": "token_5gram_jaccard",
+    "threshold": 0.8,
+    "top_ten_sha256": "f1bb206d3cc876750c685c5b5be3a1024ca9609bebedb5ba06e7c877b1b2cddf"
+  },
+  "claims": {
+    "gpu_used": false,
+    "pool_certified": false,
+    "protected_data_opened": false,
+    "training_authorized": false
+  },
+  "contract_review": "nested parentheses retain enclosing-group membership",
+  "correction_admitted": false,
+  "domain": "letters/spaces and balanced parentheses; nesting allowed",
+  "domain_limits": "unbalanced strings, escaped delimiters and quoted parsers not certified",
+  "family_id": "taco-nd-f8c41954dae0b14ea76c",
+  "history": {
+    "overlap_file": "phase1/data/problems/code.jsonl",
+    "overlap_item_id": "mbpp_train_640",
+    "overlap_record_sha256": "2416fc645128a84d4f684475f78a0f5c880c9599854b25e4191e75743d41f5fe",
+    "prior_exact_scan_hit": false,
+    "protected_and_reserved_overlap_clearance": "pending",
+    "semantic_history_review": "excluded_for_same_task_family"
+  },
+  "human_approval": "pending",
+  "independent_verification": {
+    "dataset_solutions_used": false,
+    "expected_sha256": "6faeb27e8759d06f7d460dcfa45e4866e480abe02964ecad3ba1ee2bbee423a9",
+    "finite_enumeration": "all balanced strings over a, space, (, ) of length 0..8",
+    "independent_case_values_in_candidate": false,
+    "input_sha256": "73e6b7a2e8d701029ce5c8f409104b4b25d14a5b2c844196a5a58e79d6e32881",
+    "mutant_fail_counts": {
+      "boolean_loses_nesting": 878,
+      "greedy_deletes_between_groups": 819,
+      "retains_inner_contents": 5007
+    },
+    "noninterference_case_count": 513,
+    "oracles": [
+      "depth_counting",
+      "iterative_innermost_regex_removal"
+    ],
+    "published_test_values_used": false,
+    "test_count": 6930
+  },
+  "item_id": "taco_train_14050",
+  "position": 0,
+  "recovery": {
+    "idempotent": true,
+    "matches_frozen_recovered_code": true
+  },
+  "review_sha256": "a4d67d3064be9d9349bc782a2f9fb640deeba6e015961740afacd4e866175f1f",
+  "sandbox": {
+    "both_deterministic_reruns": true,
+    "corrected": {
+      "actual_sha256": "6faeb27e8759d06f7d460dcfa45e4866e480abe02964ecad3ba1ee2bbee423a9",
+      "all_correct": true,
+      "callable_shape": "top_level",
+      "match_count": 6930,
+      "status": "completed",
+      "test_count": 6930
+    },
+    "original": {
+      "actual_sha256": "364c64e34f5bbb1dac1e7b45e6099332853f8f73e76cc81dfd63cf462ca16b3b",
+      "all_correct": false,
+      "callable_shape": "top_level",
+      "match_count": 6052,
+      "status": "completed",
+      "test_count": 6930
+    }
+  },
+  "schema_version": "p16_a0_correction_technical_review_v1",
+  "source": {
+    "bank_sha256": "1a5334e86e8904a35aa4d04234480057523c801104ce991b6b1c1b237e19a352",
+    "inventory_sha256": "00743b1561a4c0e632ca2020c91e7a1c891e6d9e75af28b3ff04ad7edc6be377",
+    "raw_output_sha256": "33dc0c0e7cdf3c8c64f9aa1ed6ff292dfb58febe0354ebfa4c8e3d7ed7932228",
+    "recovered_output_sha256": "2c8db6c5a9b3ad4dcd1f7c2d4aef251c7b6f8723385d5686b6ad3a05ab667074",
+    "source_file_sha256": {
+      "candidates/position_000_v1/candidate.json": "858a753e005ce75aee884ad574db5c6703435406172dc0ee870f39fded6d5d9f",
+      "candidates/position_000_v1/correction.py": "a72a97c6c3c88451fce502de359cd28b9d50ec8d0f95de5ad8cbffd5ac0c91d5",
+      "results/a0_existing_history_evidence_v1.json": "2fe9d122e6f8d35a3d1e511e81083107b9d7a4efa26bb4431c7328c7e6202964",
+      "scripts/audit_a0_cpu_review_batch1.py": "4c56207a0ffe7534eb42c877c5f3fe077c44e65429ecaaa1fd15915123d5b8a2",
+      "scripts/colab_a0_discovery.py": "ea410e1ae18bc255b1b69693ab76cbd565960beffab631733d3f4296d1515885",
+      "scripts/verify_a0_position000_correction.py": "108cc722aeec1b53f646d00a36b82f1564a717fae7d6252d3ec728b41665d2c3"
+    }
+  },
+  "status": "excluded_for_semantic_history_overlap"
+}

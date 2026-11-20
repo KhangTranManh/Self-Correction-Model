@@ -1,0 +1,55 @@
+{
+  "attempt_file_sha256": "a2c38b2ca97a8e736a368b38fc1aac0b8f0117e955dace834c53e1cdb05c9562",
+  "diagnostic": "Existing served model: gemma-4-12b-it-qat-w4a16-ct\n",
+  "position": 42,
+  "remote_exit_status": 0,
+  "result": {
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": null,
+            "audio": null,
+            "content": "def change_case(identifier, targetCase):\n    if not identifier:\n        return \"\"\n    if targetCase not in [\"camel\", \"snake\", \"kebab\"]:\n        return None\n\n    words = []\n    current_word = \"\"\n    \n    # Normalize input to a list of words\n    # We treat underscores and hyphens as delimiters\n    # For camelCase, we treat uppercase letters as start of new words\n    for i, char in enumerate(identifier):\n        if char == \"_\" or char == \"-\":\n            if current_word:\n                words.append(current_word)\n                current_word = \"\"\n        elif char.isupper():\n            if current_word:\n                words.append(current_word)\n            current_word = char\n        else:\n            current_word += char\n    if current_word:\n        words.append(current_word)\n\n    # Validation: Check if the input was \"valid\"\n    # A valid identifier must not contain mixed casing within a word \n    # (except for the first letter of a word in camelCase)\n    # and must not have consecutive delimiters.\n    # The problem implies \"invalid-inPut_bad\" is invalid because of \"inPut\"\n    # Let's check if the original string contains any uppercase letters \n    # that aren't at the start of a word boundary.\n    for i, char in enumerate(identifier):\n        if char.isupper():\n            if i == 0 or identifier[i-1] in \"_-\":\n                continue\n            else:\n                return None\n\n    # Check for mixed delimiters or invalid characters\n    # The problem shows \"invalid-inPut_bad\" as None. \n    # \"inPut\" has an uppercase 'P' not at a boundary.\n    \n    # Re-verify the \"invalid-inPut_bad\" logic:\n    # It contains a capital 'P' in the middle of a word.\n    # Let's refine the word extraction to strictly follow the rules.\n    \n    words = []\n    temp = \"\"\n    for i, char in enumerate(identifier):\n        if char == \"_\" or char == \"-\":\n            if temp: words.append(temp)\n            temp = \"\"\n        elif char.isupper():\n            if temp: words.append(temp)\n            temp = char\n        else:\n            temp += char\n    if temp: words.append(temp)\n    \n    # Validation: If the original string had an uppercase letter \n    # that wasn't at the start of a word, it's invalid.\n    # Example: \"inPut\" -> 'P' is uppercase but not at start.\n    for i, char in enumerate(identifier):\n        if char.isupper():\n            if i == 0 or identifier[i-1] in \"_-\":\n                continue\n            return None\n\n    # If the input was \"snakeCase\" and we want \"snake\", \n    # the words are [\"snake\", \"Case\"]\n    # If the input was \"some-lisp-name\" and we want \"camel\",\n    # the words are [\"some\", \"lisp\", \"name\"]\n    \n    # Construct result\n    if targetCase == \"snake\":\n        return \"_\".join(w.lower() for w in words)\n    elif targetCase == \"kebab\":\n        return \"-\".join(w.lower() for w in words)\n    elif targetCase == \"camel\":\n        res = words[0].lower()\n        for w in words[1:]:\n            res += w.capitalize()\n        return res\n    return None",
+            "function_call": null,
+            "reasoning": null,
+            "refusal": null,
+            "role": "assistant"
+          },
+          "routed_experts": null,
+          "stop_reason": 106,
+          "token_ids": null,
+          "weight_versions": null
+        }
+      ],
+      "created": 1794884429,
+      "ec_transfer_params": null,
+      "id": "chatcmpl-9643121b30479b57",
+      "kv_transfer_params": null,
+      "metrics": null,
+      "model": "gemma-4-12b-it-qat-w4a16-ct",
+      "object": "chat.completion",
+      "prompt_logprobs": null,
+      "prompt_text": null,
+      "prompt_token_ids": null,
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+      "usage": {
+        "completion_tokens": 814,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 422,
+        "prompt_tokens_details": null,
+        "total_tokens": 1236
+      }
+    },
+    "selected_model": "gemma-4-12b-it-qat-w4a16-ct",
+    "served_models": [
+      "gemma-4-12b-it-qat-w4a16-ct"
+    ]
+  }
+}

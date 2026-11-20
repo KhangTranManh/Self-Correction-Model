@@ -1,0 +1,55 @@
+{
+  "attempt_file_sha256": "225ab4fb6e930a7c962d88035ab3553bea1f961a5c5ba5e4939100611dd47007",
+  "diagnostic": "Existing served model: gemma-4-12b-it-qat-w4a16-ct\n",
+  "position": 21,
+  "remote_exit_status": 0,
+  "result": {
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": null,
+            "audio": null,
+            "content": "```python\ndef case_id(c_str):\n    # Check for snake case: lowercase words separated by single underscores\n    if \"_\" in c_str:\n        if c_str.islower() and \"_\" in c_str:\n            # Ensure no double underscores and no trailing/leading underscores\n            if \"..\" not in c_str.replace(\"_\", \".\") and \"__\" not in c_str:\n                parts = c_str.split(\"_\")\n                if all(p.islower() and len(p) > 0 for p in parts) and len(parts) > 1:\n                    return \"snake\"\n        return \"none\"\n\n    # Check for kebab case: lowercase words separated by single hyphens\n    if \"-\" in c_str:\n        if c_str.islower() and \"-\" in c_str:\n            parts = c_str.split(\"-\")\n            if all(p.islower() and len(p) > 0 for p in parts) and len(parts) > 1:\n                return \"kebab\"\n        return \"none\"\n\n    # Check for camel case: lowercaseFirstWordFollowedByCapitalizedWords\n    # Must contain at least one uppercase letter and no underscores/hyphens\n    if any(c.isupper() for c in c_str):\n        # Check if it starts with lowercase\n        if c_str[0].islower():\n            # Check if it follows the pattern: lowercase words, then capitalized\n            # We can verify this by checking if it's valid camelCase\n            # A simple way: split by uppercase letters but keep the letter\n            import re\n            # This regex finds positions where a lowercase is followed by an uppercase\n            # But the rule is simpler: lowercaseFirstWordFollowedByCapitalizedWords\n            # Let's check if it's strictly camelCase:\n            # 1. Starts lowercase\n            # 2. No underscores or hyphens\n            # 3. Every uppercase is preceded by a lowercase (except maybe first, but first is lower)\n            # 4. No consecutive uppercase letters\n            \n            is_camel = True\n            for i in range(1, len(c_str)):\n                if c_str[i].isupper():\n                    if not c_str[i-1].islower():\n                        is_camel = False\n                        break\n            \n            if is_camel:\n                # Ensure there is at least one capital to distinguish from just lowercase\n                if any(c.isupper() for c in c_str):\n                    return \"camel\"\n\n    return \"none\"\n```",
+            "function_call": null,
+            "reasoning": null,
+            "refusal": null,
+            "role": "assistant"
+          },
+          "routed_experts": null,
+          "stop_reason": 106,
+          "token_ids": null,
+          "weight_versions": null
+        }
+      ],
+      "created": 1794882728,
+      "ec_transfer_params": null,
+      "id": "chatcmpl-8beb58c448db10c0",
+      "kv_transfer_params": null,
+      "metrics": null,
+      "model": "gemma-4-12b-it-qat-w4a16-ct",
+      "object": "chat.completion",
+      "prompt_logprobs": null,
+      "prompt_text": null,
+      "prompt_token_ids": null,
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+      "usage": {
+        "completion_tokens": 579,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 680,
+        "prompt_tokens_details": null,
+        "total_tokens": 1259
+      }
+    },
+    "selected_model": "gemma-4-12b-it-qat-w4a16-ct",
+    "served_models": [
+      "gemma-4-12b-it-qat-w4a16-ct"
+    ]
+  }
+}

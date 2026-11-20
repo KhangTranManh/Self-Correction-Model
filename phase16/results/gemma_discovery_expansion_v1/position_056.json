@@ -1,0 +1,55 @@
+{
+  "attempt_file_sha256": "f7cc725dd765c48b2c8f0971920664f21bf973710e84fecefd02bb19db182ba4",
+  "diagnostic": "Existing served model: gemma-4-12b-it-qat-w4a16-ct\n",
+  "position": 56,
+  "remote_exit_status": 0,
+  "result": {
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": null,
+            "audio": null,
+            "content": "```python\ndef uncollapse(digits):\n    mapping = {\n        \"zero\": \"0\",\n        \"one\": \"1\",\n        \"two\": \"2\",\n        \"three\": \"3\",\n        \"four\": \"4\",\n        \"five\": \"5\",\n        \"six\": \"6\",\n        \"seven\": \"7\",\n        \"eight\": \"8\",\n        \"nine\": \"9\"\n    }\n    \n    words = []\n    i = 0\n    while i < len(digits):\n        found = False\n        # Check for the longest possible word match starting at current index\n        # This handles cases like \"eightwo\" -> \"eight\", \"two\"\n        for word_name in sorted(mapping.keys(), key=len, reverse=True):\n            if digits.startswith(word_name, i):\n                words.append(mapping[word_name])\n                i += len(word_name)\n                found = True\n                break\n        \n        if not found:\n            i += 1\n            \n    return \" \".join(words)\n```",
+            "function_call": null,
+            "reasoning": null,
+            "refusal": null,
+            "role": "assistant"
+          },
+          "routed_experts": null,
+          "stop_reason": 106,
+          "token_ids": null,
+          "weight_versions": null
+        }
+      ],
+      "created": 1794883352,
+      "ec_transfer_params": null,
+      "id": "chatcmpl-8ba9a46e6a82b037",
+      "kv_transfer_params": null,
+      "metrics": null,
+      "model": "gemma-4-12b-it-qat-w4a16-ct",
+      "object": "chat.completion",
+      "prompt_logprobs": null,
+      "prompt_text": null,
+      "prompt_token_ids": null,
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+      "usage": {
+        "completion_tokens": 248,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 215,
+        "prompt_tokens_details": null,
+        "total_tokens": 463
+      }
+    },
+    "selected_model": "gemma-4-12b-it-qat-w4a16-ct",
+    "served_models": [
+      "gemma-4-12b-it-qat-w4a16-ct"
+    ]
+  }
+}

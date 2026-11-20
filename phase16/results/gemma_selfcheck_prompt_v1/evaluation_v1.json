@@ -1,0 +1,464 @@
+{
+  "additional_inference_requests": 0,
+  "baseline_rows": [
+    {
+      "case_count": 16,
+      "cases_executed": 16,
+      "completion_tokens": 579,
+      "function_name": "case_id",
+      "max_tokens": 768,
+      "pass_count": 15,
+      "position": 21
+    },
+    {
+      "case_count": 9,
+      "cases_executed": 9,
+      "completion_tokens": 287,
+      "function_name": "wheres_wally",
+      "max_tokens": 768,
+      "pass_count": 7,
+      "position": 51
+    },
+    {
+      "case_count": 6,
+      "cases_executed": 6,
+      "completion_tokens": 248,
+      "function_name": "uncollapse",
+      "max_tokens": 768,
+      "pass_count": 0,
+      "position": 56
+    },
+    {
+      "case_count": 9,
+      "cases_executed": 9,
+      "completion_tokens": 1722,
+      "function_name": "change_case",
+      "max_tokens": 2048,
+      "pass_count": 5,
+      "position": 42
+    }
+  ],
+  "evaluation_sha256": "802144827503df49f775d99572a797496cb0b912d24d1a4917c731c61bb8c2cc",
+  "limits": [
+    "Four known-failure development tasks, one new generation per task; not held-out generalization.",
+    "Requested mental self-check is not evidence of model-side execution.",
+    "No verifier feedback, hidden test inputs, or independent expected answers are added to prompts.",
+    "Per-baseline max_tokens: 768 for positions 21/51/56 and 2048 for position 42; temperature 0.",
+    "No training or automatic correction admission."
+  ],
+  "manifest_file_sha256": "2ecb0c1c08c335fd9418a48d290e9b7df34f3f6807edd9ec4b6afc0ca9aedfac",
+  "rows": [
+    {
+      "case_count": 16,
+      "cases_executed": 16,
+      "completion_tokens": 611,
+      "finish_reason": "stop",
+      "function_name": "case_id",
+      "observations": [
+        {
+          "case_id": "kebab_two",
+          "observation": {
+            "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "kebab_many",
+          "observation": {
+            "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "kebab_short",
+          "observation": {
+            "actual_sha256": "58a85ba5ea562c4b81268f5ccd06e75892c418234d984664d7bb90da5a7b9d58",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "snake_two",
+          "observation": {
+            "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "snake_many",
+          "observation": {
+            "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "camel_two",
+          "observation": {
+            "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "camel_many",
+          "observation": {
+            "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "camel_short",
+          "observation": {
+            "actual_sha256": "c95435583c8306a89ab227f896190ecbe134e7f1866ff84ba15998cddbad50a7",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_plain",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_double_separator",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_mixed_case_snake",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_mixed_case_kebab",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_upper_initial",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_leading_separator",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_trailing_separator",
+          "observation": {
+            "actual_sha256": "5acef923ee71bc5e25db9887343298cd16c035a802923db872c03dbf8a417caf",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "none_mixed_separators",
+          "observation": {
+            "actual_sha256": "8daa9f77bb28e0216f3d8504ad7d3d1e826bf5d7baf9eb9e28258e1099730bad",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "pass_count": 15,
+      "position": 21,
+      "recovery": "accepted",
+      "result_file_sha256": "53421ccc66beb47dc9087508d3188dd9d2709f43ee3e9414ff68fac9fef48fe0"
+    },
+    {
+      "case_count": 9,
+      "cases_executed": 9,
+      "completion_tokens": 353,
+      "finish_reason": "stop",
+      "function_name": "wheres_wally",
+      "observations": [
+        {
+          "case_id": "just_wally",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "space_before",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "no_match",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "attached_both_sides",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "period_after",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "apostrophe_after",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "first_of_two",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "apostrophe_before",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        },
+        {
+          "case_id": "mixed_case_not_match",
+          "observation": {
+            "callable_shape": "top_level",
+            "returncode": 1,
+            "status": "runtime_error",
+            "stderr_sha256": "3ae0293d4e3ebf2adb92404f9e714ea9eff1b712927f77cbf324edd7a89ce7c6"
+          }
+        }
+      ],
+      "pass_count": 0,
+      "position": 51,
+      "recovery": "accepted",
+      "result_file_sha256": "31715ecf6cbb47fe8ce643e79c79986cdcd68956c2006a1ad69df7cdec5b41cc"
+    },
+    {
+      "case_count": 6,
+      "cases_executed": 0,
+      "completion_tokens": 768,
+      "finish_reason": "length",
+      "function_name": "uncollapse",
+      "observations": [],
+      "pass_count": 0,
+      "position": 56,
+      "recovery": "rejected",
+      "result_file_sha256": "f1533459bff975bc44afc70b38165dbec78b5204b5cad05f71e40276fb2fdb59"
+    },
+    {
+      "case_count": 9,
+      "cases_executed": 9,
+      "completion_tokens": 1187,
+      "finish_reason": "stop",
+      "function_name": "change_case",
+      "observations": [
+        {
+          "case_id": "camel_to_snake",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "kebab_to_camel",
+          "observation": {
+            "actual_sha256": "5ed57a809546fd686d4ff57a97eb9489b3c626dfcd28d6d4b2d2b1813518e53a",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "snake_to_kebab",
+          "observation": {
+            "actual_sha256": "4cdfc128be67de21584dee00fa22d92dce5dc8dcb608b7daf54af891aa7d4896",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "acronym_to_kebab",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "mixed_invalid",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "target_invalid",
+          "observation": {
+            "actual_sha256": "1d8fc6ceb1f94c6326d6d5483d258fcb2e179e9869325b245d105c2219bf69fd",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "empty",
+          "observation": {
+            "actual_sha256": "055539df4a0b804c58caf46c0cd2941af10d64c1395ddd8e50b5f55d945841e6",
+            "all_correct": true,
+            "callable_shape": "top_level",
+            "match_count": 1,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "leading_separator",
+          "observation": {
+            "actual_sha256": "daab63b34064b8127359da0cad4fc68af781f433304d9e2e9c6d9b539882e17a",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        },
+        {
+          "case_id": "double_separator",
+          "observation": {
+            "actual_sha256": "2859587e65526f3dfcf6b8a284e0be2c32f954ec0e75ad212d4a2dff0a8fe88e",
+            "all_correct": false,
+            "callable_shape": "top_level",
+            "match_count": 0,
+            "status": "completed",
+            "test_count": 1
+          }
+        }
+      ],
+      "pass_count": 5,
+      "position": 42,
+      "recovery": "accepted",
+      "result_file_sha256": "b90f7b1c738ca4ae1c8e53546b60e56e40af8cc718d6ed0ac09d583fc1d3107e"
+    }
+  ],
+  "sandbox_deterministic_reruns": true,
+  "sandbox_image": "sha256:ecc56b2fc3d60f568616d658c95125ec793a9ee6a9a2d5e20a87085e35cbed58",
+  "sandbox_init_reaper": true,
+  "schema_version": "p16_gemma_selfcheck_prompt_evaluation_v1",
+  "weights_changed": false
+}

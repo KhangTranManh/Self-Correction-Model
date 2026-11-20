@@ -1,0 +1,29 @@
+{
+  "accepted_record_sha256": "e68725e42db4697e767be09f33700c66fe96f3f0cb3d2de3a5fc04dc6f27588c",
+  "arm": "with_rule_only",
+  "host": "207.246.93.127",
+  "host_key_sha256": "UZDxSiDnBzQamZ7h/4iayL8BQZydVHicG/Md+zXyE88",
+  "limit": "Single seen-task engineering smoke; not an A/B study or improvement measurement.",
+  "maximum_inference_requests": 1,
+  "request": {
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "max_tokens": 768,
+    "messages": [
+      {
+        "content": "Return only Python solution code.\n\n[rule:distinct_invalid_lookup_v1@1]\nTrigger: Lookup tasks that define a distinct exact response for inputs outside a finite set of valid keys.\nBoundary: Keep the success format for recognized keys. Do not trim, case-fold, or otherwise accept aliases unless the task permits it. Other tasks may intentionally format missing values and need their own contract.\nRule: Check membership; return the exact distinct invalid-input response before formatting a successful lookup.\nAction: output_contract_reminder",
+        "role": "system"
+      },
+      {
+        "content": "Implement the requested Python callable.\n\nProblem:\nThe characters of Chima need your help. Their weapons got mixed up! They need you to write a program that accepts the name of a character in Chima then tells which weapon he/she owns.\n\nFor example: for the character `\"Laval\"` your program should return the solution `\"Laval-Shado Valious\"`\n\nYou must complete the following character-weapon pairs:\n\n* Laval-Shado Valious, \n* Cragger-Vengdualize, \n* Lagravis-Blazeprowlor, \n* Crominus-Grandorius, \n* Tormak-Tygafyre, \n* LiElla-Roarburn. \n    \nReturn `\"Not a character\"` for invalid inputs.\n\nRequired callable name: identify_weapon\n\nStarter interface:\ndef identify_weapon(character):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+        "role": "user"
+      }
+    ],
+    "stream": false,
+    "temperature": 0
+  },
+  "runner_sha256": "cda7cb9af70f1a3f970ef138b20e2826aee4249d51531a198acd1251db76827d",
+  "schema_version": "p16_vps_one_turn_intent_v1",
+  "training_authorized": false
+}

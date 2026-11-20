@@ -1,0 +1,75 @@
+{
+  "approval": {
+    "basis": "User edited the bound manual-review field to ok and explicitly requested rechecking that approval. Recorded as user attestation, not independent agent certification.",
+    "content": "approved",
+    "manual_semantic_and_cross_history": "passed",
+    "recorded_input_value": "ok",
+    "reviewer": "workspace_user (confirmation in this conversation)"
+  },
+  "candidate": {
+    "applicability": "Inputs are valid, non-overlapping concatenations of lowercase English digit words; the requested output is the original words separated by one space.",
+    "boundary": "Numeric conversion is a different contract. Malformed, overlapping, uppercase and non-string inputs are outside the tested task domain. Empty input is not part of the primary certification.",
+    "code_file": "correction.py",
+    "code_provenance": "Gemma repair response preserved semantically and in AST; whitespace normalized only. Original raw response remains in results/gemma_test_feedback_v1/position_056.json.",
+    "code_review_limit": "The generated comments claim support for overlapping spellings not required by the task. Those claims are not certified. The all-occurrences strategy is more elaborate than needed; it has not been rewritten and passed off as model output.",
+    "correction_admitted": false,
+    "error_family": "output_representation_substituted",
+    "function_name": "uncollapse",
+    "history_scope": "Fresh checks may read Phases 1-4 only; protected/reserved comparison and full manual semantic review remain pending.",
+    "human_approval": "pending",
+    "position": 56,
+    "rule": "When the task asks to separate concatenated words, preserve the words and insert the required separator; do not reinterpret them as numeric symbols.",
+    "schema_version": "p16_gemma_correction_candidate_v1",
+    "study_pool_certified": false,
+    "training_authorized": false
+  },
+  "constructed_validation_case_count": 11121,
+  "corrected_code": "def uncollapse(digits):\n    \"\"\"\n    Splits a collapsed string of English digits back into individual words.\n    Handles overlapping cases like 'eightsix' -> 'eight six' and 'twone' -> 'two one'.\n    \"\"\"\n    mapping = [\n        \"zero\", \"one\", \"two\", \"three\", \"four\",\n        \"five\", \"six\", \"seven\", \"eight\", \"nine\"\n    ]\n\n    # Find all occurrences of all digit words and their starting indices\n    found_words = []\n    for word in mapping:\n        start = 0\n        while True:\n            idx = digits.find(word, start)\n            if idx == -1:\n                break\n            found_words.append((idx, word))\n            # Move forward by 1 to catch overlapping words like 'twone'\n            start = idx + 1\n\n    # Sort by starting index\n    found_words.sort()\n\n    # The logic for \"uncollapsing\" in this context is to identify\n    # every word that starts at a position that is not \"inside\"\n    # a previous word's start.\n    # However, the standard interpretation for this specific kata\n    # (based on the examples) is to find all words that start at\n    # indices that are not already occupied by the start of a\n    # previous word.\n\n    # Actually, looking at the examples:\n    # 'eightsix' -> 'eight' (0), 'six' (5)\n    # 'twone' -> 'two' (0), 'one' (2)\n    # The rule is: a word is included if its start index is\n    # greater than the start index of the previous word.\n\n    if not found_words:\n        return \"\"\n\n    result = []\n    last_start = -1\n\n    for idx, word in found_words:\n        if idx > last_start:\n            result.append(word)\n            last_start = idx\n\n    return \" \".join(result)\n",
+  "correction_admitted": true,
+  "evidence": {
+    "authorized_history_evidence": {
+      "audit_sha256": "71eb748f668dd39fdf37028049a2ce33b13109c8954ec906691402e0fdd97ed4",
+      "file": "history_phase5_15_v1.json",
+      "file_sha256": "f07077fc41e286454f4a7a64c3807cf70692903c1d5073c66e371bf9c7e1388b"
+    },
+    "development_selection_evidence": {
+      "file": "../../results/gemma_test_feedback_v1/repair_gate_v1.json",
+      "file_sha256": "30f348e78f3ad2a8dc2acafed3b7a7fc73455fbe88677d656379e60fa67cf7fa",
+      "gate_sha256": "7bbd6f83d7f14514e4047afd2c6a77b492a8aeb6a8b9c8a0a35f990446f87e0d"
+    },
+    "partial_history_evidence": {
+      "audit_sha256": "05525fbacece70cee24a570c57f2424859205befb0cdb7b0a7e8d482874dc3df",
+      "file": "history_phase1_4_v1.json",
+      "file_sha256": "9d7118310b833ee6aea4e3913fd4e2772e8c139f3956cd3692dd79fbc4394fa5"
+    },
+    "technical_evidence": {
+      "file": "technical_review_v1.json",
+      "file_sha256": "42ea1dfa6f94adda42f907dd685371702e7e57eb4bb9454f907d4d8dede3dc1d",
+      "review_sha256": "9dd1b24f71f271109307c31adab0c9a4bf6b8f3a23d23777e219b69766b38a8b"
+    }
+  },
+  "finalizer_file_sha256": "481fc49e240d3a4a627f17b3ec3eb565cb3894b757f1fb8904d62ab415cc61fc",
+  "function_name": "uncollapse",
+  "gpu_execution_authorized_by_this_review": false,
+  "independent_source_task_count": 1,
+  "item_id": "taco_train_22255",
+  "limitations": [
+    "Constructed cases test one source task; they are not additional independent data.",
+    "Generated code is preserved in AST, not rewritten to produce a more favorable model result.",
+    "Only valid concatenations of lowercase English digit words are certified within the bounded tests.",
+    "The comments claim overlapping-input support outside the required domain; that claim is not certified.",
+    "The repair gate only routes candidates for review; it neither deploys code nor certifies a study pool.",
+    "Protected/reserved history was read only for the authorized blind comparison; no historical payload was emitted. Automated absence of flags is not semantic proof.",
+    "Earlier draft and pending review files remain historical and are not rewritten.",
+    "This final record records human approval but does not authenticate the reviewer or prove semantic independence mathematically."
+  ],
+  "position": 56,
+  "record_sha256": "9b35003475c471dc1f9125dd437b76fda79a849f10deda9951239ffead7884db",
+  "schema_version": "p16_gemma_accepted_single_correction_v1",
+  "source_packet_file_sha256": "c351a78ef5edd9049fe0f32e58932c436b717da22a624e36f79f379ddc2219e7",
+  "source_packet_sha256": "ba6f77595ea656969118c71023c008569029af22b3d63c7f54e8812f03647cbb",
+  "source_review_file_sha256": "efa67cd9751f2b183b8574d73d06dfb185efc55281667e6b555125bce3f5e779",
+  "status": "accepted_single_correction",
+  "study_pool_certified": false,
+  "training_authorized": false
+}

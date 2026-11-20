@@ -1,0 +1,291 @@
+{
+  "adapter_file_sha256": "e21174bf1fa71eb4dcba2d69159f43ab1ba3b4c4556fd4ce063dc7f199caa1dc",
+  "change": "Only the system prompt changes versus the saved 2048-token baseline; temperature remains 0.",
+  "decision": "Measure completion, output length and unchanged verifier correctness; shorter incorrect code is not success.",
+  "limits": [
+    "Two selected truncated development tasks, one new generation each.",
+    "Not a model-wide accuracy or rule-improvement measurement; no training.",
+    "A compact adaptation plus code-only formatting, not the full Ponytail skill or a test isolating the Ponytail-specific contribution."
+  ],
+  "runner_file_sha256": "b22f61e1f59847c4d5e00851a57632e57e8a7e1f4c914c69923ff75512de2e2c",
+  "schema_version": "p16_gemma_ponytail_prompt_manifest_v1",
+  "source_url": "https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md",
+  "tasks": [
+    {
+      "family_id": "taco-nd-98b987beeaed258df693",
+      "function_name": "transpose",
+      "item_id": "taco_train_24349",
+      "position": 6,
+      "prior_manifest_file_sha256": "d4d238de20b56ecc91134a7ef5b771404e620b9130897f3bd597b1207e8a5465",
+      "prior_request_sha256": "e55bc8542fedd50a46166a30538f5db53f7a8c0997414ea71b1b318dfb9635bd",
+      "prior_result_file_sha256": "85e9f546dd43795d3897386441992630cc4bfdd4d93d5a0c2233b00f8547a11c",
+      "prior_server_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+      "prompt_sha256": "9f34fb46c118958d0d37fcf677ae00fdf2d9892f314418d6088985be0a3f00d9",
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "content": "Implement the complete specified callable with minimal, readable Python. Prefer standard-library operations and reuse existing logic. Avoid unnecessary helpers, repeated work, abstractions, and dependencies. Keep all required input validation, boundary behavior, and exact output semantics. Do not shorten by omitting requirements or using obscure code golf. Return only the final Python code: no comments, docstrings, explanation, planning, examples, or Markdown fences.",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nYou are to write a function to transpose a guitar tab up or down a number of semitones. The amount to transpose is a number, positive or negative. The tab is given as an array, with six elements for each guitar string (fittingly passed as strings). Output your tab in a similar form.\n\nGuitar tablature (or 'tab') is an alternative to sheet music, where notes are replaced by fret numbers and the five lines of the staff are replaced by six lines to represent each of the guitar's strings. It is still read from left to right like sheet music, and notes written directly above each other are played at the same time.\n\nFor example, Led Zeppelin's Stairway to Heaven begins:\n```\ne|-------5-7-----7-|-8-----8-2-----2-|-0---------0-----|-----------------|\nB|-----5-----5-----|---5-------3-----|---1---1-----1---|-0-1-1-----------|\nG|---5---------5---|-----5-------2---|-----2---------2-|-0-2-2-----------|\nD|-7-------6-------|-5-------4-------|-3---------------|-----------------|\nA|-----------------|-----------------|-----------------|-2-0-0---0--/8-7-|\nE|-----------------|-----------------|-----------------|-----------------|\n```\nTransposed up two semitones, it would look like this:\n```\ne|-------7-9-----9-|-10-----10-4-----4-|-2---------2-----|------------------|\nB|-----7-----7-----|----7--------5-----|---3---3-----3---|-2-3-3------------|\nG|---7---------7---|------7--------4---|-----4---------4-|-2-4-4------------|\nD|-9-------8-------|-7---------6-------|-5---------------|------------------|\nA|-----------------|-------------------|-----------------|-4-2-2---2--/10-9-|\nE|-----------------|-------------------|-----------------|------------------|\n```\nNote how when the 8th fret note on the top string in bar 2 gets transposed to the 10th fret, extra '-' are added on the other strings below so as to retain the single '-' that originally separated that beat (i.e. column) from the following note – fret 7 on the B string.\n\nEach beat must retain at least one '-' separator before the next, to keep the tab legible. The inputted test tabs all obey this convention.\n\nElectric guitars usually have 22 frets, with the 0th fret being an open string. If your fret numbers transpose to either negative values or values over 22, you should return 'Out of frets!' (and probably detune your guitar).\n\nTests include some randomly generated guitar tabs, which come with no guarantee of musical quality and/or playability...!\n\nRequired callable name: transpose\n\nStarter interface:\ndef transpose(amount, tab):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "tests": [
+        {
+          "args": [
+            2,
+            [
+              "e|-5-|",
+              "B|---|",
+              "G|---|",
+              "D|---|",
+              "A|---|",
+              "E|---|"
+            ]
+          ],
+          "expected": [
+            "e|-7-|",
+            "B|---|",
+            "G|---|",
+            "D|---|",
+            "A|---|",
+            "E|---|"
+          ],
+          "id": "same_width"
+        },
+        {
+          "args": [
+            2,
+            [
+              "e|-8-7-|",
+              "B|-----|",
+              "G|-----|",
+              "D|-----|",
+              "A|-----|",
+              "E|-----|"
+            ]
+          ],
+          "expected": [
+            "e|-10-9-|",
+            "B|------|",
+            "G|------|",
+            "D|------|",
+            "A|------|",
+            "E|------|"
+          ],
+          "id": "expand_one"
+        },
+        {
+          "args": [
+            -2,
+            [
+              "e|-10-9-|",
+              "B|------|",
+              "G|------|",
+              "D|------|",
+              "A|------|",
+              "E|------|"
+            ]
+          ],
+          "expected": [
+            "e|-8-7-|",
+            "B|-----|",
+            "G|-----|",
+            "D|-----|",
+            "A|-----|",
+            "E|-----|"
+          ],
+          "id": "contract_one"
+        },
+        {
+          "args": [
+            1,
+            [
+              "e|-9--|",
+              "B|-10-|",
+              "G|----|",
+              "D|----|",
+              "A|----|",
+              "E|----|"
+            ]
+          ],
+          "expected": [
+            "e|-10-|",
+            "B|-11-|",
+            "G|----|",
+            "D|----|",
+            "A|----|",
+            "E|----|"
+          ],
+          "id": "simultaneous_mixed_width"
+        },
+        {
+          "args": [
+            2,
+            [
+              "e|--/8-7-|",
+              "B|-------|",
+              "G|-------|",
+              "D|-------|",
+              "A|-------|",
+              "E|-------|"
+            ]
+          ],
+          "expected": [
+            "e|--/10-9-|",
+            "B|--------|",
+            "G|--------|",
+            "D|--------|",
+            "A|--------|",
+            "E|--------|"
+          ],
+          "id": "slide_marker"
+        },
+        {
+          "args": [
+            -1,
+            [
+              "e|-0-|",
+              "B|---|",
+              "G|---|",
+              "D|---|",
+              "A|---|",
+              "E|---|"
+            ]
+          ],
+          "expected": "Out of frets!",
+          "id": "lower_bound"
+        },
+        {
+          "args": [
+            1,
+            [
+              "e|-22-|",
+              "B|----|",
+              "G|----|",
+              "D|----|",
+              "A|----|",
+              "E|----|"
+            ]
+          ],
+          "expected": "Out of frets!",
+          "id": "upper_bound"
+        }
+      ]
+    },
+    {
+      "family_id": "taco-nd-224cc562ef100ec286ba",
+      "function_name": "change_case",
+      "item_id": "taco_train_16843",
+      "position": 42,
+      "prior_manifest_file_sha256": "8c02cec2378e5c9ff2080aaa920a9ebdf3ac9bcd921703294e63e5f237d84ee6",
+      "prior_request_sha256": "b3d1edc4b7fd9b5c8f41899d90ca303f27b6b903762d87989b077a73507bf07f",
+      "prior_result_file_sha256": "a5729bfbe4398935d30b302e02810c31b482657d175bc8b806fb59c355b5a7c9",
+      "prior_server_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+      "prompt_sha256": "8e8b47c18856e0df759f27d0e5b98132b2c7fe08c5cef9a613571f517cf126ed",
+      "request": {
+        "_expected_model": "gemma-4-12b-it-qat-w4a16-ct",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "max_tokens": 2048,
+        "messages": [
+          {
+            "content": "Implement the complete specified callable with minimal, readable Python. Prefer standard-library operations and reuse existing logic. Avoid unnecessary helpers, repeated work, abstractions, and dependencies. Keep all required input validation, boundary behavior, and exact output semantics. Do not shorten by omitting requirements or using obscure code golf. Return only the final Python code: no comments, docstrings, explanation, planning, examples, or Markdown fences.",
+            "role": "system"
+          },
+          {
+            "content": "Implement the requested Python callable.\n\nProblem:\nIn this kata, you will make a function that converts between `camelCase`, `snake_case`, and `kebab-case`.\n\nYou must write a function that changes to a given case. It must be able to handle all three case types:\n\n```python\npy> change_case(\"snakeCase\", \"snake\")\n\"snake_case\"\npy> change_case(\"some-lisp-name\", \"camel\")\n\"someLispName\"\npy> change_case(\"map_to_all\", \"kebab\")\n\"map-to-all\"\npy> change_case(\"doHTMLRequest\", \"kebab\")\n\"do-h-t-m-l-request\"\npy> change_case(\"invalid-inPut_bad\", \"kebab\")\nNone\npy> change_case(\"valid-input\", \"huh???\")\nNone\npy> change_case(\"\", \"camel\")\n\"\"\n```\n\nYour function must deal with invalid input as shown, though it will only be passed strings. Furthermore, all valid identifiers will be lowercase except when necessary, in other words on word boundaries in `camelCase`.\n\n_**(Any translations would be greatly appreciated!)**_\n\nRequired callable name: change_case\n\nStarter interface:\ndef change_case(identifier, targetCase):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+            "role": "user"
+          }
+        ],
+        "stream": false,
+        "temperature": 0
+      },
+      "tests": [
+        {
+          "args": [
+            "snakeCase",
+            "snake"
+          ],
+          "expected": "snake_case",
+          "id": "camel_to_snake"
+        },
+        {
+          "args": [
+            "some-lisp-name",
+            "camel"
+          ],
+          "expected": "someLispName",
+          "id": "kebab_to_camel"
+        },
+        {
+          "args": [
+            "map_to_all",
+            "kebab"
+          ],
+          "expected": "map-to-all",
+          "id": "snake_to_kebab"
+        },
+        {
+          "args": [
+            "doHTMLRequest",
+            "kebab"
+          ],
+          "expected": "do-h-t-m-l-request",
+          "id": "acronym_to_kebab"
+        },
+        {
+          "args": [
+            "invalid-inPut_bad",
+            "kebab"
+          ],
+          "expected": null,
+          "id": "mixed_invalid"
+        },
+        {
+          "args": [
+            "valid-input",
+            "huh???"
+          ],
+          "expected": null,
+          "id": "target_invalid"
+        },
+        {
+          "args": [
+            "",
+            "camel"
+          ],
+          "expected": "",
+          "id": "empty"
+        },
+        {
+          "args": [
+            "_invalid",
+            "camel"
+          ],
+          "expected": null,
+          "id": "leading_separator"
+        },
+        {
+          "args": [
+            "bad__name",
+            "snake"
+          ],
+          "expected": null,
+          "id": "double_separator"
+        }
+      ]
+    }
+  ]
+}

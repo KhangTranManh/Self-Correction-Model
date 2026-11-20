@@ -1,0 +1,36 @@
+{
+  "schema_version": "p16_single_correction_review_packet_v1",
+  "position": 10,
+  "item_id": "taco_train_16524",
+  "technical_evidence": {
+    "file": "../../results/a0_correction_technical_v1/position_010.json",
+    "review_sha256": "4ae1376949c9b374e124e517d96b80e49f70bc2d1cef7c6fbe0bb6078c41ef55",
+    "file_sha256": "eb33a0363f2b4ac604ca050ede90cd57dc59cb4fec4ede7fe5ca38484104a6f9"
+  },
+  "history_evidence": {
+    "file": "../../results/a0_correction_technical_v1/position_010_blind_history_v2.json",
+    "audit_sha256": "ed668e7f6d5ece1628c53d69f9fb3dd6557aeb3f91c1713b1a7fafccb335e3c0",
+    "file_sha256": "6ca655c29fbe76fc45cd718040526427357dd22114c21e9ab85dd3e3b7ef74d4",
+    "files_scanned": 900,
+    "protected_or_reserved_files_scanned": 362,
+    "parse_errors": 0,
+    "overlap_flags_for_this_item": 0,
+    "known_overlap_positive_control_detected": true
+  },
+  "gates": {
+    "contract_and_independent_cpu_verification": "passed",
+    "residual_after_frozen_recovery": "reproduced",
+    "corrected_implementation": "passed_3130_string_and_11_extra_type_cases",
+    "bank_local_automated_near_duplicate": "passed",
+    "authorized_local_automated_history_screen": "no_overlap_detected_in_examined_corpus",
+    "manual_full_semantic_and_cross_history_review": "pending",
+    "human_approval": "pending"
+  },
+  "status": "one_technically_verified_candidate_with_completed_automated_history_screen",
+  "limitations": [
+    "No-overlap is a result of the stated exact, lexical and localized task-family checks, not proof of all semantic independence.",
+    "Binary/archive formats listed in the audit and remote registries remain outside the scan."
+  ],
+  "correction_admitted": false,
+  "training_authorized": false
+}

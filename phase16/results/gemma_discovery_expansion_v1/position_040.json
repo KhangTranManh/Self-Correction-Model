@@ -1,0 +1,55 @@
+{
+  "attempt_file_sha256": "650a3fe2fc743d6edd15393a3efed98906812eb5a5bce021b34dd2699e47a287",
+  "diagnostic": "Existing served model: gemma-4-12b-it-qat-w4a16-ct\n",
+  "position": 40,
+  "remote_exit_status": 0,
+  "result": {
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": null,
+            "audio": null,
+            "content": "```python\ndef gordon(a):\n    words = a.split()\n    result = []\n    for word in words:\n        # Convert to uppercase first\n        upper_word = word.upper()\n        # Replace vowels\n        transformed = \"\"\n        for char in upper_word:\n            if char == 'A':\n                transformed += '@'\n            elif char in 'EIOU':\n                transformed += '*'\n            else:\n                transformed += char\n        # Append the transformed word with exclamation marks\n        result.append(transformed + \"!!!!\")\n    \n    return \" \".join(result)\n```",
+            "function_call": null,
+            "reasoning": null,
+            "refusal": null,
+            "role": "assistant"
+          },
+          "routed_experts": null,
+          "stop_reason": 106,
+          "token_ids": null,
+          "weight_versions": null
+        }
+      ],
+      "created": 1794883244,
+      "ec_transfer_params": null,
+      "id": "chatcmpl-a8fbd3b732639b06",
+      "kv_transfer_params": null,
+      "metrics": null,
+      "model": "gemma-4-12b-it-qat-w4a16-ct",
+      "object": "chat.completion",
+      "prompt_logprobs": null,
+      "prompt_text": null,
+      "prompt_token_ids": null,
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.33.0-tp2-533cdd3b",
+      "usage": {
+        "completion_tokens": 137,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 168,
+        "prompt_tokens_details": null,
+        "total_tokens": 305
+      }
+    },
+    "selected_model": "gemma-4-12b-it-qat-w4a16-ct",
+    "served_models": [
+      "gemma-4-12b-it-qat-w4a16-ct"
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "additional_inference_requests": 0,
+  "arm": "with_rule_only",
+  "deterministic_reruns": true,
+  "evaluation_sha256": "f1cf4cb9ae9f6332ee3c1e1f972077fac82ff168c465acc833789837f26fd65a",
+  "evaluator_sha256": "a503cf35b02f6e6156d12158277450cf34ad3a06927df6cdb174578c1e7e8759",
+  "inference_result_file_sha256": "725ac4f50d853a2628b3e590f4fee75dc57e2d2ae55e89f1202937cd1f8a7680",
+  "limitations": [
+    "One already-reviewed source task; generated cases are not independent tasks.",
+    "No without-rule Gemma arm; no causal rule benefit measured.",
+    "Different model from the frozen Qwen discovery; not a controlled model comparison.",
+    "Non-string inputs are supplemental robustness, not the established primary string domain."
+  ],
+  "model": "gemma-4-12b-it-qat-w4a16-ct",
+  "primary_all_correct": true,
+  "primary_observations": {
+    "invalid_strings": {
+      "actual_sha256": "36fd0c930ab1193a3407cf12bb11ff50328c0952b95a9e3ed4e3e33d007e01f0",
+      "all_correct": true,
+      "callable_shape": "top_level",
+      "match_count": 3124,
+      "status": "completed",
+      "test_count": 3124
+    },
+    "valid_names": {
+      "actual_sha256": "60f72b56a0bf749ee6cd57feb4266699b152d8ad09a6f5822c113293f80e0593",
+      "all_correct": true,
+      "callable_shape": "top_level",
+      "match_count": 6,
+      "status": "completed",
+      "test_count": 6
+    }
+  },
+  "primary_string_cases": 3130,
+  "recovered_code_sha256": "143bc55e775fc4236c21e87f247d9166802174e25012f26dce66fbb5b6c9889f",
+  "recovery": "accepted",
+  "sandbox_image": "sha256:ecc56b2fc3d60f568616d658c95125ec793a9ee6a9a2d5e20a87085e35cbed58",
+  "schema_version": "p16_vps_one_turn_evaluation_v1",
+  "supplemental_invalid_type_observations": [
+    {
+      "observation": {
+        "actual_sha256": "800c0379fc83d43b72590652f9045aa8c30c752d7c432030eecf541751fa765d",
+        "all_correct": true,
+        "callable_shape": "top_level",
+        "match_count": 1,
+        "status": "completed",
+        "test_count": 1
+      },
+      "type": "NoneType"
+    },
+    {
+      "observation": {
+        "actual_sha256": "800c0379fc83d43b72590652f9045aa8c30c752d7c432030eecf541751fa765d",
+        "all_correct": true,
+        "callable_shape": "top_level",
+        "match_count": 1,
+        "status": "completed",
+        "test_count": 1
+      },
+      "type": "bool"
+    },
+    {
+      "observation": {
+        "actual_sha256": "800c0379fc83d43b72590652f9045aa8c30c752d7c432030eecf541751fa765d",
+        "all_correct": true,
+        "callable_shape": "top_level",
+        "match_count": 1,
+        "status": "completed",
+        "test_count": 1
+      },
+      "type": "bool"
+    },
+    {
+      "observation": {
+        "actual_sha256": "800c0379fc83d43b72590652f9045aa8c30c752d7c432030eecf541751fa765d",
+        "all_correct": true,
+        "callable_shape": "top_level",
+        "match_count": 1,
+        "status": "completed",
+        "test_count": 1
+      },
+      "type": "int"
+    },
+    {
+      "observation": {
+        "actual_sha256": "800c0379fc83d43b72590652f9045aa8c30c752d7c432030eecf541751fa765d",
+        "all_correct": true,
+        "callable_shape": "top_level",
+        "match_count": 1,
+        "status": "completed",
+        "test_count": 1
+      },
+      "type": "int"
+    },
+    {
+      "observation": {
+        "actual_sha256": "800c0379fc83d43b72590652f9045aa8c30c752d7c432030eecf541751fa765d",
+        "all_correct": true,
+        "callable_shape": "top_level",
+        "match_count": 1,
+        "status": "completed",
+        "test_count": 1
+      },
+      "type": "int"
+    },
+    {
+      "observation": {
+        "actual_sha256": "800c0379fc83d43b72590652f9045aa8c30c752d7c432030eecf541751fa765d",
+        "all_correct": true,
+        "callable_shape": "top_level",
+        "match_count": 1,
+        "status": "completed",
+        "test_count": 1
+      },
+      "type": "float"
+    },
+    {
+      "observation": {
+        "callable_shape": "top_level",
+        "returncode": 1,
+        "status": "runtime_error",
+        "stderr_sha256": "9b7a0a295b0c20713be61019de9dda80d8a5810a294aa132584dfd175176bc77"
+      },
+      "type": "list"
+    },
+    {
+      "observation": {
+        "callable_shape": "top_level",
+        "returncode": 1,
+        "status": "runtime_error",
+        "stderr_sha256": "9b7a0a295b0c20713be61019de9dda80d8a5810a294aa132584dfd175176bc77"
+      },
+      "type": "list"
+    },
+    {
+      "observation": {
+        "callable_shape": "top_level",
+        "returncode": 1,
+        "status": "runtime_error",
+        "stderr_sha256": "d6a3558fcfbd1e0f0344ce6d9d9e7fecff0888fd9d892a0e2209e6ea1b0befd0"
+      },
+      "type": "dict"
+    },
+    {
+      "observation": {
+        "callable_shape": "top_level",
+        "returncode": 1,
+        "status": "runtime_error",
+        "stderr_sha256": "d6a3558fcfbd1e0f0344ce6d9d9e7fecff0888fd9d892a0e2209e6ea1b0befd0"
+      },
+      "type": "dict"
+    }
+  ],
+  "supplemental_pass_count": 7,
+  "weights_changed": false
+}

@@ -1,0 +1,117 @@
+{
+  "accepted_record_sha256": "e68725e42db4697e767be09f33700c66fe96f3f0cb3d2de3a5fc04dc6f27588c",
+  "checks_passed": 6,
+  "claims": {
+    "gpu_execution_authorized": false,
+    "model_improvement_measured": false,
+    "model_inference_executed": false,
+    "study_pool_certified": false,
+    "weights_changed": false
+  },
+  "deterministic_reruns": true,
+  "fixture_provenance": "new synthetic wiring fixtures, not independent study tasks",
+  "limitation": "Caller supplies explicit contract metadata; this does not validate natural-language task classification or model compliance with the patch.",
+  "memory": {
+    "distinct_invalid_lookup_v1": {
+      "applicability_trigger": "Lookup tasks that define a distinct exact response for inputs outside a finite set of valid keys.",
+      "non_applicability_boundary": "Keep the success format for recognized keys. Do not trim, case-fold, or otherwise accept aliases unless the task permits it. Other tasks may intentionally format missing values and need their own contract.",
+      "permitted_action": "output_contract_reminder",
+      "rule": "Check membership; return the exact distinct invalid-input response before formatting a successful lookup.",
+      "version": 1
+    }
+  },
+  "report_sha256": "80d62a3a1e2ec786c9922743a62b815a0bc88d1e17147f6f42b91c77c4f23fe6",
+  "rows": [
+    {
+      "contract": {
+        "key_normalization": "exact",
+        "missing_response": "distinct_exact_response",
+        "task_kind": "finite_lookup"
+      },
+      "expected_retrieval": true,
+      "fixture": "synthetic_lookup_contract",
+      "prompt_patch": "[rule:distinct_invalid_lookup_v1@1]\nTrigger: Lookup tasks that define a distinct exact response for inputs outside a finite set of valid keys.\nBoundary: Keep the success format for recognized keys. Do not trim, case-fold, or otherwise accept aliases unless the task permits it. Other tasks may intentionally format missing values and need their own contract.\nRule: Check membership; return the exact distinct invalid-input response before formatting a successful lookup.\nAction: output_contract_reminder",
+      "prompt_patch_sha256": "6dfa8238792e7989fe3b6bb1ca7718c4965be57424ceda99355161e4c39484dd",
+      "reason": "explicit_contract_match",
+      "retrieved_rule_ids": [
+        "distinct_invalid_lookup_v1"
+      ],
+      "whitespace_token_count": 68
+    },
+    {
+      "contract": {
+        "key_normalization": "exact",
+        "missing_response": "distinct_exact_response",
+        "task_kind": "finite_lookup"
+      },
+      "expected_retrieval": true,
+      "fixture": "synthetic_other_domain_lookup",
+      "prompt_patch": "[rule:distinct_invalid_lookup_v1@1]\nTrigger: Lookup tasks that define a distinct exact response for inputs outside a finite set of valid keys.\nBoundary: Keep the success format for recognized keys. Do not trim, case-fold, or otherwise accept aliases unless the task permits it. Other tasks may intentionally format missing values and need their own contract.\nRule: Check membership; return the exact distinct invalid-input response before formatting a successful lookup.\nAction: output_contract_reminder",
+      "prompt_patch_sha256": "6dfa8238792e7989fe3b6bb1ca7718c4965be57424ceda99355161e4c39484dd",
+      "reason": "explicit_contract_match",
+      "retrieved_rule_ids": [
+        "distinct_invalid_lookup_v1"
+      ],
+      "whitespace_token_count": 68
+    },
+    {
+      "contract": {
+        "key_normalization": "exact",
+        "missing_response": "formatted_default",
+        "task_kind": "finite_lookup"
+      },
+      "expected_retrieval": false,
+      "fixture": "missing_value_intentionally_formatted",
+      "prompt_patch": "",
+      "prompt_patch_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "reason": "outside_or_unknown_contract",
+      "retrieved_rule_ids": [],
+      "whitespace_token_count": 0
+    },
+    {
+      "contract": {
+        "key_normalization": "casefold",
+        "missing_response": "distinct_exact_response",
+        "task_kind": "finite_lookup"
+      },
+      "expected_retrieval": false,
+      "fixture": "casefold_contract_not_supported",
+      "prompt_patch": "",
+      "prompt_patch_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "reason": "outside_or_unknown_contract",
+      "retrieved_rule_ids": [],
+      "whitespace_token_count": 0
+    },
+    {
+      "contract": {
+        "key_normalization": null,
+        "missing_response": "distinct_exact_response",
+        "task_kind": "finite_lookup"
+      },
+      "expected_retrieval": false,
+      "fixture": "unknown_normalization",
+      "prompt_patch": "",
+      "prompt_patch_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "reason": "outside_or_unknown_contract",
+      "retrieved_rule_ids": [],
+      "whitespace_token_count": 0
+    },
+    {
+      "contract": {
+        "key_normalization": null,
+        "missing_response": null,
+        "task_kind": "sorting"
+      },
+      "expected_retrieval": false,
+      "fixture": "unrelated_sorting",
+      "prompt_patch": "",
+      "prompt_patch_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "reason": "outside_or_unknown_contract",
+      "retrieved_rule_ids": [],
+      "whitespace_token_count": 0
+    }
+  ],
+  "schema_version": "p16_single_rule_cpu_smoke_v1",
+  "top_k": 1,
+  "whitespace_token_budget": 160
+}

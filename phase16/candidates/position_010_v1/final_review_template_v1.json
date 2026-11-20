@@ -1,0 +1,9 @@
+{
+  "decision": "pending",
+  "human_attestation": true,
+  "manual_semantic_and_cross_history": "pending",
+  "proposal_sha256": "9486053faccfa0b3806ae8c89a8648a1fdf176fd35e468835570c50f7aa4eca8",
+  "reason": "",
+  "reviewer": "",
+  "schema_version": "p16_single_correction_final_review_v1"
+}
