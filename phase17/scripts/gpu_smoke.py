@@ -73,10 +73,12 @@ def main():
     import os
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--excluded-fixture-only', action='store_true')
+    p.add_argument('--owner-authorized-smoke', action='store_true')
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--snapshot-dir', type=Path, required=True)
     a = p.parse_args()
-    if not a.excluded_fixture_only: raise ValueError('explicit excluded smoke required')
+    if not a.excluded_fixture_only or not a.owner_authorized_smoke:
+        raise ValueError('excluded smoke and explicit owner authorization required')
     for path in (a.output, a.snapshot_dir):
         if 'phase17/results' in path.resolve().as_posix(): raise ValueError('excluded paths only')
         if path.exists(): raise ValueError('output exists')

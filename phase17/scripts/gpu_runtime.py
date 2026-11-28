@@ -19,6 +19,15 @@ DECODE = {'temperature': 0.7, 'top_p': 0.95, 'max_tokens': 2048, 'stream': False
 
 
 def engine_worker(pipe, model_dir, sandbox, instance):
+    try: _engine_worker(pipe, model_dir, sandbox, instance)
+    except BaseException as error:
+        # Bounded error type only: never return prompts, paths or traceback data.
+        try: pipe.send_bytes(json.dumps({'p17_engine_error':type(error).__name__}).encode())
+        except (OSError, EOFError): pass
+        raise
+
+
+def _engine_worker(pipe, model_dir, sandbox, instance):
     os.setsid()
     os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1',
                       VLLM_NO_USAGE_STATS='1')
@@ -27,10 +36,9 @@ def engine_worker(pipe, model_dir, sandbox, instance):
     import torch
     import pynvml
     from vllm import LLM, SamplingParams
-    if sys.version_info[:2] != (3,12): raise ValueError('Python minor differs from pinned runtime')
-    if version('vllm') != '0.6.6' or version('torch').split('+')[0] != '2.5.1':
-        raise ValueError('effective runtime differs')
-    if torch.version.cuda != '12.1': raise ValueError('Torch CUDA differs')
+    from gpu_environment import verify_packages, container_proof
+    verify_packages(torch.version.cuda)
+    environment = container_proof(os.environ['P17_DOCKER_CLI'])
     pynvml.nvmlInit()
     device = pynvml.nvmlDeviceGetHandleByIndex(0)
     device_peak = [pynvml.nvmlDeviceGetMemoryInfo(device).used]
@@ -57,7 +65,7 @@ def engine_worker(pipe, model_dir, sandbox, instance):
     cli_sha = filehash(Path(os.environ['P17_DOCKER_CLI']))
     serving = digest({'instance': instance, 'inputs': inputs, 'artifacts': pin,
                       'vllm': version('vllm'), 'torch': version('torch'),
-                      'cuda': torch.version.cuda, 'python':sys.version,
+                      'cuda': torch.version.cuda, 'python':sys.version, 'environment':environment,
                       'docker_cli_sha256':cli_sha,
                       'decoding': DECODE})
     observed = dict(model_id=pin['model_id'], model_revision=pin['revision'],
@@ -132,6 +140,8 @@ class Runtime:
             remaining = timeout_seconds - (time.monotonic() - start)
             if remaining <= 0 or not self.pipe.poll(remaining): raise TimeoutError('generation deadline')
             response = self.pipe.recv_bytes(max_response_bytes)
+            error = json.loads(response).get('p17_engine_error')
+            if error: raise RuntimeError('isolated engine failed: ' + str(error)[:80])
             if time.monotonic() - start >= timeout_seconds: raise TimeoutError('generation deadline')
             return response
         except BaseException:
@@ -155,6 +165,7 @@ def create_runtime():
     try:
         if not parent.poll(600): raise TimeoutError('engine startup')
         identity = json.loads(parent.recv_bytes(65536))
+        if 'p17_engine_error' in identity: raise RuntimeError('engine startup failed: '+identity['p17_engine_error'])
     except BaseException:
         try: os.killpg(process.pid, 9)
         except ProcessLookupError: pass

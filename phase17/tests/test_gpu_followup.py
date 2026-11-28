@@ -199,5 +199,30 @@ class FollowupTests(unittest.TestCase):
                  patch.object(sandbox,'preflight',return_value={'passed':True,'image_id':'sha256:'+'a'*64}): sandbox.main()
             self.assertEqual(json.loads(target.read_text())['evaluator_sha256'],b.filehash(b.ROOT/'phase17/scripts/cpu_sandbox.py'))
 
+    def test_runtime_environment_and_optimized_host_gates(self):
+        import gpu_environment as env
+        versions={'vllm':'0.6.6','torch':'2.5.1+cu124'}
+        with patch.object(env.sys,'version_info',(3,12)), patch.object(env,'version',side_effect=versions.__getitem__):
+            env.verify_packages('12.4')
+            with self.assertRaises(ValueError): env.verify_packages('12.1')
+        pin=json.loads((b.BOOT/'runtime-image.json').read_text())
+        container={'Image':pin['config_digest'],'Config':{'Image':pin['image']},
+                   'HostConfig':{'NetworkMode':'none','ReadonlyRootfs':True}}
+        with patch.object(env.subprocess,'check_output',return_value=json.dumps([container]).encode()), \
+             patch.object(env.socket,'gethostname',return_value='excluded_fixture_container'), \
+             patch.object(env,'package_inventory',return_value=[('tokenizers','0.20.3')]):
+            proof=env.container_proof('/excluded/docker')
+            self.assertEqual(proof['actual_image_id'],pin['config_digest'])
+        container['Image']='sha256:'+'0'*64
+        with patch.object(env.subprocess,'check_output',return_value=json.dumps([container]).encode()):
+            with self.assertRaises(ValueError): env.container_proof('/excluded/docker')
+        source=(b.BOOT/'bootstrap.sh').read_text().split("<<'PY'\n")[1].split('\nPY')[0]
+        # Explicit checks must survive Python optimization, unlike assert.
+        for row in ('530.30.02, 46068', '550.54.14, 23000', '550.54.14, 46068\n550.54.14, 46068'):
+            with patch('subprocess.check_output',return_value=row), self.assertRaises(SystemExit):
+                exec(compile(source,'host_gate','exec',optimize=2),{})
+        with patch('subprocess.check_output',return_value='550.54.14, 46068'):
+            exec(compile(source,'host_gate','exec',optimize=2),{})
+
 
 if __name__=='__main__': unittest.main()

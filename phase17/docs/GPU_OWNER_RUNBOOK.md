@@ -1,4 +1,4 @@
-# A8a owner runbook — preparation, no execution authorization
+# A8a owner runbook â€” preparation, no execution authorization
 
 This draft approves no adapter or scientific task. Independent adapter review,
 A2 independent backup/restore, A5 real history/admission/oracle, A8 measurement,
@@ -10,7 +10,7 @@ before merge. Do not edit their code or immutable A4 run lineage.
 
 ## Capacity and billing
 
-One dedicated NVIDIA L4 24 GB is the practical minimum; L40S 48 GB is preferred.
+Use one dedicated NVIDIA L40S 48 GB as the operational minimum for this eager-mode protocol. L4 24 GB is a memory-capacity floor only and is excluded from the current rental recommendation: its 300 GB/s bandwidth gives an approximate 19.7 tok/s weight-read ceiling, before overhead, below our stop criterion.
 Qwen 7.61B FP16 weights occupy approximately 14.18 GiB. One 8192-token FP16 KV
 cache is `2 * 28 layers * 4 KV heads * 128 * 2 bytes * 8192` = 0.438 GiB.
 CUDA kernels, activations and allocator need measured additional space. Reserve
@@ -19,13 +19,13 @@ Pin context 8192: at most 6144 prompt tokens plus 2048 output tokens, one sequen
 After A5, tokenize every actual feedback prompt before renting; overflow stops
 for reviewed context/capacity changes, never silent truncation.
 
-Assume 20–60 sustained tokens/s (unmeasured): `245760/rate/3600` = 1.14–3.41 h
-for at most 120 calls. Add fresh setup/download 0.5–1.5 h, excluded smoke
-0.15–0.3 h, one retained-engine load 0.05–0.10 h, prefill 0.1–0.4 h,
-verification 0.2–0.5 h, and snapshots/independent receipts 0.15–0.4 h:
-approximately 2.3–6.7 h. Propose a **9 billed GPU-hour cap**, subject to explicit
+Assume 20â€“60 sustained tokens/s (unmeasured): `245760/rate/3600` = 1.14â€“3.41 h
+for at most 120 calls. Add fresh setup/download 0.5â€“1.5 h, excluded smoke
+0.15â€“0.3 h, one retained-engine load 0.05â€“0.10 h, prefill 0.1â€“0.4 h,
+verification 0.2â€“0.5 h, and snapshots/independent receipts 0.15â€“0.4 h:
+approximately 2.3â€“6.7 h. Propose a **9 billed GPU-hour cap**, subject to explicit
 owner choice with the provider before renting. Billing continues during pauses.
-Recalibrate `ceil(1.25*(setup+smoke+load+tokens/rate/3600+prefill+verification+snapshots))`
+Recalibrate `ceil(1.25*(setup+smoke+load+tokens/rate/3600+prefill+verification+snapshots+initial_hold+6*receipt_hold))`
 after A8. There are six five-task batches, at most 20 calls per batch, with the
 unchanged 2400-second batch and 180-second call limits. Stop/resize for OOM,
 prompt overflow, VRAM headroom below 10%, sustained rate below 20 tok/s,
@@ -37,7 +37,7 @@ budgets to compensate. Reload after a crash cannot continue an existing lock.
 
 Rent only when authorized. Require Linux x86_64, Ubuntu 22.04 class host,
 8 CPU cores, 32 GiB RAM (64 preferred), 100 GiB free disk, exactly one visible
-GPU, Linux NVIDIA driver >=530.30.02, Docker Engine, NVIDIA Container Toolkit,
+GPU, Linux NVIDIA driver >=550.54.14, Docker Engine, NVIDIA Container Toolkit,
 and an independently reviewed **statically linked Docker CLI** already present.
 Replace incompatible hosts; bootstrap never installs/upgrades host drivers.
 Record the static CLI binary's SHA256 in the independent launch review. No
@@ -54,13 +54,13 @@ It is the resolved environment artifact; do not pip install into it.
 
 Official image config/build history establish Python 3.12 and CUDA runtime
 12.1.0; vLLM v0.6.6's official requirements specify Torch 2.5.1. Versioned docs
-state prebuilt CUDA 12.1 and supported Python 3.9–3.12. Metadata does **not**
+state prebuilt CUDA 12.1 and supported Python 3.9â€“3.12. Metadata does **not**
 establish the installed Python patch or full pip inventory. Those are fixed by
 the image digest but unobserved until A8 runs `python3 --version` and
 `python3 -m pip freeze --all` inside that image. Bootstrap and engine startup
-check Python 3.12, vLLM 0.6.6, Torch 2.5.1 and Torch CUDA 12.1; any mismatch
+check Python 3.12, vLLM 0.6.6, Torch 2.5.1 and expected Torch CUDA 12.4; any mismatch
 stops, with no fallback. Actual `sys.version` and installed engine versions
-are included in the serving identity. No image layers were fetched in A8a.
+are included in the serving identity. The worker also obtains its actual container image/config from the local Docker daemon (using the default container identity), verifies the immutable image pin and networkless/read-only launch, and binds that proof plus the installed-distribution inventory hash. It never echoes an expected execution-lock image field. No image layers were fetched in A8a.
 
 Owner downloads each of the 11 exact keys in `model-artifacts.json` later from
 `https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/resolve/a09a35458c702b33eeacc393d103063234e8bc28/<file>`.
@@ -96,9 +96,11 @@ DOCKER_CLI=<absolute independently reviewed static docker binary>
 DOCKER_SHA256=<reviewed binary SHA256>
 SANDBOX_REF=<independently reviewed immutable sandbox repository@sha256 reference>
 mkdir -p "$PRIVATE/runtime-tmp" "$PRIVATE/receipts" "$PRIVATE/excluded"
+[[ "$SANDBOX_REF" =~ @sha256:[0-9a-f]{64}$ ]] || exit 1
 docker pull "$SANDBOX_REF"
 SANDBOX_IMAGE=$(docker image inspect --format '{{.Id}}' "$SANDBOX_REF")
 cd "$REPO"
+# Compare $SANDBOX_IMAGE with independently reviewed actual image ID before use.
 ```
 
 The chosen host sandbox image is external trusted operator input; no digest is
@@ -122,7 +124,7 @@ python3 phase17/scripts/gpu_topology.py --model-dir "$MODEL_DIR" --outputs "$PRI
 actual evaluator source SHA256; it publishes only a passing report. The
 existing command also exists: `python3 phase17/scripts/cpu_sandbox.py --image
 "$SANDBOX_IMAGE" --output <new report>`, but that raw report needs the evaluator
-binding supplied by the wrapper. Both CLI help paths were checked on CPU.
+binding supplied by the wrapper. Both CLI help paths were checked on CPU. The adapter requires gpu_launch.py; invoking inference_driver --execute directly on this dynamic A6-loaded module is unsupported and fails closed. No standalone adapter launch is claimed.
 Offline tests check mounts, socket boundary, CLI hash rejection and wrapper
 output through a stub. Actual Docker socket permissions, static CLI ABI,
 NVIDIA devices/NVML, candidate isolation probe, CUDA behavior and host temporary
@@ -178,13 +180,13 @@ The synthetic fixture path is only a test API requiring a separate temporary
 root, fixture-only review and synthetic model/task IDs. It invokes the same A6
 verifier; no fixture lock/evidence is written to tracked scientific data.
 
-## Excluded representative A8 smoke (opt-in)
+## Excluded representative A8 smoke (opt-in, explicit owner sign-off required)
 
-Generate a GPU topology command by adding `--gpu` before `--`, with these
+Only after explicit owner authorization for billed excluded inference, generate a GPU topology command by adding `--gpu` before `--`, with these
 script arguments, then inspect and explicitly execute the printed command:
 
 ```bash
-phase17/scripts/gpu_smoke.py --excluded-fixture-only \
+phase17/scripts/gpu_smoke.py --excluded-fixture-only --owner-authorized-smoke \
   --output <private excluded smoke JSON> --snapshot-dir <new private excluded drill directory>
 ```
 
@@ -251,14 +253,15 @@ backup, retain private accounting, stop the engine/container, stop/delete the
 rental through the provider and confirm billing stopped. The 9-hour proposal
 is not automatic provider billing control; owner must configure it and monitor
 wall time. Owner authorizes real Phase17 only after independent review and
-A1–A8 readiness. This runbook grants no such authorization.
+A1â€“A8 readiness. This runbook grants no such authorization.
 
 ## Primary sources and remaining limits
 
 - [Pinned Qwen card](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/README.md)
 - [Pinned upstream model metadata](https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct/revision/a09a35458c702b33eeacc393d103063234e8bc28?blobs=true)
 - [NVIDIA L4](https://www.nvidia.com/en-us/data-center/l4/), [L40S](https://www.nvidia.com/en-us/data-center/l40s/)
-- [CUDA 12.1 release/driver bounds](https://docs.nvidia.com/cuda/archive/12.1.0/cuda-toolkit-release-notes/index.html)
+- [CUDA 12.4 release/driver bounds](https://docs.nvidia.com/cuda/archive/12.4.0/cuda-toolkit-release-notes/index.html)
+- [Official Torch 2.5.1 package metadata](https://pypi.org/pypi/torch/2.5.1/json)
 - [vLLM 0.6.6 installation](https://docs.vllm.ai/en/v0.6.6/getting_started/installation.html)
 - [vLLM 0.6.6 Dockerfile](https://github.com/vllm-project/vllm/blob/v0.6.6/Dockerfile)
 - [vLLM 0.6.6 CUDA requirements](https://github.com/vllm-project/vllm/blob/v0.6.6/requirements-cuda.txt)
@@ -269,3 +272,5 @@ Linux process-group cancellation and the specified Docker topology await A8.
 Adapter remains a candidate pending independent review. Final A6/A11 review
 fixes need exact-head overlay retesting when available; no untested newer head
 is implied by the recorded test results.
+
+Before any rental, an independently authorized CPU Docker operator must pull the exact image and run `docker run --rm --network none --read-only --entrypoint python3 --mount "type=bind,src=$REPO,dst=/p17,readonly" --workdir /p17 <exact pinned image> phase17/scripts/gpu_environment.py`, retaining its Python patch, Torch CUDA and complete distribution inventory. This command was not run in A8a because image-layer downloads are excluded. Any mismatch blocks rental pending independent runtime review.
