@@ -82,3 +82,47 @@ def validate_execution_lock(lock):
     if lock.get('max_output_tokens') != 2048: raise ValueError('output cap changed')
     if lock.get('readiness') != 'all_gates_passed': raise ValueError('readiness gates open')
     return True
+
+
+MANIFEST_SCHEMA = 'p17_run_manifest_v1'
+CHECKPOINT_SCHEMA = 'p17_checkpoint_v2'
+
+
+def validate_run_manifest(value, scientific=True):
+    import re
+    import uuid
+    from datetime import datetime
+    from prepare_source_registry import canonical
+    def digest(v):
+        if not isinstance(v, str) or not re.fullmatch('[0-9a-f]{64}', v):
+            raise ValueError('invalid manifest digest')
+    try:
+        if value['schema_version'] != MANIFEST_SCHEMA: raise ValueError('manifest schema')
+        identity = uuid.UUID(value['run_id'])
+        if identity.version != 4 or str(identity) != value['run_id']: raise ValueError('run ID')
+        stamp = datetime.fromisoformat(value['created_at_utc'].replace('Z', '+00:00'))
+        if stamp.utcoffset() is None or stamp.utcoffset().total_seconds(): raise ValueError('UTC required')
+        git = value['git']
+        if not re.fullmatch('[0-9a-f]{40}', git['commit']): raise ValueError('commit')
+        if type(git['dirty']) is not bool: raise ValueError('dirty flag')
+        if scientific and git['dirty']: raise ValueError('scientific runs require clean Git')
+        if git['dirty']: digest(git['source_snapshot_sha256'])
+        elif git['source_snapshot_sha256'] is not None: digest(git['source_snapshot_sha256'])
+        for key in ('lock_sha256', 'config_sha256', 'deployment_sha256', 'manifest_sha256'): digest(value[key])
+        for key in ('id', 'revision'):
+            if not isinstance(value['model'][key], str) or not value['model'][key]: raise ValueError('model')
+        digest(value['model']['serving_identity_sha256'])
+        for key in ('task_manifest_sha256', 'heldout_manifest_sha256', 'heldout_file_sha256'): digest(value['dataset'][key])
+        if value['seed'] != {'algorithm': 'sha256-item-stage-p17-v1', 'version': 1}: raise ValueError('seed protocol')
+        if canonical({k: v for k, v in value.items() if k != 'manifest_sha256'}) != value['manifest_sha256']:
+            raise ValueError('manifest hash mismatch')
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError('incomplete manifest') from exc
+    return True
+
+
+def execution_config():
+    """Canonical configuration of the fixed request protocol."""
+    return {'system': SYSTEM, 'wrong_feedback': WRONG, 'temperature': 0.7,
+            'top_p': 0.95, 'max_tokens': 2048, 'stream': False,
+            'seed_algorithm': 'sha256-item-stage-p17-v1'}

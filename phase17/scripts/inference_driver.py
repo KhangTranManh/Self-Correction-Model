@@ -8,8 +8,9 @@ import time
 import urllib.request
 
 from batch_runner import run_batch
+from run_manifest import prepare_manifest, scientific_git
 from cpu_sandbox import evaluate
-from experiment_core import validate_execution_lock
+from experiment_core import validate_execution_lock, execution_config
 from prepare_source_registry import ROOT, canonical
 
 
@@ -61,12 +62,27 @@ def main():
     parser.add_argument('--lock', type=Path, required=True)
     parser.add_argument('--run-dir', type=Path, required=True)
     parser.add_argument('--start', type=int, default=0)
+    parser.add_argument('--receipt-dir', type=Path, help='Directory of receipts restored from independently verified storage')
+    parser.add_argument('--config', type=Path, required=True)
     parser.add_argument('--execute', action='store_true')
     args = parser.parse_args()
     lock, prep, private_path = verified_inputs(args.lock)
     if not args.execute:
         print(json.dumps({'lock_valid': True, 'model_calls': 0}))
         return
+    config = json.loads(args.config.read_text(encoding='utf-8'))
+    if config != execution_config(): raise ValueError('config differs from implemented request protocol')
+    if canonical(config) != lock['prompt_config_sha256']: raise ValueError('config hash mismatch')
+    # Frozen deployment map binds every deployed source file by bytes.
+    deployment = lock['deployment_files']
+    if not deployment or canonical(deployment) != lock['deployment_sha256']: raise ValueError('deployment identity mismatch')
+    required_sources = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'phase17/scripts').glob('*.py')}
+    if not required_sources.issubset(deployment): raise ValueError('deployment missing runner sources')
+    for name, digest in deployment.items():
+        path = (ROOT / name).resolve()
+        if not path.is_relative_to(ROOT) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError('deployment bytes changed')
+    manifest = prepare_manifest(args.run_dir, lock, config, scientific_git(ROOT))
     deadline = time.monotonic() + 2400
     base = lock['endpoint_base_url']
     if not base.startswith(('http://127.0.0.1:', 'http://localhost:')):
@@ -97,7 +113,7 @@ def main():
 
     checkpoint = run_batch(prep['tasks'], heldout, args.run_dir, transport,
                           lambda code, name, cases: evaluate(lock['sandbox_image_digest'], code, name, cases),
-                          lock['model_id'], start=args.start)
+                          lock['model_id'], start=args.start, manifest=manifest, receipt_root=args.receipt_dir)
     print(json.dumps({'checkpoint': checkpoint, 'next_action': 'snapshot, download, verify locally and upload receipt before next batch'}))
 
 
