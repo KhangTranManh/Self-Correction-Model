@@ -1,0 +1,1 @@
+{"screened":4,"enrolled":3,"non_enrolled":1,"correct":{"baseline":1,"blind_retry":1,"wrong_only":2,"counterexample":2},"attempted":{"baseline":4,"blind_retry":3,"wrong_only":3,"counterexample":3},"primary":[2,1,0,0.3333333333333333],"secondary":[1,1,1,0.0],"bootstrap_95":[-1.0,1.0],"input_tokens":130,"output_tokens":26,"wall_seconds":13,"calls":13}
