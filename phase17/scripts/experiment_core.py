@@ -136,11 +136,21 @@ def validate_runtime_lock(lock):
     """Additional execution-only proof; legacy snapshots remain readable."""
     import re
     for key in ('model_revision', 'tokenizer_revision'):
-        if not re.fullmatch('[0-9a-f]{40}', lock.get(key, '')):
+        if not isinstance(lock.get(key), str) or not re.fullmatch('[0-9a-f]{40}', lock[key]):
             raise ValueError('immutable revision required: ' + key)
     if not isinstance(lock.get('tokenizer_id'), str) or not lock['tokenizer_id']:
         raise ValueError('tokenizer identity missing')
-    if not re.fullmatch('[0-9a-f]{64}', lock.get('tokenizer_sha256', '')):
+    if not isinstance(lock.get('tokenizer_sha256'), str) or not re.fullmatch('[0-9a-f]{64}', lock['tokenizer_sha256']):
         raise ValueError('tokenizer content digest missing')
-    if lock.get('decoding') != execution_decoding():
+    if not same_json(lock.get('decoding'), execution_decoding()):
         raise ValueError('effective decoding proof missing or changed')
+
+
+def same_json(actual, expected):
+    """Compare JSON values without Python's bool/int or int/float coercion."""
+    if type(actual) is not type(expected): return False
+    if isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(same_json(actual[k], v) for k, v in expected.items())
+    if isinstance(expected, list):
+        return len(actual) == len(expected) and all(same_json(a, b) for a, b in zip(actual, expected))
+    return actual == expected

@@ -15,7 +15,7 @@ The module exposes `create_runtime()` with these operations:
 
 * `observe()` returns exactly model_id, model_revision, tokenizer_id,
   tokenizer_revision, tokenizer_sha256, serving_identity_sha256,
-  deployment_sha256, sandbox_image_digest, and decoding. Revisions are immutable
+  deployment_sha256, sandbox_image_digest, decoding, and transport_scope. Revisions are immutable
   40-hex repository commits. Tokenizer SHA256 must cover all effective tokenizer
   bytes, including templates and added tokens, using a documented launch-side
   canonical content map. Decoding is the complete effective Phase17 fixed
@@ -33,7 +33,14 @@ The module exposes `create_runtime()` with these operations:
   replacement or state changes before generation. Use an in-process immutable
   engine handle or a trusted serving extension with conditional dispatch.
   A GET followed by an unbound HTTP completion POST does not meet this contract.
-  Returns the existing completion response format. No automatic retries.
+  `transport_scope` must independently prove `in_process` or `same_host`;
+  remote or missing scope fails before generation. Include it in atomic binding.
+  `generate` also receives `timeout_seconds` and `max_response_bytes`. It must
+  enforce a total request deadline (including connection/read time and local
+  generation cancellation) and read at most the byte cap plus one byte before
+  refusing oversized responses. It returns raw JSON completion bytes, never an
+  already parsed object. The driver independently rejects oversized bytes and
+  elapsed batch deadlines. No automatic retries.
 
 The existing execution lock additionally carries tokenizer_id,
 tokenizer_revision, tokenizer_sha256 and decoding; these are bound through its
@@ -46,3 +53,15 @@ and runs the existing sandbox preflight against the pinned image. Completion
 model/fingerprint checks remain defense in depth. Adapter authors are part of
 the trusted computing base; reviewing and independently establishing its
 launch/runtime proof is an A8 prerequisite, not evidence supplied by this PR.
+
+The runner owns a 2,400-second batch deadline, checks it before dispatch and
+on return, and passes each call the smaller of 180 seconds and remaining batch
+time, plus an 8 MiB response cap. A trusted adapter must enforce these limits
+while work is in flight; Python cannot forcibly cancel arbitrary adapter code.
+It must never dispatch over remote transport, even if remote metadata claims
+local scope. The reviewed adapter is part of the deployment trust boundary.
+Only the `.py` regular file bytes read and hashed by the loader are compiled;
+source replacement after that read and stale `.pyc` files cannot change the
+code executed by this loader. Adapter imports also require normal deployment
+review and pinning. Decoding comparisons preserve JSON types, rejecting e.g.
+`stream: 0` and `max_tokens: 2048.0` at lock, observation and request boundaries.

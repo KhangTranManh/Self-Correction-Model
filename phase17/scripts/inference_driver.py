@@ -2,13 +2,16 @@
 import argparse
 import hashlib
 import json
-import importlib.util
+import os
+import stat
+import time
+import types
 from pathlib import Path
 
 from batch_runner import run_batch
 from run_manifest import prepare_manifest, scientific_git
 from cpu_sandbox import evaluate, preflight
-from experiment_core import validate_execution_lock, execution_config
+from experiment_core import validate_execution_lock, execution_config, same_json
 from prepare_source_registry import ROOT, canonical
 
 
@@ -59,12 +62,17 @@ def load_runtime(path, deployment):
     if path is None: raise ValueError('trusted launch adapter required')
     path = path.resolve()
     if not path.is_relative_to(ROOT): raise ValueError('adapter outside deployment')
+    if path.suffix != '.py' or not path.is_file(): raise ValueError('adapter must be regular Python source')
     name = path.relative_to(ROOT).as_posix()
-    if deployment.get(name) != hashlib.sha256(path.read_bytes()).hexdigest():
+    with path.open('rb') as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError('adapter must be a regular file')
+        source = stream.read()
+    if deployment.get(name) != hashlib.sha256(source).hexdigest():
         raise ValueError('adapter not deployment pinned')
-    spec = importlib.util.spec_from_file_location('p17_launch_adapter', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = types.ModuleType('p17_launch_adapter')
+    module.__file__ = str(path)
+    exec(compile(source, str(path), 'exec'), module.__dict__)
     return module.create_runtime()
 
 
@@ -76,7 +84,10 @@ def verify_runtime(lock, runtime):
         'deployment_sha256', 'sandbox_image_digest')}
     expected['decoding'] = execution_decoding()
     observed = runtime.observe()  # trusted loaded state, independent of lock
-    if observed != expected: raise ValueError('deployed runtime identity mismatch')
+    if not isinstance(observed, dict) or observed.get('transport_scope') not in ('in_process', 'same_host'):
+        raise ValueError('local transport proof missing')
+    expected['transport_scope'] = observed['transport_scope']
+    if not same_json(observed, expected): raise ValueError('deployed runtime identity mismatch')
     sandbox = preflight(expected['sandbox_image_digest'])
     if not sandbox.get('passed') or sandbox.get('image_id') != expected['sandbox_image_digest']:
         raise ValueError('current sandbox mismatch')
@@ -98,7 +109,7 @@ def main():
         print(json.dumps({'lock_valid': True, 'model_calls': 0}))
         return
     config = json.loads(args.config.read_text(encoding='utf-8'))
-    if config != execution_config(): raise ValueError('config differs from implemented request protocol')
+    if not same_json(config, execution_config()): raise ValueError('config differs from implemented request protocol')
     if canonical(config) != lock['prompt_config_sha256']: raise ValueError('config hash mismatch')
     # Frozen deployment map binds every deployed source file by bytes.
     deployment = lock['deployment_files']
@@ -110,22 +121,32 @@ def main():
         if not path.is_relative_to(ROOT) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError('deployment bytes changed')
     manifest = prepare_manifest(args.run_dir, lock, config, scientific_git(ROOT))
+    deadline = time.monotonic() + 2400
     runtime = load_runtime(args.runtime_adapter, deployment)
     # Also runs on resume, before run_batch can read or issue any generation.
     expected = verify_runtime(lock, runtime)
 
     def transport(payload):
-        verify_runtime(lock, runtime)
+        if time.monotonic() >= deadline: raise TimeoutError('batch wall budget reached')
+        current = verify_runtime(lock, runtime)
+        if not same_json(current, expected): raise ValueError('runtime changed before dispatch')
         if payload.get('model') != expected['model_id']:
             raise ValueError('request model differs from runtime')
         if set(payload) != {'messages', 'seed', 'model', *expected['decoding']}:
             raise ValueError('unexpected request settings')
         decode = {k: payload.get(k) for k in expected['decoding']}
-        if decode != expected['decoding']:
+        if not same_json(decode, expected['decoding']):
             raise ValueError('request decoding differs from runtime')
         # Adapter must atomically reject instance swaps/settings changes before
         # dispatch, using its observed identity, not labels supplied by the lock.
-        response = runtime.generate(payload, expected_identity=expected)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0: raise TimeoutError('batch wall budget reached')
+        raw = runtime.generate(payload, expected_identity=expected,
+                               timeout_seconds=min(180, remaining), max_response_bytes=8 * 1024 * 1024)
+        if time.monotonic() >= deadline: raise TimeoutError('batch wall budget reached')
+        if not isinstance(raw, bytes) or len(raw) > 8 * 1024 * 1024:
+            raise ValueError('response cap exceeded or invalid response bytes')
+        response = json.loads(raw)
         if response.get('model') != lock['response_model_id']:
             raise ValueError('served model identity changed')
         if response.get('system_fingerprint') != lock['system_fingerprint']:
