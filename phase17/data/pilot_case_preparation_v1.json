@@ -1,0 +1,4248 @@
+{
+  "schema_version": "p17_case_preparation_v1",
+  "status": "prospective_cases_not_execution_lock",
+  "registry_sha256": "766c647cdcb9861c158c63705beafc867ded6dab843b5b00cf595ca1feba3d06",
+  "oracle_script_sha256": "b63686d2eb4b37952afb963735d7d4348641505b6de133602e3ffdd4adc8e6af",
+  "generator_script_sha256": "4f2dd6fc67ce8d8358b5074124476816d5afef6b386c81491792b96d130d869f",
+  "tasks": [
+    {
+      "item_id": "taco_train_00008",
+      "family_id": "taco-nd-54501def05d8fffe08c4",
+      "function_name": "is_anagram",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nAn **anagram** is the result of rearranging the letters of a word to produce a new word.\n\n**Note:** anagrams are case insensitive\n\nComplete the function to return `true` if the two arguments given are anagrams of each other; return `false` otherwise.\n\n\n## Examples\n\n* `\"foefet\"` is an anagram of `\"toffee\"`\n\n* `\"Buckethead\"` is an anagram of `\"DeathCubeK\"`\n\nRequired callable name: is_anagram\n\nStarter interface:\ndef is_anagram(test, original):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "5d78df8e5148e7a72a6578ace9d995e0598d9d96ad681e0b8515c72bbeed9e92",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "BBa",
+            "B"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "CaAbAABbbbC",
+            "cBBBbaaBaAc"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "BbaAaaAaACa",
+            "CAaACCBBCCCaCC"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "CBAaCCCABACaCBB",
+            "CABaaACAbBCABAA"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "BCaC",
+            "cAcb"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "AaB",
+            "ACBBb"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "AABaA",
+            "CAaaBAaaCAaabAAA"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "CaBaBAaAAbCa",
+            "bBCAbBaBBbA"
+          ],
+          "expected": false
+        }
+      ],
+      "heldout_cases_sha256": "73eec9739be4719ff6f5dde96e0ee6b2b43d41d5e90d6da25dc66a755cf98104",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00043",
+      "family_id": "taco-nd-6360b30cf097d9773e21",
+      "function_name": "total",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nWrite a function that takes an array/list of numbers and returns a number such that \n\nExplanation\ntotal([1,2,3,4,5]) => 48\n\n1+2=3--\\ 3+5 =>     8 \\\n2+3=5--/ \\            ==  8+12=>20\\     \n          ==>5+7=> 12 / \\           20+28 => 48\n3+4=7--\\ /            == 12+16=>28/\n4+5=9--/ 7+9 =>     16  /\n\n\nif total([1,2,3]) => 8 then \n\n\nfirst+second => 3 \\\n                   then 3+5 => 8\nsecond+third => 5 /\n\n\n### Examples\n```python\ntotal([-1,-1,-1]) => -4\ntotal([1,2,3,4])  => 20\n```\n\n**Note:** each array/list will have at least an element and all elements will be valid numbers.\n\nRequired callable name: total\n\nStarter interface:\ndef total(arr):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "f1c3a9df5b8ff35242827537ba6a8ec08551b21879e713fe1c6ec3595d554c07",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              -4,
+              9
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              -4,
+              -15,
+              -17,
+              11,
+              -5,
+              13,
+              2
+            ]
+          ],
+          "expected": -124
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              -12,
+              10,
+              10,
+              -6,
+              15,
+              4,
+              -2,
+              0
+            ]
+          ],
+          "expected": 653
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              -12,
+              -15,
+              -9
+            ]
+          ],
+          "expected": -51
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              -13,
+              -6,
+              1,
+              -3
+            ]
+          ],
+          "expected": -31
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              4,
+              13,
+              12,
+              6,
+              5,
+              -14,
+              -3
+            ]
+          ],
+          "expected": 370
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              15,
+              12,
+              9,
+              20,
+              -8,
+              -8,
+              -20
+            ]
+          ],
+          "expected": 434
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              -14,
+              -19
+            ]
+          ],
+          "expected": -33
+        }
+      ],
+      "heldout_cases_sha256": "427870e161ebdb040b1eaeeea3f298ef73a6c4c2e693e20b9ea770a60599c595",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00044",
+      "family_id": "taco-nd-692b12d4b24765d9019b",
+      "function_name": "faro_cycles",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nA faro shuffle of a deck of playing cards is a shuffle in which the deck is split exactly in half and then the cards in the two halves are perfectly interwoven, such that the original bottom card is still on the bottom and the original top card is still on top.\n\nFor example, faro shuffling the list\n```python\n['ace', 'two', 'three', 'four', 'five', 'six']\n```\ngives\n```python\n['ace', 'four', 'two', 'five', 'three', 'six' ]\n```\n\nIf 8 perfect faro shuffles are performed on a deck of 52 playing cards, the deck is restored to its original order.\n\nWrite a function that inputs an integer n and returns an integer representing the number of faro shuffles it takes to restore a deck of n cards to its original order.\n\nAssume n is an even number between 2 and 2000.\n\nRequired callable name: faro_cycles\n\nStarter interface:\ndef faro_cycles(deck_size):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "e94ae376299fd0ed8c88a6d63c913d3fb4479f9a70f433ef5a5cc48a2dc86600",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            942
+          ],
+          "expected": 940
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            316
+          ],
+          "expected": 12
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            640
+          ],
+          "expected": 210
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            1974
+          ],
+          "expected": 1972
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            604
+          ],
+          "expected": 66
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            1048
+          ],
+          "expected": 348
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            346
+          ],
+          "expected": 44
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            1366
+          ],
+          "expected": 12
+        }
+      ],
+      "heldout_cases_sha256": "d953f2646d7ebee6f209cc3951723d87370f30de54ba20d3d64d05074be8cf00",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00062",
+      "family_id": "taco-nd-734d779b6b129c3f2f9e",
+      "function_name": "likes",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nYou probably know the \"like\" system from Facebook and other pages. People can \"like\" blog posts, pictures or other items. We want to create the text that should be displayed next to such an item.\n\nImplement a function `likes :: [String] -> String`, which must take in input array, containing the names of people who like an item. It must return the display text as shown in the examples:\n\n```python\nlikes([]) # must be \"no one likes this\"\nlikes([\"Peter\"]) # must be \"Peter likes this\"\nlikes([\"Jacob\", \"Alex\"]) # must be \"Jacob and Alex like this\"\nlikes([\"Max\", \"John\", \"Mark\"]) # must be \"Max, John and Mark like this\"\nlikes([\"Alex\", \"Jacob\", \"Mark\", \"Max\"]) # must be \"Alex, Jacob and 2 others like this\"\n```\n\nFor 4 or more names, the number in `and 2 others` simply increases.\n\nRequired callable name: likes\n\nStarter interface:\ndef likes(names):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "5dbe348428cb6f37e21f23d12a6ed1d41dfa7ca951034b71341e85dec91b32d2",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              "BCC",
+              "aBAC",
+              "BCbb",
+              "CAAa",
+              "Ca",
+              "baA",
+              "b",
+              "b",
+              "Ca",
+              "Cb"
+            ]
+          ],
+          "expected": "BCC, aBAC and 8 others like this"
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              "bC",
+              "B",
+              "a",
+              "ab",
+              "b"
+            ]
+          ],
+          "expected": "bC, B and 3 others like this"
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              "bbBa",
+              "abba",
+              "BABb",
+              "CABBB",
+              "BAaB",
+              "ba",
+              "B"
+            ]
+          ],
+          "expected": "bbBa, abba and 5 others like this"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              "Bab",
+              "abaAa",
+              "Cab",
+              "B",
+              "ab",
+              "AbBa"
+            ]
+          ],
+          "expected": "Bab, abaAa and 4 others like this"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              "ba",
+              "A"
+            ]
+          ],
+          "expected": "ba and A like this"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              "ab",
+              "CB",
+              "bCbC"
+            ]
+          ],
+          "expected": "ab, CB and bCbC like this"
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              "CaAA",
+              "bC"
+            ]
+          ],
+          "expected": "CaAA and bC like this"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              "A",
+              "AbCB",
+              "Ba",
+              "Bb",
+              "bBAC",
+              "ABAA",
+              "Baa",
+              "CabaC",
+              "bbAB",
+              "bCCBC"
+            ]
+          ],
+          "expected": "A, AbCB and 8 others like this"
+        }
+      ],
+      "heldout_cases_sha256": "2f21b9294a1e305f71e741b238e1f38621ede342e0291595b179c6e0388a344c",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00142",
+      "family_id": "taco-nd-345db3f8670bf1f10e26",
+      "function_name": "solve",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nIn this Kata, you will be given an array and your task will be to determine if an array is in ascending or descending order and if it is rotated or not. \n\nConsider the array `[1,2,3,4,5,7,12]`. This array is sorted in `Ascending` order. If we rotate this array once to the left, we get `[12,1,2,3,4,5,7]` and twice-rotated we get `[7,12,1,2,3,4,5]`. These two rotated arrays are in `Rotated Ascending` order.\n\nSimilarly, the array `[9,6,5,3,1]` is in `Descending` order, but we can rotate it to get an array in `Rotated Descending` order: `[1,9,6,5,3]` or `[3,1,9,6,5]` etc.\n\nArrays will never be unsorted, except for those that are rotated as shown above. Arrays will always have an answer, as shown in the examples below.\n\nMore examples:\n```Haskell\nsolve([1,2,3,4,5,7]) = \"A\" -- Ascending\nsolve([7,1,2,3,4,5]) = \"RA\" -- Rotated ascending\nsolve([4,5,6,1,2,3]) = \"RA\" -- Rotated ascending\nsolve([9,8,7,6]) = \"D\" -- Descending\nsolve([5,9,8,7,6]) = \"RD\" -- Rotated Descending\n```\nMore examples in the test cases. \n\nGood luck!\n\nRequired callable name: solve\n\nStarter interface:\ndef solve(arr):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "f22a4cd6e4fa37d6df4ea530688c8e531f185f1dde3cfa91f8f9c63e9f955a61",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              40,
+              37,
+              35,
+              19,
+              15,
+              6,
+              5,
+              4,
+              -8,
+              -37,
+              -43
+            ]
+          ],
+          "expected": "D"
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              31,
+              -26,
+              -27,
+              -49,
+              45,
+              42
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              27,
+              -37,
+              45,
+              33,
+              30
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              -10,
+              29,
+              -48,
+              -31,
+              -26,
+              -13,
+              -12
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              -38,
+              -4,
+              -2,
+              4,
+              28,
+              41
+            ]
+          ],
+          "expected": "A"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              -37,
+              -16,
+              -14,
+              -5,
+              8,
+              20
+            ]
+          ],
+          "expected": "A"
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              3,
+              29,
+              45,
+              -24
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              -13,
+              -16,
+              -23,
+              -24,
+              -28,
+              -29,
+              28,
+              21,
+              -3
+            ]
+          ],
+          "expected": "RD"
+        }
+      ],
+      "heldout_cases_sha256": "5a57ef25819e6e5a6e99d76582445b139dcba3cff24251913147ba53e76dd86c",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00219",
+      "family_id": "taco-nd-e30c1db0eb958553711e",
+      "function_name": "sum_dig_pow",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nThe number ```89``` is the first integer with more than one digit that fulfills the property partially introduced in the title of this kata. \nWhat's the use of saying \"Eureka\"? Because this sum gives the same number.\n\nIn effect: ```89 = 8^1 + 9^2``` \n\nThe next number in having this property is ```135```.\n\nSee this property again: ```135 = 1^1 + 3^2 + 5^3```\n\nWe need a function to collect these numbers, that may receive two integers ```a```, ```b``` that defines the range ```[a, b]``` (inclusive) and outputs a list of the sorted numbers in the range that fulfills the property described above.\n\nLet's see some cases:\n```python\nsum_dig_pow(1, 10) == [1, 2, 3, 4, 5, 6, 7, 8, 9]\n\nsum_dig_pow(1, 100) == [1, 2, 3, 4, 5, 6, 7, 8, 9, 89]\n```\nIf there are no numbers of this kind in the range [a, b] the function should output an empty list.\n```python\nsum_dig_pow(90, 100) == []\n```\nEnjoy it!!\n\nRequired callable name: sum_dig_pow\n\nStarter interface:\ndef sum_dig_pow(a, b):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "e9588e2e036c469abec42e872b16cc7a53d7a6af512264b272324178bb361d20",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            267,
+            409
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            170,
+            375
+          ],
+          "expected": [
+            175
+          ]
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            885,
+            919
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            659,
+            767
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            903,
+            943
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            447,
+            719
+          ],
+          "expected": [
+            518,
+            598
+          ]
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            95,
+            122
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            786,
+            865
+          ],
+          "expected": []
+        }
+      ],
+      "heldout_cases_sha256": "37ebad33dbe2292d52af3f2521d0061caf9f7e3b964b62dacf5b51572a444089",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00239",
+      "family_id": "taco-nd-58ff03e53ca2dab62c58",
+      "function_name": "interleave",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\n```if-not:ruby\nCreate a function, that accepts an arbitrary number of arrays and returns a single array generated by alternately appending elements from the passed in arguments. If one of them is shorter than the others, the result should be padded with empty elements.\n```\n```if:ruby\nCreate a function, that accepts an arbitrary number of arrays and returns a single array generated by alternately appending elements from the passed in arguments. If one of them is shorter than the others, the result should be padded with `nil`s.\n```\n\nExamples:\n\n```python\ninterleave([1, 2, 3], [\"c\", \"d\", \"e\"]) == [1, \"c\", 2, \"d\", 3, \"e\"]\ninterleave([1, 2, 3], [4, 5]) == [1, 4, 2, 5, 3, None]\ninterleave([1, 2, 3], [4, 5, 6], [7, 8, 9]) == [1, 4, 7, 2, 5, 8, 3, 6, 9]\ninterleave([]) == []\n```\n\nRequired callable name: interleave\n\nStarter interface:\ndef interleave(*args):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "153df9bc6020cdf119aa0ec719386fe39c182a06bbe1cf99db4342cc7caa1436",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              4,
+              4,
+              -2,
+              8,
+              2,
+              3,
+              0,
+              9,
+              -4,
+              -3,
+              -7
+            ],
+            [
+              -4,
+              4,
+              -3,
+              6,
+              -1,
+              -5
+            ],
+            [
+              -2,
+              9,
+              1,
+              -7,
+              -8
+            ],
+            [
+              -3,
+              6,
+              -7,
+              2,
+              6,
+              -5,
+              1,
+              -4,
+              9,
+              -6
+            ],
+            [
+              0
+            ]
+          ],
+          "expected": [
+            4,
+            -4,
+            -2,
+            -3,
+            0,
+            4,
+            4,
+            9,
+            6,
+            null,
+            -2,
+            -3,
+            1,
+            -7,
+            null,
+            8,
+            6,
+            -7,
+            2,
+            null,
+            2,
+            -1,
+            -8,
+            6,
+            null,
+            3,
+            -5,
+            null,
+            -5,
+            null,
+            0,
+            null,
+            null,
+            1,
+            null,
+            9,
+            null,
+            null,
+            -4,
+            null,
+            -4,
+            null,
+            null,
+            9,
+            null,
+            -3,
+            null,
+            null,
+            -6,
+            null,
+            -7,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              3,
+              7,
+              7,
+              5,
+              -9,
+              -9,
+              0,
+              -5,
+              3,
+              -2,
+              6,
+              3
+            ],
+            [],
+            [
+              -2,
+              -9,
+              4,
+              -5,
+              -6,
+              -8,
+              2,
+              -4,
+              -5,
+              7,
+              7,
+              5
+            ],
+            [
+              -8,
+              4,
+              0,
+              -6,
+              -6,
+              7,
+              8,
+              -8,
+              -8,
+              3
+            ],
+            [
+              9,
+              -6,
+              -9,
+              -6,
+              0,
+              8,
+              -7,
+              5,
+              -1,
+              7,
+              1,
+              -3
+            ]
+          ],
+          "expected": [
+            3,
+            null,
+            -2,
+            -8,
+            9,
+            7,
+            null,
+            -9,
+            4,
+            -6,
+            7,
+            null,
+            4,
+            0,
+            -9,
+            5,
+            null,
+            -5,
+            -6,
+            -6,
+            -9,
+            null,
+            -6,
+            -6,
+            0,
+            -9,
+            null,
+            -8,
+            7,
+            8,
+            0,
+            null,
+            2,
+            8,
+            -7,
+            -5,
+            null,
+            -4,
+            -8,
+            5,
+            3,
+            null,
+            -5,
+            -8,
+            -1,
+            -2,
+            null,
+            7,
+            3,
+            7,
+            6,
+            null,
+            7,
+            null,
+            1,
+            3,
+            null,
+            5,
+            null,
+            -3
+          ]
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              8,
+              -3
+            ],
+            [
+              5,
+              -1,
+              6,
+              -8
+            ]
+          ],
+          "expected": [
+            8,
+            5,
+            -3,
+            -1,
+            null,
+            6,
+            null,
+            -8
+          ]
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              -5,
+              -7,
+              -8,
+              -3,
+              -1,
+              9,
+              -7,
+              3,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              6
+            ]
+          ],
+          "expected": [
+            -5,
+            1,
+            -7,
+            6,
+            -8,
+            null,
+            -3,
+            null,
+            -1,
+            null,
+            9,
+            null,
+            -7,
+            null,
+            3,
+            null,
+            1,
+            null,
+            0,
+            null,
+            0,
+            null
+          ]
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              -3,
+              7,
+              3,
+              -5,
+              -2
+            ],
+            [
+              -7,
+              -2,
+              7,
+              6,
+              9,
+              9,
+              3,
+              -2,
+              -5,
+              4
+            ],
+            [
+              -2,
+              7,
+              1,
+              -7,
+              8,
+              1,
+              -2,
+              9
+            ],
+            [
+              7,
+              5,
+              -7,
+              -4,
+              9,
+              5,
+              6,
+              5,
+              3
+            ],
+            [
+              8,
+              6,
+              -5,
+              -3,
+              0,
+              -9,
+              -1,
+              -1,
+              -1
+            ]
+          ],
+          "expected": [
+            -3,
+            -7,
+            -2,
+            7,
+            8,
+            7,
+            -2,
+            7,
+            5,
+            6,
+            3,
+            7,
+            1,
+            -7,
+            -5,
+            -5,
+            6,
+            -7,
+            -4,
+            -3,
+            -2,
+            9,
+            8,
+            9,
+            0,
+            null,
+            9,
+            1,
+            5,
+            -9,
+            null,
+            3,
+            -2,
+            6,
+            -1,
+            null,
+            -2,
+            9,
+            5,
+            -1,
+            null,
+            -5,
+            null,
+            3,
+            -1,
+            null,
+            4,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [],
+            [
+              5,
+              -9,
+              -9,
+              -3,
+              -2,
+              7,
+              6
+            ],
+            [
+              3,
+              4,
+              -3,
+              3,
+              -5,
+              0,
+              9,
+              7
+            ],
+            [
+              9,
+              7,
+              0,
+              -8,
+              -9,
+              -3,
+              -8
+            ]
+          ],
+          "expected": [
+            null,
+            5,
+            3,
+            9,
+            null,
+            -9,
+            4,
+            7,
+            null,
+            -9,
+            -3,
+            0,
+            null,
+            -3,
+            3,
+            -8,
+            null,
+            -2,
+            -5,
+            -9,
+            null,
+            7,
+            0,
+            -3,
+            null,
+            6,
+            9,
+            -8,
+            null,
+            null,
+            7,
+            null
+          ]
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              -7,
+              -1,
+              -7,
+              -4
+            ],
+            [
+              5,
+              8,
+              5
+            ]
+          ],
+          "expected": [
+            -7,
+            5,
+            -1,
+            8,
+            -7,
+            5,
+            -4,
+            null
+          ]
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              -9,
+              4
+            ]
+          ],
+          "expected": [
+            -9,
+            4
+          ]
+        }
+      ],
+      "heldout_cases_sha256": "84354c3ffa09304276972efc72704f24c12b9eb98228f59f7214cbb1000c65af",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00302",
+      "family_id": "taco-nd-25642dc6dbc0f4873dfc",
+      "function_name": "not_visible_cubes",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nImagine there's a big cube consisting of n^3 small cubes. Calculate, how many small cubes are not visible from outside.\n\nFor example, if we have a cube which has 4 cubes in a row, then the function should return 8, because there are 8 cubes inside our cube (2 cubes in each dimension)\n\nRequired callable name: not_visible_cubes\n\nStarter interface:\ndef not_visible_cubes(n):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "aaa829a24f819922d05c9eb4cd3cce89f927a237b4aa6760d59891c6baf555a9",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            30
+          ],
+          "expected": 21952
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            7
+          ],
+          "expected": 125
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            16
+          ],
+          "expected": 2744
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            1
+          ],
+          "expected": 0
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            12
+          ],
+          "expected": 1000
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            38
+          ],
+          "expected": 46656
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            32
+          ],
+          "expected": 27000
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            40
+          ],
+          "expected": 54872
+        }
+      ],
+      "heldout_cases_sha256": "9a29099bed7ff14d6b74652c5c00fbbb1a65a1969c8aa8f85a08e1fb0fd287e6",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00344",
+      "family_id": "taco-nd-25dfa6165b882b7f2731",
+      "function_name": "get_middle",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nYou are going to be given a word. Your job is to return the middle character of the word. If the word's length is odd, return the middle character. If the word's length is even, return the middle 2 characters.\n\n#Examples:\n~~~if-not:bf\n```\nKata.getMiddle(\"test\") should return \"es\"\n\nKata.getMiddle(\"testing\") should return \"t\"\n\nKata.getMiddle(\"middle\") should return \"dd\"\n\nKata.getMiddle(\"A\") should return \"A\"\n\n```\n~~~\n~~~if:bf\n```\nrunBF(\"test\\0\") should return \"es\"\n\nrunBF(\"testing\\0\") should return \"t\"\n\nrunBF(\"middle\\0\") should return \"dd\"\n\nrunBF(\"A\\0\") should return \"A\"\n\n```\n~~~\n\n#Input\n\nA word (string) of length `0 < str < 1000` (In javascript you may get slightly more than 1000 in some test cases due to an error in the test cases). You do not need to test for this. This is only here to tell you that you do not need to worry about your solution timing out.\n\n\n#Output\n\nThe middle character(s) of the word represented as a string.\n\nRequired callable name: get_middle\n\nStarter interface:\ndef get_middle(s):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "c27c0284578b7e6597b4fd11ea03483ffc27433736c81e62c48f2fba29848667",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "AaCBbaCbAABaAC"
+          ],
+          "expected": "Cb"
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "baAaACACAbAAAb"
+          ],
+          "expected": "AC"
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "baCbC"
+          ],
+          "expected": "C"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "BbCa"
+          ],
+          "expected": "bC"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "BBaB"
+          ],
+          "expected": "Ba"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "ACAbAabbaBBB"
+          ],
+          "expected": "ab"
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "ACCaBCaC"
+          ],
+          "expected": "aB"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "bAbB"
+          ],
+          "expected": "Ab"
+        }
+      ],
+      "heldout_cases_sha256": "d898de343c4e49ae462ea0178c54acdb7dade74cb55e97a1ad2252a3acc508e8",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00358",
+      "family_id": "taco-nd-5d22ce7981e6a73ed55d",
+      "function_name": "josephus_survivor",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nIn this kata you have to correctly return who is the \"survivor\", ie: the last element of a Josephus permutation.\n\nBasically you have to assume that n people are put into a circle and that they are eliminated in steps of k elements, like this:\n\n```\njosephus_survivor(7,3) => means 7 people in a circle;\none every 3 is eliminated until one remains\n[1,2,3,4,5,6,7] - initial sequence\n[1,2,4,5,6,7] => 3 is counted out\n[1,2,4,5,7] => 6 is counted out\n[1,4,5,7] => 2 is counted out\n[1,4,5] => 7 is counted out\n[1,4] => 5 is counted out\n[4] => 1 counted out, 4 is the last element - the survivor!\n```\n\nThe above link about the \"base\" kata description will give you a more thorough insight about the origin of this kind of permutation, but basically that's all that there is to know to solve this kata.\n\n**Notes and tips:** using the solution to the other kata to check your function may be helpful, but as much larger numbers will be used, using an array/list to compute the number of the survivor may be too slow; you may assume that both n and k will always be >=1.\n\nRequired callable name: josephus_survivor\n\nStarter interface:\ndef josephus_survivor(n,k):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "c3d016c5c180080c018d90e12aca9949e773ef4a439726b92a23603bb90b6348",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            74,
+            12
+          ],
+          "expected": 28
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            45,
+            2
+          ],
+          "expected": 27
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            63,
+            5
+          ],
+          "expected": 26
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            21,
+            27
+          ],
+          "expected": 11
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            58,
+            21
+          ],
+          "expected": 10
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            27,
+            24
+          ],
+          "expected": 22
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            46,
+            12
+          ],
+          "expected": 45
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            23,
+            4
+          ],
+          "expected": 7
+        }
+      ],
+      "heldout_cases_sha256": "745f401a7de5d4161f83da751929c322a7c2c9e55b44239b56aa92a88900d69a",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00382",
+      "family_id": "taco-nd-b57e8ef4fa411bb8ccce",
+      "function_name": "charCheck",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nCara is applying for several different jobs.\nThe online application forms ask her to respond within a specific character count.\nCara needs to check that her answers fit into the character limit.\n\nAnnoyingly, some application forms count spaces as a character, and some don't.\n\nYour challenge: \n\nWrite Cara a function `charCheck()` with the arguments:\n\n- `\"text\"`: a string containing Cara's answer for the question\n- `\"max\"`: a number equal to the maximum number of characters allowed in the answer\n- `\"spaces\"`: a boolean which is `True` if spaces are included in the character count and `False` if they are not\n\nThe function `charCheck()` should return an array: `[True, \"Answer\"]` , where `\"Answer\"` is equal to the original text, if Cara's answer is short enough.\n\nIf her answer `\"text\"` is too long, return an array: `[False, \"Answer\"]`. \nThe second element should be the original `\"text\"` string truncated to the length of the limit.\n\nWhen the `\"spaces\"` argument is `False`, you should remove the spaces from the `\"Answer\"`.\n\nFor example:\n\n- `charCheck(\"Cara Hertz\", 10, True)` should return `[ True, \"Cara Hertz\" ]`\n- `charCheck(\"Cara Hertz\", 9, False)` should return `[ True, \"CaraHertz\" ]`\n- `charCheck(\"Cara Hertz\", 5, True)` should return `[ False, \"Cara \" ]`\n- `charCheck(\"Cara Hertz\", 5, False)` should return `[ False, \"CaraH\" ]`\n\nRequired callable name: charCheck\n\nStarter interface:\ndef charCheck(text, mx, spaces):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "60a69b43045a56b9d356118cceb5bfcd66b412f09cb139d93afb99dc90a9c529",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "CCCAaaaBbBabaBaBB CCBCbaBaBbCabABb",
+            17,
+            true
+          ],
+          "expected": [
+            false,
+            "CCCAaaaBbBabaBaBB"
+          ]
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "B B",
+            14,
+            true
+          ],
+          "expected": [
+            true,
+            "B B"
+          ]
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "CAAAbaACb abbAabBB",
+            16,
+            false
+          ],
+          "expected": [
+            false,
+            "CAAAbaACbabbAabB"
+          ]
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "bbbaBBbaAAAabbbC bBBaBAbaAABaCbaAC",
+            30,
+            false
+          ],
+          "expected": [
+            false,
+            "bbbaBBbaAAAabbbCbBBaBAbaAABaCb"
+          ]
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "AA AbAABBBBBBCCbbCAA",
+            18,
+            true
+          ],
+          "expected": [
+            false,
+            "AA AbAABBBBBBCCbbC"
+          ]
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "aCAaBBaCbbAAC BAC",
+            26,
+            false
+          ],
+          "expected": [
+            true,
+            "aCAaBBaCbbAACBAC"
+          ]
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "aaBaCAbaCCBabA AaBbabbb",
+            11,
+            false
+          ],
+          "expected": [
+            false,
+            "aaBaCAbaCCB"
+          ]
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "aBACBCaCAAaCABBCbC ABaaBBbBB",
+            20,
+            true
+          ],
+          "expected": [
+            false,
+            "aBACBCaCAAaCABBCbC A"
+          ]
+        }
+      ],
+      "heldout_cases_sha256": "c9bf90e48871412dca650dec8e5ed92e6124fb769e3587f8dc3497b55d864949",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00413",
+      "family_id": "taco-nd-4eaeb16ac765529398fc",
+      "function_name": "move_zeros",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nWrite an algorithm that takes an array and moves all of the zeros to the end, preserving the order of the other elements.\n\n```python\nmove_zeros([False,1,0,1,2,0,1,3,\"a\"]) # returns[False,1,1,2,1,3,\"a\",0,0]\n```\n\nRequired callable name: move_zeros\n\nStarter interface:\ndef move_zeros(array):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "d9d5eeb0629bb44000444c5a48b57b959ac0edd577f8098156580eb6d4f0d257",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              "0",
+              -2,
+              -2,
+              false,
+              -2,
+              0,
+              true,
+              0,
+              "0",
+              false,
+              0.0,
+              "0",
+              true,
+              1
+            ]
+          ],
+          "expected": [
+            "0",
+            -2,
+            -2,
+            false,
+            -2,
+            true,
+            "0",
+            false,
+            "0",
+            true,
+            1,
+            0,
+            0,
+            0.0
+          ]
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              0,
+              "0",
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            "0",
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              1,
+              "0",
+              true,
+              0.0
+            ]
+          ],
+          "expected": [
+            1,
+            "0",
+            true,
+            0.0
+          ]
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              "a",
+              true,
+              0.0,
+              "0",
+              0.0,
+              "0",
+              0.0,
+              1,
+              false,
+              0.0,
+              0.0,
+              0
+            ]
+          ],
+          "expected": [
+            "a",
+            true,
+            "0",
+            "0",
+            1,
+            false,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0
+          ]
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              -2,
+              0,
+              true,
+              "a",
+              -2,
+              0,
+              "a"
+            ]
+          ],
+          "expected": [
+            -2,
+            true,
+            "a",
+            -2,
+            "a",
+            0,
+            0
+          ]
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              -2,
+              "a",
+              "a",
+              0.0,
+              1,
+              true,
+              0,
+              false,
+              "0",
+              true,
+              "0",
+              -2,
+              0,
+              "0",
+              "0"
+            ]
+          ],
+          "expected": [
+            -2,
+            "a",
+            "a",
+            1,
+            true,
+            false,
+            "0",
+            true,
+            "0",
+            -2,
+            "0",
+            "0",
+            0.0,
+            0,
+            0
+          ]
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              -2,
+              -2,
+              1
+            ]
+          ],
+          "expected": [
+            -2,
+            -2,
+            1
+          ]
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              1,
+              0,
+              "0",
+              "0",
+              "a",
+              0,
+              true,
+              0.0,
+              0,
+              "0",
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            "0",
+            "0",
+            "a",
+            true,
+            "0",
+            0,
+            0,
+            0.0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "heldout_cases_sha256": "fbf1a71220353c6534fff46ac030c3ca162b514e44913b891acd9c3d22a434a6",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00433",
+      "family_id": "taco-nd-fcf371b4eac857a4f0e3",
+      "function_name": "string_parse",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nCreate a program that will take in a string as input and, if there are duplicates of more than two alphabetical characters in the string, returns the string with all the extra characters in a bracket.\n\nFor example, the input \"aaaabbcdefffffffg\" should return  \"aa[aa]bbcdeff[fffff]g\" \n\nPlease also ensure that the input is a string, and return \"Please enter a valid string\" if it is not.\n\nRequired callable name: string_parse\n\nStarter interface:\ndef string_parse(string):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "43e5fc3688b78a762e69576047393326f528284093df43998539fa49cbb904c3",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            null
+          ],
+          "expected": "Please enter a valid string"
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "AAAAaaaaaaabbbbbbbaaaAAAAAAAAAbb"
+          ],
+          "expected": "AA[AA]aa[aaaaa]bb[bbbbb]aa[a]AA[AAAAAAA]bb"
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "aaaaaabbbbbbA"
+          ],
+          "expected": "aa[aaaa]bb[bbbb]A"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            {}
+          ],
+          "expected": "Please enter a valid string"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "AAbbbbbAAAAAAaaaaaaaaaa"
+          ],
+          "expected": "AAbb[bbb]AA[AAAA]aa[aaaaaaaa]"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "bbbbbbbbbbbAAAAbbbbAAAAA"
+          ],
+          "expected": "bb[bbbbbbbbb]AA[AA]bb[bb]AA[AAA]"
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "aaaaaaaaaaaaa"
+          ],
+          "expected": "aa[aaaaaaaaaaa]"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "AAAAbAAAAAAAAAAbbbbAAAAA"
+          ],
+          "expected": "AA[AA]bAA[AAAAAAAA]bb[bb]AA[AAA]"
+        }
+      ],
+      "heldout_cases_sha256": "f2428bf2d41fb87fe90c5c543ebdc88d620108de45bd83d206b932dbe95b0eb9",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00450",
+      "family_id": "taco-nd-d567c1b43d383d8c8074",
+      "function_name": "lostSheep",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nEvery Friday and Saturday night, farmer counts amount of sheep returned back to his farm (sheep returned on Friday stay and don't leave for a weekend).\n\nSheep return in groups each of the days -> you will be given two arrays with these numbers (one for Friday and one for Saturday night). Entries are always positive ints, higher than zero.\n\nFarmer knows the total amount of sheep, this is a third parameter. You need to return the amount of sheep lost (not returned to the farm) after final sheep counting on Saturday.\n\nExample 1: Input: {1, 2}, {3, 4}, 15 --> Output: 5\n\nExample 2: Input: {3, 1, 2}, {4, 5}, 21 --> Output: 6\n\nGood luck! :-)\n\nRequired callable name: lostSheep\n\nStarter interface:\ndef lostSheep(friday,saturday,total):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "e611ad77aec59e927a1f3fed8a749c65ebabb63a3183d94c132a0a8667940a88",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              11
+            ],
+            [
+              20,
+              3,
+              10,
+              2
+            ],
+            50
+          ],
+          "expected": 4
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              15
+            ],
+            [
+              18,
+              13
+            ],
+            90
+          ],
+          "expected": 44
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              2,
+              6,
+              9,
+              13
+            ],
+            [
+              5,
+              2,
+              10,
+              9,
+              1,
+              7
+            ],
+            68
+          ],
+          "expected": 4
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              13,
+              9,
+              5,
+              1,
+              2,
+              3,
+              13,
+              4
+            ],
+            [
+              7,
+              8,
+              19,
+              7
+            ],
+            125
+          ],
+          "expected": 34
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              7,
+              14
+            ],
+            [
+              8,
+              6,
+              4,
+              7,
+              14,
+              11,
+              3,
+              20
+            ],
+            137
+          ],
+          "expected": 43
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              14,
+              20,
+              3,
+              15
+            ],
+            [
+              14
+            ],
+            103
+          ],
+          "expected": 37
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              5,
+              6,
+              2,
+              12,
+              12,
+              12,
+              8,
+              6
+            ],
+            [
+              14,
+              15,
+              19,
+              1,
+              8,
+              9
+            ],
+            159
+          ],
+          "expected": 30
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              18
+            ],
+            [
+              12,
+              8,
+              20,
+              15
+            ],
+            103
+          ],
+          "expected": 30
+        }
+      ],
+      "heldout_cases_sha256": "789de9ab6e91533132e36919fe066dd0022ec524f5623c70201f8ea1555fa6ed",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00473",
+      "family_id": "taco-nd-cdc1deb810f33d8af16f",
+      "function_name": "get_grade",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\n## Grade book\n\nComplete the function so that it finds the mean of the three scores passed to it and returns the letter value associated with that grade.\n\nNumerical Score    | Letter Grade\n---                | ---\n90 <= score <= 100 | 'A'\n80 <= score < 90   | 'B'\n70 <= score < 80   | 'C'\n60 <= score < 70   | 'D'\n 0 <= score < 60   | 'F'\n\nTested values are all between 0 and 100. Theres is no need to check for negative values or values greater than 100.\n\nRequired callable name: get_grade\n\nStarter interface:\ndef get_grade(s1, s2, s3):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "29ef32e10f67b3afde11086c26498085e77898631aa76f03469d2738a6474739",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            41,
+            75,
+            80
+          ],
+          "expected": "D"
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            90,
+            42,
+            13
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            78,
+            37,
+            29
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            84,
+            88,
+            79
+          ],
+          "expected": "B"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            77,
+            65,
+            67
+          ],
+          "expected": "D"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            58,
+            66,
+            10
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            16,
+            22,
+            36
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            55,
+            36,
+            28
+          ],
+          "expected": "F"
+        }
+      ],
+      "heldout_cases_sha256": "3b3565571661812384cd44f89b5eeb8618ad486849ee9f2d5b6d5dfd7453a8a5",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00550",
+      "family_id": "taco-nd-d6a0cc11cd2286942585",
+      "function_name": "sabb",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nLearning to code around your full time job is taking over your life. You realise that in order to make significant steps quickly, it would help to go to a coding bootcamp in London.\n\nProblem is, many of them cost a fortune, and those that don't still involve a significant amount of time off work - who will pay your mortgage?!\n\nTo offset this risk, you decide that rather than leaving work totally, you will request a sabbatical so that you can go back to work post bootcamp and be paid while you look for your next role.\n\nYou need to approach your boss. Her decision will be based on three parameters:\n\nval=your value to the organisation\nhappiness=her happiness level at the time of asking and finally\nThe numbers of letters from 'sabbatical' that are present in string `s`.\n\nNote that if `s` contains three instances of the letter 'l', that still scores three points, even though there is only one in the word sabbatical.\n\nIf the sum of the three parameters (as described above) is > 22, return 'Sabbatical! Boom!', else return 'Back to your desk, boy.'.\n\n~~~if:c\nNOTE: For the C translation you should return a string literal.\n~~~\n\nRequired callable name: sabb\n\nStarter interface:\ndef sabb(s, value, happiness):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "6e9f7d05e13d64b8d116328bcfde19ff9f2b07cb38e82871515d8996c977621d",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "ababbabb",
+            0,
+            12
+          ],
+          "expected": "Back to your desk, boy."
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "abbabbcbaaabbc",
+            16,
+            27
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "abc",
+            3,
+            30
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "cbacacb",
+            17,
+            18
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "ababacbcbcabccbcb",
+            24,
+            7
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "b",
+            4,
+            2
+          ],
+          "expected": "Back to your desk, boy."
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "cbabaabaacbbbcb",
+            28,
+            23
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "bbabbabac",
+            9,
+            27
+          ],
+          "expected": "Sabbatical! Boom!"
+        }
+      ],
+      "heldout_cases_sha256": "95e6a773cf488a3d2efb6fc97020d5e6df751093ef676b4fd8a96589d37e9cd2",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00565",
+      "family_id": "taco-nd-53e4bf9f81482d2f2a6d",
+      "function_name": "sort_array",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nYou are given an array of integers. Your task is to sort odd numbers within the array in ascending order, and even numbers in descending order.\n\nNote that zero is an even number. If you have an empty array, you need to return it.\n\n\nFor example:\n```\n[5, 3, 2, 8, 1, 4]  -->  [1, 3, 8, 4, 5, 2]\n\nodd numbers ascending:   [1, 3,       5   ]\neven numbers descending: [      8, 4,    2]\n```\n\nRequired callable name: sort_array\n\nStarter interface:\ndef sort_array(a):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "398b1501731ee7dba2e0dca0ec63404b2b0abec28bec974a9bee05ace5f23910",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              -5,
+              6
+            ]
+          ],
+          "expected": [
+            -5,
+            6
+          ]
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              2,
+              6,
+              3,
+              7,
+              -2
+            ]
+          ],
+          "expected": [
+            6,
+            2,
+            3,
+            7,
+            -2
+          ]
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              -8,
+              -1,
+              6,
+              8,
+              -9,
+              -7,
+              6,
+              0,
+              -6,
+              8,
+              -2
+            ]
+          ],
+          "expected": [
+            8,
+            -9,
+            8,
+            6,
+            -7,
+            -1,
+            6,
+            0,
+            -2,
+            -6,
+            -8
+          ]
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              3,
+              8
+            ]
+          ],
+          "expected": [
+            3,
+            8
+          ]
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              -3,
+              2,
+              -7,
+              7,
+              6,
+              -2,
+              1,
+              -1
+            ]
+          ],
+          "expected": [
+            -7,
+            6,
+            -3,
+            -1,
+            2,
+            -2,
+            1,
+            7
+          ]
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              -7,
+              -5,
+              0,
+              -4,
+              -3
+            ]
+          ],
+          "expected": [
+            -7,
+            -5,
+            0,
+            -4,
+            -3
+          ]
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              -5,
+              8,
+              8,
+              5,
+              -4,
+              -5,
+              -3,
+              -2
+            ]
+          ],
+          "expected": [
+            -5,
+            8,
+            8,
+            -5,
+            -2,
+            -3,
+            5,
+            -4
+          ]
+        }
+      ],
+      "heldout_cases_sha256": "129532acfe5cc756b9e8bf56e3f0b8a4fa0edcf60961ace14e90bd42ddb6b9d5",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00772",
+      "family_id": "taco-nd-1b6b45c0329578e2e629",
+      "function_name": "min_and_max",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\n# Task\n You are given three integers `l, d and x`. Your task is:\n```\n• determine the minimal integer n \n    such that l ≤ n ≤ d, and the sum of its digits equals x.\n• determine the maximal integer m \n    such that l ≤ m ≤ d, and the sum of its digits equals x.\n```\nIt is guaranteed that such numbers always exist.\n\n# Input/Output\n\n\n - `[input]` integer `l`\n\n - `[input]` integer `d`\n\n  `1 ≤ l ≤ d ≤ 10000.`\n\n\n - `[input]` integer `x`\n\n  `1 ≤ x ≤ 36`\n\n\n - `[output]` an integer array\n\n  Array of two elements, where the first element is `n`, and the second one is `m`.\n\n\n# Example\n\n For `l = 500, d = 505, x = 10`, the output should be `[505, 505]`.\n \n For `l = 100, d = 200, x = 10`, the output should be `[109, 190]`.\n\nRequired callable name: min_and_max\n\nStarter interface:\ndef min_and_max(l, d, x):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "d571f7001089248c3207310e8010f532c741d730e35aeb49a42f3d032942c7c6",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            5710,
+            5939,
+            24
+          ],
+          "expected": [
+            5739,
+            5937
+          ]
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            5207,
+            5246,
+            16
+          ],
+          "expected": [
+            5209,
+            5245
+          ]
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            4209,
+            4217,
+            11
+          ],
+          "expected": [
+            4214,
+            4214
+          ]
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            9155,
+            9252,
+            15
+          ],
+          "expected": [
+            9204,
+            9240
+          ]
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            204,
+            340,
+            7
+          ],
+          "expected": [
+            205,
+            340
+          ]
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            8621,
+            8815,
+            27
+          ],
+          "expected": [
+            8649,
+            8793
+          ]
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            2602,
+            2655,
+            16
+          ],
+          "expected": [
+            2608,
+            2653
+          ]
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            2825,
+            3019,
+            15
+          ],
+          "expected": [
+            2832,
+            2940
+          ]
+        }
+      ],
+      "heldout_cases_sha256": "89fc1bfd054652f2514efc5d19b0fa5ffea6f573719d335b0dd571d7be9cf64c",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00836",
+      "family_id": "taco-nd-4d7bcc0f6303798ca262",
+      "function_name": "number_increasing",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\n# Task\n Initially a number `1` is written on a board. It is possible to do the following operations with it:\n```\nmultiply the number by 3;\nincrease the number by 5.```\nYour task is to determine that using this two operations step by step, is it possible to obtain number `n`?\n\n# Example\n\n For `n = 1`, the result should be `true`.\n \n `1 = 1`\n \n For `n = 2`, the result should be `false`.\n \n For `n = 3`, the result should be `true`.\n \n `1 x 3 = 3`\n \n For `n = 4`, the result should be `false`.\n \n For `n = 5`, the result should be `false`.\n \n For `n = 6`, the result should be `true`.\n \n `1 + 5 = 6`\n \n For `n = 18`, the result should be `true`.\n \n `1 + 5 = 6  --> 6 x 3 = 18`\n \n For `n = 32`, the result should be `true`.\n \n `1 x 3 x 3 x 3 = 27  --> 27 + 5 = 32`\n \n For `n = 100`, the result should be `false`.\n \n For `n = 101`, the result should be `true`.\n \n `1 + 5 + 5 + 5 ... +5 = 101`\n \n# Input / Output\n\n\n - `[input]` integer n\n\n  positive integer, n ≤ 100000\n\n\n - `[output]` a boolean value\n\n  `true` if N can be obtained using given operations, `false` otherwise.\n\nRequired callable name: number_increasing\n\nStarter interface:\ndef number_increasing(n):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "7b92f8fb7480f695f0be945aa8fd0ff1a193e773604a4bf8b7bcbb5eee49fd83",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            207
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            100
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            235
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            241
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            398
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            133
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            94
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            302
+          ],
+          "expected": true
+        }
+      ],
+      "heldout_cases_sha256": "aefd0439dcd2e65ce08ef97122c404c3561fb39899f03450560d8e3dbae6c246",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00842",
+      "family_id": "taco-nd-59bba88588aebeec9e7c",
+      "function_name": "solve",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nIn this Kata, you will be given an array of integers whose elements have both a negative and a positive value, except for one integer that is either only negative or only positive. Your task will be to find that integer. \n\nExamples:\n\n`[1, -1, 2, -2, 3] => 3`\n\n`3` has no matching negative appearance\n\n`[-3, 1, 2, 3, -1, -4, -2] => -4`\n\n`-4` has no matching positive appearance\n\n`[1, -1, 2, -2, 3, 3] => 3`\n\n(the only-positive or only-negative integer may appear more than once)\n\nGood luck!\n\nRequired callable name: solve\n\nStarter interface:\ndef solve(arr):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "28c7e4f35b2598c839ad2fcbf124075baf181dd0e810ccd0443e731f735e17b6",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              -41,
+              -43,
+              -1,
+              15,
+              -15,
+              34,
+              41,
+              49,
+              -34,
+              1,
+              43
+            ]
+          ],
+          "expected": 49
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              -1,
+              -1,
+              -1,
+              43,
+              -43
+            ]
+          ],
+          "expected": -1
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              6,
+              6,
+              -17,
+              6,
+              17,
+              -32,
+              -10,
+              32,
+              10,
+              -33,
+              33,
+              -22,
+              22,
+              -9,
+              9
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              -46,
+              -19,
+              32,
+              -47,
+              47,
+              -46,
+              -29,
+              19,
+              42,
+              -42,
+              -32,
+              29
+            ]
+          ],
+          "expected": -46
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              46,
+              -46,
+              -32,
+              32,
+              40,
+              -47,
+              2,
+              -47,
+              -2,
+              45,
+              -45,
+              -40
+            ]
+          ],
+          "expected": -47
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              -17,
+              -17,
+              8,
+              44,
+              46,
+              -8,
+              -46,
+              36,
+              -36,
+              -17,
+              -44
+            ]
+          ],
+          "expected": -17
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              44,
+              48,
+              48,
+              -44
+            ]
+          ],
+          "expected": 48
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              -40,
+              -8,
+              -47,
+              -38,
+              47,
+              -40,
+              8,
+              38
+            ]
+          ],
+          "expected": -40
+        }
+      ],
+      "heldout_cases_sha256": "988271c7a197d8a9249ab4aeb4958367181b83eb1803fa01a60fc2f0f677717c",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00935",
+      "family_id": "taco-nd-abc257267fef2756946f",
+      "function_name": "beeramid",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nLet's pretend your company just hired your friend from college and paid you a referral bonus. Awesome! To celebrate, you're taking your team out to the terrible dive bar next door and using the referral bonus to buy, and build, the largest three-dimensional beer can pyramid you can. And then probably drink those beers, because let's pretend it's Friday too. \n\nA beer can pyramid will square the number of cans in each level - 1 can in the top level, 4 in the second, 9 in the next, 16, 25... \n\nComplete the beeramid function to return the number of **complete** levels of a beer can pyramid you can make, given the parameters of: \n\n1) your referral bonus, and\n\n2) the price of a beer can\n\nFor example:\n\nRequired callable name: beeramid\n\nStarter interface:\ndef beeramid(bonus, price):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "f1fbce389ba51be17d757bd8e7e91f24b02ab1c3dc9d5b27a5ea517b381bffc9",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            737,
+            24
+          ],
+          "expected": 4
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            1698,
+            23
+          ],
+          "expected": 5
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            688,
+            5
+          ],
+          "expected": 6
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            1083,
+            17
+          ],
+          "expected": 5
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            1243,
+            3
+          ],
+          "expected": 10
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            984,
+            13
+          ],
+          "expected": 5
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            1103,
+            11
+          ],
+          "expected": 6
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            1826,
+            25
+          ],
+          "expected": 5
+        }
+      ],
+      "heldout_cases_sha256": "e4d643c63488ee3f7a620b896c34f567717e3891ade9568f00ece96db07afc81",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00938",
+      "family_id": "taco-nd-da479f53722cd4de1455",
+      "function_name": "group_size",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\n# Your Task\nThe city of Darkishland has a strange hotel with infinite rooms. The groups that come to this hotel follow the following rules:\n\n* At the same time only members of one group can rent the hotel.\n\n* Each group comes in the morning of the check-in day and leaves the hotel in the evening of the check-out day.\n\n* Another group comes in the very next morning after the previous group has left the hotel.\n\n* A very important property of the incoming group is that it has one more member than its previous group unless it is the starting group. You will be given the number of members of the starting group.\n\n* A group with n members stays for n days in the hotel. For example, if a group of four members comes on 1st August in the morning, it will leave the hotel on 4th August in the evening and the next group of five members will come on 5th August in the morning and stay for five days and so on.\n\nGiven the initial group size you will have to find the group size staying in the hotel on a specified day.\n# Input\nS denotes the initial size of the group and D denotes that you will have to find the group size staying in the hotel on D-th day (starting from 1). A group size S\nmeans that on the first day a group of S members comes to the hotel and stays for S days. Then comes a group of S + 1 members according to the previously described rules and so on.\n\nRequired callable name: group_size\n\nStarter interface:\ndef group_size(S, D):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "bf6b275aa76f3b91704be39741258b46fd20acd5b950d7a27ce85e9b07c51b7b",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            33,
+            997
+          ],
+          "expected": 55
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            23,
+            2808
+          ],
+          "expected": 78
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            39,
+            1990
+          ],
+          "expected": 74
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            24,
+            1195
+          ],
+          "expected": 54
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            7,
+            2522
+          ],
+          "expected": 71
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            6,
+            2031
+          ],
+          "expected": 64
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            32,
+            1050
+          ],
+          "expected": 56
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            40,
+            166
+          ],
+          "expected": 43
+        }
+      ],
+      "heldout_cases_sha256": "65090e1da1694c57b3fd34e4817ef34c6df9584461493c9f455bd6c315fac731",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_00950",
+      "family_id": "taco-nd-a92450e60cb43b114cd1",
+      "function_name": "am_I_afraid",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nI've got a crazy mental illness.\nI dislike numbers a lot. But it's a little complicated:\nThe number I'm afraid of depends on which day of the week it is...\nThis is a concrete description of my mental illness:\n\nMonday     --> 12\n\nTuesday    --> numbers greater than 95\n\nWednesday  --> 34\n\nThursday   --> 0\n\nFriday     --> numbers divisible by 2\n\nSaturday   --> 56\n\nSunday     --> 666 or -666\n\n\nWrite a function which takes a string (day of the week) and an integer (number to be tested) so it tells the doctor if I'm afraid or not. (return a boolean)\n\nRequired callable name: am_I_afraid\n\nStarter interface:\ndef am_I_afraid(day,num):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "674088622dc13feb07c6d09679762be9a4dab29bbecebdf8fcc9eac44bd91af2",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "Sunday",
+            12
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "Monday",
+            96
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "Saturday",
+            -666
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "Friday",
+            -666
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "Tuesday",
+            96
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "Sunday",
+            56
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "Tuesday",
+            -84
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "Saturday",
+            666
+          ],
+          "expected": false
+        }
+      ],
+      "heldout_cases_sha256": "5fbfe6530d88aa73d8d6f7d32cc86b37178b9a527dd40177fbd511061dd3e5f1",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_01049",
+      "family_id": "taco-nd-1fcb4bc1c8109486c5e6",
+      "function_name": "swap",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nYour job is to change the given string `s` using a non-negative integer `n`.\n\nEach bit in `n` will specify whether or not to swap the case for each alphabetic character in `s`: if the bit is `1`, swap the case; if its `0`, leave it as is. When you finished with the last bit of `n`, start again with the first bit.\n\nYou should skip the checking of bits when a non-alphabetic character is encountered, but they should be preserved in their original positions.\n\n## Examples\n\n```\nswap('Hello world!', 11)  -->  'heLLO wORLd!'\n```\n...because `11` is `1011` in binary, so the 1st, 3rd, 4th, 5th, 7th, 8th and 9th alphabetical characters have to be swapped:\n```\nH e l l o  w o r l d !\n1 0 1 1 1  0 1 1 1 0\n^   ^ ^ ^    ^ ^ ^\n```\n\nMore examples:\n```\nswap(\"gOOd MOrniNg\", 7864)  -->  \"GooD MorNIng\"\nswap('', 11345)  -->  ''\nswap('the lord of the rings', 0)  -->  'the lord of the rings'\n```\n\nRequired callable name: swap\n\nStarter interface:\ndef swap(s,n):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "a298a9d1bcb007281d19c14c60818523ac8d8bfe6869c5edd84c166495ea7b45",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "aabBAbAbbB ! bBBAAa",
+            5858
+          ],
+          "expected": "AaBbABaBbB ! bbBaAA"
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "BB ! ACbaaA",
+            1468
+          ],
+          "expected": "bB ! acbAAa"
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "BaAbAaCAAbaCaBb ! Cbb",
+            3043
+          ],
+          "expected": "baaBaAcAAbAcABB ! cBB"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "BCaaabAAABBaB ! bbAaabCbb",
+            9720
+          ],
+          "expected": "bCaAaBaaabbaB ! bBAaAbcBB"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "aCACBCaCA ! abAbCABa",
+            1597
+          ],
+          "expected": "AcACBcAca ! aBaBCABA"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "BB ! AbCbCAb",
+            7702
+          ],
+          "expected": "bb ! aBCbCAB"
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "CBCAACA ! bbabbaCACaACBa",
+            3928
+          ],
+          "expected": "cbcaAcA ! BBabbAcacaaCbA"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "aACBBaABbAABbaCBb ! aa",
+            2496
+          ],
+          "expected": "AACbbAABbAABBaCbB ! Aa"
+        }
+      ],
+      "heldout_cases_sha256": "5e60a559868afe5439508f3bc7eb997541d9d2e7c0b73e7efff521e31ba1c8fc",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_01051",
+      "family_id": "taco-nd-0284a0b0ca0ccb6fc0de",
+      "function_name": "convert",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nYou have to create a function that converts integer given as string into ASCII uppercase letters.\n\nAll ASCII characters have their numerical order in table. \n\nFor example,\n\n```\nfrom ASCII table, character of number 65 is \"A\".\n```\n\nNumbers will be next to each other, So you have to split given number to two digit long integers.\n\nFor example, \n\n```\n'658776' to [65, 87, 76] and then turn it into 'AWL'.\n```\n\nRequired callable name: convert\n\nStarter interface:\ndef convert(number):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "f25c8694f0be05802ea346ae654ea880bb391727c4301665168a174c9081e251",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "7778798370799090"
+          ],
+          "expected": "MNOSFOZZ"
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "677680"
+          ],
+          "expected": "CLP"
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "90768976668672"
+          ],
+          "expected": "ZLYLBVH"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "786570777380828668727076"
+          ],
+          "expected": "NAFMIPRVDHFL"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "718687747080828166"
+          ],
+          "expected": "GVWJFPRQB"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "798388848380"
+          ],
+          "expected": "OSXTSP"
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "747766778971907885718965"
+          ],
+          "expected": "JMBMYGZNUGYA"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "888366838986888271"
+          ],
+          "expected": "XSBSYVXRG"
+        }
+      ],
+      "heldout_cases_sha256": "9855798c316e8c385a10e65a61be062b0c9a0c79e7f3003eaf7c282a3f4e962f",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_01054",
+      "family_id": "taco-nd-2c469b846fde7bc898d3",
+      "function_name": "queue",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nYou managed to send your friend to queue for tickets in your stead, but there is a catch: he will get there only if you tell him how much that is going to take. And everybody can only take one ticket at a time, then they go back in the last position of the queue if they need more (or go home if they are fine).\n\nEach ticket takes one minutes to emit, the queue is well disciplined, [Brit-style](https://www.codewars.com/kata/english-beggars), and so it moves smoothly, with no waste of time.\n\nYou will be given an array/list/vector with all the people queuing and the *initial* position of your buddy, so for example, knowing that your friend is in the third position (that we will consider equal to the index, `2`: he is the guy that wants 3 tickets!) and the initial queue is `[2, 5, 3, 4, 6]`.\n\nThe first dude gets his ticket and the queue goes now like this `[5, 3, 4, 6, 1]`, then `[3, 4, 6, 1, 4]` and so on. In the end, our buddy will be queuing for 12 minutes, true story!\n\nBuild a function to compute it, resting assured that only positive integers are going to be there and you will be always given a valid index; but we also want to go to pretty popular events, so be ready for big queues with people getting plenty of tickets.\n\n[[hard core version](https://www.codewars.com/kata/queue-time-counter-hard-core-version/solutions/javascript) now available if you don't want the \"easy\" kata!]\n\nRequired callable name: queue\n\nStarter interface:\ndef queue(queuers,pos):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "6e147c5e66054bb09990f566e2118fe369f048ff6c7cc3d0581a904700d91db2",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              6,
+              8,
+              14,
+              5,
+              6,
+              8,
+              2,
+              8,
+              10,
+              15,
+              4,
+              13,
+              10,
+              11
+            ],
+            5
+          ],
+          "expected": 89
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              9,
+              6,
+              10,
+              12,
+              11,
+              3
+            ],
+            5
+          ],
+          "expected": 18
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              14,
+              11,
+              11,
+              8,
+              11,
+              15,
+              8,
+              8,
+              15,
+              6,
+              11,
+              8,
+              9,
+              5,
+              8
+            ],
+            11
+          ],
+          "expected": 113
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              10,
+              14,
+              3,
+              11,
+              5,
+              10,
+              2,
+              12,
+              10,
+              4
+            ],
+            7
+          ],
+          "expected": 79
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              9,
+              7,
+              6,
+              12,
+              4,
+              14,
+              8,
+              2,
+              12,
+              3,
+              7,
+              14,
+              5,
+              12,
+              4
+            ],
+            10
+          ],
+          "expected": 85
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              12,
+              10,
+              11,
+              13
+            ],
+            0
+          ],
+          "expected": 44
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              10,
+              12,
+              9,
+              14,
+              6,
+              8,
+              6,
+              12,
+              1,
+              11,
+              6,
+              3,
+              7,
+              15
+            ],
+            0
+          ],
+          "expected": 101
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              5,
+              10
+            ],
+            1
+          ],
+          "expected": 15
+        }
+      ],
+      "heldout_cases_sha256": "fda720cc669003345a31fb25e75c3374710d6e47113f2f844c6ea19844beb6bb",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_01151",
+      "family_id": "taco-nd-c275b2e725f1ea5693f8",
+      "function_name": "uniq_c",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nImplement a function which behaves like the 'uniq -c' command in UNIX. \n\nIt takes as input a sequence and returns a sequence in which all duplicate elements following each other have been reduced to one instance together with the number of times a duplicate elements occurred in the original array.\n\nExample:\n\n```python\n['a','a','b','b','c','a','b','c'] --> [('a',2),('b',2),('c',1),('a',1),('b',1),('c',1)]\n```\n\nRequired callable name: uniq_c\n\nStarter interface:\ndef uniq_c(seq):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "665d63217930503b2bc664966da3e5e960d6106517b501b42801e72d69ae05de",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            [
+              "b",
+              "a",
+              "c",
+              "b",
+              "c",
+              "c",
+              "c",
+              "a",
+              "b",
+              "a",
+              "b",
+              "b",
+              "c",
+              "c",
+              "a",
+              "c",
+              "a",
+              "c",
+              "a",
+              "a",
+              "c",
+              "a",
+              "a",
+              "a",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              3
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              3
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            [
+              "b",
+              "c",
+              "b",
+              "c",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "b",
+              "a",
+              "c",
+              "a",
+              "a",
+              "b",
+              "a",
+              "a",
+              "c",
+              "b",
+              "c",
+              "a",
+              "a",
+              "c",
+              "b",
+              "a",
+              "b",
+              "a",
+              "a"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ]
+          ]
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            [
+              "b",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b",
+              "b",
+              "b",
+              "c",
+              "a",
+              "c",
+              "c",
+              "b",
+              "c",
+              "b",
+              "c",
+              "a",
+              "b",
+              "a"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              3
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            [
+              "b",
+              "c",
+              "c",
+              "a",
+              "b",
+              "b",
+              "b",
+              "a",
+              "c",
+              "c",
+              "a"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              3
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            [
+              "b",
+              "b",
+              "a",
+              "a",
+              "c",
+              "a",
+              "b",
+              "b",
+              "a",
+              "c",
+              "b",
+              "b",
+              "c",
+              "b",
+              "a",
+              "a",
+              "c",
+              "b",
+              "b",
+              "a",
+              "b",
+              "b",
+              "a",
+              "b",
+              "a",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            [
+              "b",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "b",
+              "c",
+              "b",
+              "c",
+              "c",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "a",
+              "a",
+              "b",
+              "a",
+              "c",
+              "c",
+              "b",
+              "c",
+              "a",
+              "c",
+              "b",
+              "a"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              3
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              3
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            [
+              "a",
+              "a",
+              "a",
+              "c",
+              "b",
+              "a",
+              "b",
+              "a",
+              "c",
+              "c"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              3
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              2
+            ]
+          ]
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            [
+              "b",
+              "b",
+              "c"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              1
+            ]
+          ]
+        }
+      ],
+      "heldout_cases_sha256": "b203e847dd978eabbaa215eb4c9d034aeefb6ad70b05d7fc0f07958342f5b052",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_01157",
+      "family_id": "taco-nd-0131e2c68b19c331916a",
+      "function_name": "sort_string",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\n# Task\n\nYour task is to sort the characters in a string according to the following rules:\n```\n- Rule1: English alphabets are arranged from A to Z, case insensitive.\n  ie. \"Type\" --> \"epTy\"\n- Rule2: If the uppercase and lowercase of an English alphabet exist\n  at the same time, they are arranged in the order of oringal input.\n  ie. \"BabA\" --> \"aABb\"\n- Rule3: non English alphabet remain in their original position.\n  ie. \"By?e\" --> \"Be?y\"\n```\n\n# Input/Output\n\n\n`[input]` string `s`\n\nA non empty string contains any characters(English alphabets or non English alphabets).\n\n`[output]` a string\n\nA sorted string according to the rules above.\n\n# Example\n\n\nFor `s = \"cba\"`, the output should be `\"abc\"`.\n\nFor `s = \"Cba\"`, the output should be `\"abC\"`.\n\nFor `s = \"cCBbAa\"`, the output should be `\"AaBbcC\"`.\n\nFor `s = \"c b a\"`, the output should be `\"a b c\"`.\n\nFor `s = \"-c--b--a-\"`, the output should be `\"-a--b--c-\"`.\n\nFor `s = \"Codewars\"`, the output should be `\"aCdeorsw\"`.\n\nRequired callable name: sort_string\n\nStarter interface:\ndef sort_string(s):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "55b77d35cbd80499cb55f5db7fa30dba720359287e866016b46682e45887face",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "A3312B!BB3B31313b"
+          ],
+          "expected": "A3312B!BB3B31313b"
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "1!cB11Bc1A1ABB? 1!!CAccaa2 "
+          ],
+          "expected": "1!AA11Aa1a1BBB? 1!!BccCcc2 "
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "1?B3 CCb3b!2?"
+          ],
+          "expected": "1?B3 bbC3C!2?"
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "BA 3B??bc!bcC"
+          ],
+          "expected": "AB 3B??bb!ccC"
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "?! a13?3C2a2 1a?!"
+          ],
+          "expected": "?! a13?3a2a2 1C?!"
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            " a2!!cc?2"
+          ],
+          "expected": " a2!!cc?2"
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "AbBA!?C2B3ABB"
+          ],
+          "expected": "AAAb!?B2B3BBC"
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            " !b1 bba!b!?"
+          ],
+          "expected": " !a1 bbb!b!?"
+        }
+      ],
+      "heldout_cases_sha256": "8eddab5a53813840a142c698a8c12bdcf3c16795b98d7db0471a8c4b8a15a99c",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_01167",
+      "family_id": "taco-nd-99c56794dfd2d59698ee",
+      "function_name": "max_multiple",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\n# Task\n\n**_Given_** a **_Divisor and a Bound_** , *Find the largest integer N* , Such That , \n\n# Conditions :\n\n* **_N_**  is *divisible by divisor*\n\n* **_N_**  is *less than or equal to bound* \n\n* **_N_**  is *greater than 0*.\n___\n\n# Notes \n\n* The **_parameters (divisor, bound)_** passed to the function are *only positive values* .\n* *It's guaranteed that* a **divisor is Found** .\n___\n# Input >> Output Examples \n\n```\nmaxMultiple (2,7) ==> return (6)\n```\n## Explanation: \n\n**_(6)_** is divisible by **_(2)_** , **_(6)_** is less than or equal to bound **_(7)_** , and **_(6)_** is > 0 .\n___\n```\nmaxMultiple (10,50)  ==> return (50)\n```\n## Explanation:\n\n**_(50)_** *is divisible by* **_(10)_** , **_(50)_** is less than or equal to bound **_(50)_** , and **_(50)_** is > 0 .*\n___\n```\nmaxMultiple (37,200) ==> return (185)\n```\n## Explanation:\n\n**_(185)_** is divisible by **_(37)_** , **_(185)_** is less than or equal to bound **_(200)_** , and **_(185)_** is > 0 .\n___\n___\n\n## [Playing with Numbers Series](https://www.codewars.com/collections/playing-with-numbers)\n\n# [Playing With Lists/Arrays Series](https://www.codewars.com/collections/playing-with-lists-slash-arrays)\n\n# [Bizarre Sorting-katas](https://www.codewars.com/collections/bizarre-sorting-katas)\n\n# [For More Enjoyable Katas](http://www.codewars.com/users/MrZizoScream/authored)\n___\n\n## ALL translations are welcomed\n\n## Enjoy Learning !!\n# Zizou\n\n~~~if:java\nJava's default return statement can be any `int`, a divisor **will** be found.\n~~~\n\n~~~if:nasm\n## NASM-specific notes\n\nThe function declaration is `int max_multiple(int divisor, int bound)` where the first argument is the divisor and the second one is the bound.\n~~~\n\nRequired callable name: max_multiple\n\nStarter interface:\ndef max_multiple(divisor, bound):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "6e4763af4ba1ed8c49732c1057744afc0a52a3947bf24b401215ca975310ad0f",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            15,
+            156
+          ],
+          "expected": 150
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            47,
+            568
+          ],
+          "expected": 564
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            21,
+            800
+          ],
+          "expected": 798
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            15,
+            532
+          ],
+          "expected": 525
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            6,
+            206
+          ],
+          "expected": 204
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            8,
+            509
+          ],
+          "expected": 504
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            23,
+            665
+          ],
+          "expected": 644
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            1,
+            357
+          ],
+          "expected": 357
+        }
+      ],
+      "heldout_cases_sha256": "a89bf994079f133df1d94c62106b44c3a6ead0a83d28f9f4f027b1856e7c3d15",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    },
+    {
+      "item_id": "taco_train_01196",
+      "family_id": "taco-nd-38f0a789683984474d57",
+      "function_name": "solve",
+      "prompt": "Implement the requested Python callable.\n\nProblem:\nIn this Kata, you will be given a string and your task is to determine if that string can be a palindrome if we rotate one or more characters to the left.\n\n```Haskell\nsolve(\"4455\") = true, because after 1 rotation, we get \"5445\" which is a palindrome\nsolve(\"zazcbaabc\") = true, because after 3 rotations, we get \"abczazcba\", a palindrome\n```\n\nMore examples in test cases. Input will be strings of lowercase letters or numbers only.\n\nGood luck!\n\nRequired callable name: solve\n\nStarter interface:\ndef solve(s):\n\nReturn only Python code. Define either the required top-level callable or the requested method on class Solution. Do not read stdin and do not print.",
+      "prompt_sha256": "430411477b73f7bfff690a969b419dd79c50f9d7b66b1b148db5b1403bae70e0",
+      "development_cases": [
+        {
+          "case_id": "development_000",
+          "args": [
+            "bbc"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_001",
+          "args": [
+            "baaab"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "development_002",
+          "args": [
+            "abaabaaaabcbcabb"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_003",
+          "args": [
+            "aaababbbbcbcabaabc"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_004",
+          "args": [
+            "caaccbcbbaccb"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_005",
+          "args": [
+            "abbaacbcaaacaaaaba"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_006",
+          "args": [
+            "cbbabacbcbabcbaac"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "development_007",
+          "args": [
+            "bccbacababaabcbca"
+          ],
+          "expected": false
+        }
+      ],
+      "heldout_cases_sha256": "45f1389a2458cd2cf2b6f3bb18c58737574235c433dce2d14b6ba37c7b1e21d4",
+      "bounded_oracle_crosscheck": true,
+      "scope": "finite generated contract-valid inputs; not full-domain performance certification",
+      "history_and_semantic_lineage": "pending",
+      "sandbox_evidence": "pending"
+    }
+  ],
+  "review_order": [
+    {
+      "item_id": "taco_train_00008",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00042",
+      "status": "hold_or_exclude",
+      "reason": "Equation grammar and non-unique-solution behavior unspecified."
+    },
+    {
+      "item_id": "taco_train_00043",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00044",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00062",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00134",
+      "status": "hold_or_exclude",
+      "reason": "Positive-coordinate domain and exact numerical/rounding tolerance need an explicit verifier amendment."
+    },
+    {
+      "item_id": "taco_train_00142",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00192",
+      "status": "hold_or_exclude",
+      "reason": "Order of the two species in the returned array is not explicitly labelled."
+    },
+    {
+      "item_id": "taco_train_00219",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00239",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00302",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00330",
+      "status": "hold_or_exclude",
+      "reason": "The three required formulas are absent from captured contract."
+    },
+    {
+      "item_id": "taco_train_00344",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00358",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00363",
+      "status": "hold_or_exclude",
+      "reason": "Full-domain runtime envelope up to 10**15 not yet validated for either oracle."
+    },
+    {
+      "item_id": "taco_train_00382",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00408",
+      "status": "hold_or_exclude",
+      "reason": "Teaspoon example changes tsp to tbsp and omits the stated appended measurement."
+    },
+    {
+      "item_id": "taco_train_00413",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00433",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00450",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00473",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00550",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00565",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00611",
+      "status": "hold_or_exclude",
+      "reason": "Behavior at exactly 20 percent changes is unspecified."
+    },
+    {
+      "item_id": "taco_train_00650",
+      "status": "hold_or_exclude",
+      "reason": "Complete integer Roman encoding conventions require further contract review."
+    },
+    {
+      "item_id": "taco_train_00772",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00774",
+      "status": "hold_or_exclude",
+      "reason": "Required object properties and evaluation operations are missing."
+    },
+    {
+      "item_id": "taco_train_00836",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00842",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00935",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00938",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00946",
+      "status": "hold_or_exclude",
+      "reason": "Independent exact primality oracle validation up to exponent 2000 remains pending."
+    },
+    {
+      "item_id": "taco_train_00950",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_00971",
+      "status": "hold_or_exclude",
+      "reason": "Semantic duplicate of Phase 16 reverse_words task (position 113); exclude from new-task pilot."
+    },
+    {
+      "item_id": "taco_train_01049",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_01051",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_01054",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_01151",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_01157",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_01167",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    },
+    {
+      "item_id": "taco_train_01196",
+      "status": "bounded_case_pairs_agree_pending_remaining_gates"
+    }
+  ],
+  "counts": {
+    "proposed_tasks": 30,
+    "reviewed_candidates": 41,
+    "development_cases": 240,
+    "heldout_cases": 480,
+    "scientific_eligible": 0
+  },
+  "inference_authorized": false,
+  "heldout_manifest_sha256": "294360a42f129eef91c6b320676774f98083db532d1e8a2bd5b63168ecf891d2",
+  "preparation_sha256": "612cec7cf92fe87b3bea77aafe1009e21b407f2832bbd217910e66a2a9660021"
+}

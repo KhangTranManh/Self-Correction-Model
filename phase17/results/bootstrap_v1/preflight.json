@@ -1,0 +1,21 @@
+{
+  "schema_version": "p17_host_preflight_v1",
+  "recorded_at_utc": "2026-11-20T18:28:46.449396+00:00",
+  "hostname": "<INFRA_HOST>",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "disk_free_bytes": 648646873088,
+  "gpu": {
+    "exit_code": 0,
+    "stdout": "NVIDIA A16, 15356 MiB, 0 MiB\nNVIDIA A16, 15356 MiB, 0 MiB",
+    "stderr": ""
+  },
+  "docker": {
+    "exit_code": 0,
+    "stdout": "29.10.0",
+    "stderr": ""
+  },
+  "model_inference_run": false,
+  "sandbox_certified": false,
+  "publication_note": "Redacted public projection; bytes differ from the private archived preflight."
+}

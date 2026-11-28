@@ -73,7 +73,7 @@ The Phase 0 goal of a model that reliably recognizes and repairs its own errors 
 
 Each phase folder has its own README and final report.
 
-## Phase 15 closed; Phase 16 defined
+## Phases 15 and 16 closed
 
 Phase 15 completed development diagnostics on Qwen2.5-7B-Instruct. Its
 S-format error was recoverable with a deterministic output normalizer; the
@@ -82,11 +82,26 @@ main evaluation was never opened, so the phase does not establish a general
 yes/no claim about learning from corrections. See the
 [Phase 15 final report](phase15/docs/FINAL_REPORT.md).
 
-Phase 16 now defines substantive code and math error candidates with
-deterministic checks, disjoint teaching/probe/control tasks, and decision
-gates. A nine-task A0 engineering run verified the Colab T4 pipeline; the
-formal source pool and pilot have not begun. See the
-[Phase 16 protocol](phase16/docs/PROTOCOL.md).
+Phase 16 closed on 2026-11-21 after substantive-error discovery and CPU
+verification. It produced two accepted single-task corrections, including a
+Gemma feedback repair, but did not complete the fixed 64-correction and
+140-task independent evaluation pool. A one-task rule/no-rule comparison
+showed no difference; cross-task transfer and the micro-update threshold
+remain unanswered. No Phase 16 weight update ran. See the
+[Phase 16 final report](phase16/docs/FINAL_REPORT.md) for evidence and
+reproducibility limits.
+
+## Phase 17 in preparation
+
+Phase 17 asks whether a concrete verifier counterexample helps a model repair
+the current task more effectively than blind retry or wrong-only feedback.
+It defines a 30-task descriptive Python pilot with one fixed learner, matched
+generation caps, independent held-out checks and verified remote-to-local
+evidence snapshots. The definition is deployed on the remote host and a
+snapshot has been downloaded and restored with matching hashes. No Phase 17
+scientific task pool or model execution lock is frozen and no inference or
+training has run. See [Phase 17](phase17/README.md) and its
+[prospective protocol](phase17/docs/PROTOCOL.md).
 
 ## Data rules
 
@@ -106,7 +121,8 @@ AGI/
 ├── phase1/ … phase13/   # One folder per closed phase (README, docs/FINAL_REPORT.md, scripts, data)
 ├── phase14/        # Generalization study: 4 models × 4 datasets, hidden-state probes, DATA_CATALOG.md, RUN_STATUS.md
 ├── phase15/        # Closed development study of correction-driven updates
-├── phase16/        # Defined substantive-error protocol; no model run yet
+├── phase16/        # Closed discovery/verification study; transfer and update threshold unresolved
+├── phase17/        # Verifier feedback versus blind retry; definition and remote setup
 ├── instructionAI/  # Cross-phase architecture and data rules
 ├── serving/        # vLLM serving profiles and strategy client
 └── outputs/        # Generated outputs and adapters (gitignored; Phase 14 hidden states on F:\AGI_data)

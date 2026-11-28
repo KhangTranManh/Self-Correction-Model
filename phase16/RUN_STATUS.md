@@ -1,5 +1,16 @@
 # Phase 16 run status
 
+**Final status: closed on 2026-11-21 at the user's request.** See
+[the final report](docs/FINAL_REPORT.md). The entries below are historical.
+Two single-task corrections are accepted; no certified 64/80/20/40 pool,
+independent transfer result or weight update exists. The position-56 transfer
+pilot discussed at closure was not run and is not scheduled.
+
+The closing audit found 17 passing and five errored tests out of 22 focused
+checks. Recorded hashes match the checked Git blobs but not CRLF worktree
+copies of two technical reports; complete LF-preserving revalidation remains
+unresolved. Raw evidence and recorded hashes were not rewritten.
+
 | Date | Entry |
 |---|---|
 | 2026-11-03 | Phase 16 created after Phase 15 was closed. The initial protocol defines candidate C-upper-inclusive (Python right-boundary error) and a separately screened M-negate-difference math candidate, with deterministic verifiers, disjoint teaching/probe/control tasks, matched A0/A1/A2 comparisons, and explicit screening and pilot gates. This is definition only; no Phase 16 source pool, audit, model output, update, GPU run, or protected evaluation split has been created. Protocol: `docs/PROTOCOL.md`. |

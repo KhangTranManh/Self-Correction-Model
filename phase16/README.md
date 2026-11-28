@@ -1,11 +1,20 @@
 # Phase 16 — recovery-first correction of substantive errors
 
-**Status: recovery-first CPU software contract and a structural A0 discovery
-bank are implemented on 2026-11-07. A0 inference remains conditional on a
-remote source-only preflight lock; training, protected data and effect-claim
-gates remain closed. The earlier fixed 300-task KodCode branch failed its CPU
-capacity gate. No Phase 16 feasibility screen, scientific pilot, weight
-update, or protected evaluation has run.**
+**Status: closed on 2026-11-21 at the user's request.** Discovery and CPU
+verification produced two accepted single-task corrections (positions 10 and
+56). No independent transfer result or weight-update result was established.
+The fixed 64/80/20/40 study pool and aggregate CPU release were not completed.
+See the [final report](docs/FINAL_REPORT.md) for evidence, exclusions and the
+checkout hash issue found during the closing audit.
+
+The two accepted records have different model provenance. Thousands of
+constructed validation cases on each task do not count as thousands of
+independent tasks. The proposed position-56 transfer pilot was not run; no
+further Phase 16 work is scheduled.
+
+The remainder below preserves the earlier research plan and development
+milestones. Statements about pending or current work there are historical;
+the final report governs the phase's closed status.
 
 Phase 15 closed after its S-format development diagnostics. Phase 16 asks
 whether one verified correction helps Qwen/Qwen2.5-7B-Instruct avoid a

@@ -1,0 +1,13 @@
+{
+  "files": {
+    "image_id.txt": {
+      "bytes": 72,
+      "sha256": "9bf46888d7db0e7a17abb438e792f3f84fdd259783cfbb1c8aa2b269daefd2ec"
+    },
+    "smoke.json": {
+      "bytes": 1677,
+      "sha256": "83a25160f8ded43656a0edaa46aac597dfc06c25af415344bf7e6e84f75b6bed"
+    }
+  },
+  "schema_version": "p17_evidence_snapshot_v1"
+}

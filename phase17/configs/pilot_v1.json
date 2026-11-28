@@ -1,0 +1,18 @@
+{
+  "schema_version": "p17_pilot_definition_v1",
+  "status": "definition_not_execution_lock",
+  "target_screen_tasks": 30,
+  "arms": ["blind_retry", "wrong_only", "counterexample"],
+  "baseline_calls_per_task": 1,
+  "additional_calls_per_arm": 1,
+  "proposed_max_output_tokens": 2048,
+  "max_total_calls": 120,
+  "max_generated_tokens": 245760,
+  "checkpoint_every_tasks": 1,
+  "local_verified_snapshot_every_tasks": 5,
+  "model_id": null,
+  "model_revision": null,
+  "source_manifest_sha256": null,
+  "inference_authorized_by_this_config": false,
+  "training": false
+}

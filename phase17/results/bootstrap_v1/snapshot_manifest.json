@@ -1,0 +1,20 @@
+{
+  "files": {
+    "pilot_definition.json": {
+      "bytes": 570,
+      "sha256": "915c3443284903df45c6ad17337b9e462393a0ddefac8e6c4b31713840bd0a78"
+    },
+    "preflight.json": {
+      "bytes": 630,
+      "sha256": "c1df7bdac763fc928a42ca649390c8f3a1274ff9fcd075e4b631b461dc622764"
+    }
+  },
+  "schema_version": "p17_evidence_snapshot_v1",
+  "publication_note": "Public projection manifest only; does not reproduce or verify the original private archive. Original evidence and manifest retained locally in the read-only source checkout and private backup.",
+  "private_manifest_sha256": "f44784fb1d754b7f048163f1025c64a8dea4a5d4b8f8fa2d9d3639412d348f19",
+  "publication": {
+    "kind": "redacted_public_projection",
+    "original_manifest_sha256": "fbd7c3ba628c3d95e68fbe25d24ccced33820f42e7ba2a8d90f7a3bef76ab927",
+    "notice": "Describes public files only; does not reproduce private archive bytes. Original retained locally in source checkout and private outputs archive."
+  }
+}

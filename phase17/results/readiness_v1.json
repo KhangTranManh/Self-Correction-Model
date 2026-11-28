@@ -1,0 +1,17 @@
+{
+  "schema_version": "p17_readiness_report_v1",
+  "case_preparation_sha256": "612cec7cf92fe87b3bea77aafe1009e21b407f2832bbd217910e66a2a9660021",
+  "checks": {
+    "thirty_prospective_tasks": true,
+    "case_hashes_and_split_disjointness": true,
+    "bounded_oracle_crosschecks": true,
+    "fresh_semantic_history_clearance": false,
+    "sandbox_certification": false,
+    "model_identity_lock": false,
+    "live_inference_runner_certification": false
+  },
+  "inference_ready": false,
+  "model_calls": 0,
+  "next_step": "Complete history/semantic audit and CPU sandbox, then bind actual serving identity and validate live runner on excluded fixtures.",
+  "report_sha256": "0eb3d29e2a48d48d233279c78608a5756ede22e14d86e817d83d41aa28c483db"
+}

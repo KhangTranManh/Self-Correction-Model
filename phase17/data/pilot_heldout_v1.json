@@ -1,0 +1,7083 @@
+{
+  "schema_version": "p17_heldout_cases_v1",
+  "tasks": [
+    {
+      "item_id": "taco_train_00008",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "bCbCbaCCCbbbBbBA",
+            "ACBbAAABbbbbbCaAB"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "BAbBBba",
+            "ABBbBaaaaa"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "CCCabCbABaaA",
+            "aAAbaBcBAccc"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "AAaA",
+            "aAaa"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "AaCBBB",
+            "abbBAaBBBaaAbAbCB"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "ACCAaaCCbBBbCBaA",
+            "aAbcBbbBccAAacca"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "a",
+            "A"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "bbaBAaCbBBAbCbC",
+            "BAACaab"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "CaaaabBbb",
+            "BBbBAAAAc"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "AAAbbaaB",
+            "bAABBaaa"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "aAACA",
+            "acaaA"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "aBCAaBABAAbBCaba",
+            "ABAcbBaababAacbA"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "ABCCBCCbBBaAAAbA",
+            "bBACCAaAbACa"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "AaACbbaBb",
+            "AACbbCAaaCAbCC"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "bBbBBBCaaAACbBaA",
+            "aAbBcaaAAcbbbBbB"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "aCbbA",
+            "baBaCCbaaaaBBBaC"
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00043",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              7,
+              20,
+              -8
+            ]
+          ],
+          "expected": 39
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              17,
+              0
+            ]
+          ],
+          "expected": 17
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              17,
+              -16,
+              6,
+              -17,
+              14,
+              -16,
+              1,
+              -11,
+              -15,
+              3
+            ]
+          ],
+          "expected": -2035
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              -12,
+              14,
+              -20
+            ]
+          ],
+          "expected": -4
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              -15,
+              -2,
+              -17,
+              20
+            ]
+          ],
+          "expected": -52
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              14,
+              19,
+              18,
+              -18
+            ]
+          ],
+          "expected": 107
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              -11,
+              -14
+            ]
+          ],
+          "expected": -25
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              8,
+              -20,
+              0,
+              -1
+            ]
+          ],
+          "expected": -53
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              -12,
+              -5,
+              -10,
+              -9,
+              -1,
+              -13,
+              8,
+              -1,
+              -8
+            ]
+          ],
+          "expected": -1426
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              -7,
+              1,
+              8,
+              -3
+            ]
+          ],
+          "expected": 17
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              -9,
+              7,
+              -12,
+              -5,
+              14,
+              8,
+              12
+            ]
+          ],
+          "expected": 23
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              3,
+              -17,
+              12,
+              8,
+              8,
+              3
+            ]
+          ],
+          "expected": 161
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              3,
+              -15,
+              3,
+              20,
+              3
+            ]
+          ],
+          "expected": 44
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              -14,
+              -7
+            ]
+          ],
+          "expected": -21
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              -20,
+              18
+            ]
+          ],
+          "expected": -2
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              13,
+              -1,
+              20,
+              19,
+              11,
+              17,
+              -20,
+              -11,
+              20
+            ]
+          ],
+          "expected": 2723
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00044",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            1260
+          ],
+          "expected": 1258
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            288
+          ],
+          "expected": 60
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            1900
+          ],
+          "expected": 210
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            1152
+          ],
+          "expected": 575
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            1078
+          ],
+          "expected": 358
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            1910
+          ],
+          "expected": 902
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            436
+          ],
+          "expected": 28
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            1080
+          ],
+          "expected": 492
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            1396
+          ],
+          "expected": 60
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            1700
+          ],
+          "expected": 566
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            924
+          ],
+          "expected": 420
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            348
+          ],
+          "expected": 346
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            928
+          ],
+          "expected": 102
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            822
+          ],
+          "expected": 820
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            1394
+          ],
+          "expected": 99
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            762
+          ],
+          "expected": 380
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00062",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              "bab",
+              "BC"
+            ]
+          ],
+          "expected": "bab and BC like this"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              "C",
+              "A",
+              "bBaA",
+              "CaAa",
+              "ACa"
+            ]
+          ],
+          "expected": "C, A and 3 others like this"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              "aaBBB",
+              "abCBb",
+              "aC",
+              "BbBCb",
+              "CA",
+              "bbb",
+              "AAbCa",
+              "Ca",
+              "CA",
+              "bC"
+            ]
+          ],
+          "expected": "aaBBB, abCBb and 8 others like this"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              "a",
+              "BaA"
+            ]
+          ],
+          "expected": "a and BaA like this"
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              "a",
+              "CCaa",
+              "aaBa",
+              "baC",
+              "ABC",
+              "BB",
+              "aC",
+              "aa",
+              "BCa"
+            ]
+          ],
+          "expected": "a, CCaa and 7 others like this"
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              "a",
+              "AbB",
+              "A",
+              "C"
+            ]
+          ],
+          "expected": "a, AbB and 2 others like this"
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              "BA",
+              "AaaaA"
+            ]
+          ],
+          "expected": "BA and AaaaA like this"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              "bBB",
+              "CaBa",
+              "AAaa",
+              "BaAab",
+              "b",
+              "bABA",
+              "bACbb",
+              "CbbBB"
+            ]
+          ],
+          "expected": "bBB, CaBa and 6 others like this"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              "bbC",
+              "b",
+              "ABaBC"
+            ]
+          ],
+          "expected": "bbC, b and ABaBC like this"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              "BC",
+              "bbC"
+            ]
+          ],
+          "expected": "BC and bbC like this"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              "a",
+              "aCCCa",
+              "ABBBb"
+            ]
+          ],
+          "expected": "a, aCCCa and ABBBb like this"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              "bBAa"
+            ]
+          ],
+          "expected": "bBAa likes this"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            []
+          ],
+          "expected": "no one likes this"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              "A",
+              "ABb",
+              "Ab",
+              "aA",
+              "BC",
+              "BABB"
+            ]
+          ],
+          "expected": "A, ABb and 4 others like this"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              "CaaC",
+              "bbBC",
+              "baaa",
+              "aB",
+              "AAABa",
+              "Ba",
+              "BbAAB",
+              "aaa",
+              "BCBb",
+              "BBCA"
+            ]
+          ],
+          "expected": "CaaC, bbBC and 8 others like this"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              "BbbCB",
+              "bCb",
+              "CA",
+              "abbbC",
+              "BaaA",
+              "CAB",
+              "b",
+              "a",
+              "bB"
+            ]
+          ],
+          "expected": "BbbCB, bCb and 7 others like this"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00142",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              -46,
+              16,
+              7
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              30,
+              40,
+              42,
+              2,
+              28
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              8,
+              18,
+              -43,
+              -21,
+              -17,
+              -9,
+              -6
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              -27,
+              12,
+              -19
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              -49,
+              46,
+              23,
+              5,
+              3,
+              0,
+              -7,
+              -13,
+              -16,
+              -25
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              27,
+              38,
+              -47,
+              -38,
+              -20
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              -32,
+              14,
+              -43
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              3,
+              -44,
+              47,
+              45,
+              28,
+              27,
+              15
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              -31,
+              -41,
+              34,
+              11,
+              6,
+              -16
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              -1,
+              26,
+              34,
+              39,
+              -46,
+              -32,
+              -5,
+              -2
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              -28,
+              -18,
+              -16,
+              -9,
+              24,
+              49,
+              -38
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              -12,
+              -9,
+              -2,
+              5,
+              33,
+              -31,
+              -22,
+              -19,
+              -18
+            ]
+          ],
+          "expected": "RA"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              -40,
+              -45,
+              34,
+              33,
+              26,
+              18,
+              15,
+              -7,
+              -17,
+              -22
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              -50,
+              -40,
+              -22,
+              -11,
+              3,
+              13,
+              23,
+              28,
+              33,
+              46
+            ]
+          ],
+          "expected": "A"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              27,
+              -24,
+              36,
+              29
+            ]
+          ],
+          "expected": "RD"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              -35,
+              -43,
+              -46
+            ]
+          ],
+          "expected": "D"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00219",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            733,
+            908
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            239,
+            415
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            40,
+            317
+          ],
+          "expected": [
+            89,
+            135,
+            175
+          ]
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            199,
+            405
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            458,
+            478
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            848,
+            1048
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            477,
+            655
+          ],
+          "expected": [
+            518,
+            598
+          ]
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            856,
+            925
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            82,
+            226
+          ],
+          "expected": [
+            89,
+            135,
+            175
+          ]
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            818,
+            1084
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            745,
+            927
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            7,
+            219
+          ],
+          "expected": [
+            7,
+            8,
+            9,
+            89,
+            135,
+            175
+          ]
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            696,
+            707
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            816,
+            823
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            599,
+            789
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            377,
+            574
+          ],
+          "expected": [
+            518
+          ]
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00239",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              1,
+              1,
+              4,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              5,
+              3
+            ],
+            [
+              -3,
+              2,
+              7,
+              -8,
+              -4,
+              -2,
+              8,
+              -8,
+              -8
+            ],
+            [
+              1,
+              -3,
+              -3,
+              -6,
+              -8,
+              -3,
+              -8,
+              -6,
+              1,
+              7,
+              -6,
+              1
+            ],
+            [
+              -3,
+              9,
+              -5,
+              -5,
+              6,
+              1
+            ],
+            [
+              -1,
+              3
+            ]
+          ],
+          "expected": [
+            5,
+            -3,
+            1,
+            -3,
+            -1,
+            3,
+            2,
+            -3,
+            9,
+            3,
+            null,
+            7,
+            -3,
+            -5,
+            null,
+            null,
+            -8,
+            -6,
+            -5,
+            null,
+            null,
+            -4,
+            -8,
+            6,
+            null,
+            null,
+            -2,
+            -3,
+            1,
+            null,
+            null,
+            8,
+            -8,
+            null,
+            null,
+            null,
+            -8,
+            -6,
+            null,
+            null,
+            null,
+            -8,
+            1,
+            null,
+            null,
+            null,
+            null,
+            7,
+            null,
+            null,
+            null,
+            null,
+            -6,
+            null,
+            null,
+            null,
+            null,
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              8,
+              -7,
+              6,
+              -6,
+              -6,
+              4,
+              7
+            ],
+            [],
+            [
+              5,
+              -5,
+              5,
+              0,
+              0,
+              -2
+            ]
+          ],
+          "expected": [
+            8,
+            null,
+            5,
+            -7,
+            null,
+            -5,
+            6,
+            null,
+            5,
+            -6,
+            null,
+            0,
+            -6,
+            null,
+            0,
+            4,
+            null,
+            -2,
+            7,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              -6,
+              -7,
+              7,
+              -5,
+              6,
+              -1,
+              -5,
+              4,
+              -8,
+              -9
+            ],
+            [
+              -3,
+              -3,
+              -7,
+              9,
+              1,
+              8,
+              6,
+              -3,
+              -5
+            ]
+          ],
+          "expected": [
+            -6,
+            -3,
+            -7,
+            -3,
+            7,
+            -7,
+            -5,
+            9,
+            6,
+            1,
+            -1,
+            8,
+            -5,
+            6,
+            4,
+            -3,
+            -8,
+            -5,
+            -9,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              6,
+              6,
+              -2,
+              -4,
+              3
+            ],
+            [
+              0,
+              -5,
+              8
+            ]
+          ],
+          "expected": [
+            6,
+            0,
+            6,
+            -5,
+            -2,
+            8,
+            -4,
+            null,
+            3,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              -7,
+              -2,
+              9,
+              6,
+              -6
+            ],
+            [
+              4,
+              5,
+              7,
+              -9,
+              -3,
+              -9,
+              5
+            ],
+            [
+              2,
+              -2,
+              4,
+              6
+            ],
+            [
+              4,
+              -8,
+              5,
+              -6,
+              3,
+              -4,
+              8
+            ]
+          ],
+          "expected": [
+            -7,
+            4,
+            2,
+            4,
+            -2,
+            5,
+            -2,
+            -8,
+            9,
+            7,
+            4,
+            5,
+            6,
+            -9,
+            6,
+            -6,
+            -6,
+            -3,
+            null,
+            3,
+            null,
+            -9,
+            null,
+            -4,
+            null,
+            5,
+            null,
+            8
+          ]
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              1
+            ],
+            [
+              -8,
+              -5,
+              -8,
+              6,
+              -3
+            ],
+            [
+              -1,
+              -7,
+              -7,
+              0,
+              6
+            ],
+            [
+              -2,
+              -7,
+              9,
+              -5,
+              -6
+            ]
+          ],
+          "expected": [
+            1,
+            -8,
+            -1,
+            -2,
+            null,
+            -5,
+            -7,
+            -7,
+            null,
+            -8,
+            -7,
+            9,
+            null,
+            6,
+            0,
+            -5,
+            null,
+            -3,
+            6,
+            -6
+          ]
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              9,
+              3,
+              -4,
+              4,
+              -6,
+              -1,
+              -1,
+              6,
+              9
+            ],
+            [
+              -7
+            ]
+          ],
+          "expected": [
+            9,
+            -7,
+            3,
+            null,
+            -4,
+            null,
+            4,
+            null,
+            -6,
+            null,
+            -1,
+            null,
+            -1,
+            null,
+            6,
+            null,
+            9,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              0,
+              7,
+              2,
+              -8,
+              7,
+              0
+            ],
+            [
+              -7,
+              -9,
+              -5,
+              5,
+              -5,
+              8
+            ],
+            [
+              -2,
+              2,
+              -1,
+              3,
+              -9,
+              -2,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              6,
+              -7,
+              -6,
+              -9,
+              0,
+              0,
+              3,
+              -2,
+              -8
+            ],
+            [
+              5,
+              -6,
+              -8
+            ]
+          ],
+          "expected": [
+            0,
+            -7,
+            -2,
+            6,
+            5,
+            7,
+            -9,
+            2,
+            -7,
+            -6,
+            2,
+            -5,
+            -1,
+            -6,
+            -8,
+            -8,
+            5,
+            3,
+            -9,
+            null,
+            7,
+            -5,
+            -9,
+            0,
+            null,
+            0,
+            8,
+            -2,
+            0,
+            null,
+            null,
+            null,
+            0,
+            3,
+            null,
+            null,
+            null,
+            0,
+            -2,
+            null,
+            null,
+            null,
+            0,
+            -8,
+            null,
+            null,
+            null,
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              7,
+              -7,
+              -1,
+              7,
+              -6
+            ]
+          ],
+          "expected": [
+            7,
+            -7,
+            -1,
+            7,
+            -6
+          ]
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              2,
+              6,
+              -9,
+              2,
+              -7,
+              -1,
+              9
+            ],
+            [
+              9,
+              -4,
+              -2,
+              8,
+              -4,
+              -4,
+              -7,
+              5,
+              -1,
+              9,
+              -5,
+              -7
+            ]
+          ],
+          "expected": [
+            2,
+            9,
+            6,
+            -4,
+            -9,
+            -2,
+            2,
+            8,
+            -7,
+            -4,
+            -1,
+            -4,
+            9,
+            -7,
+            null,
+            5,
+            null,
+            -1,
+            null,
+            9,
+            null,
+            -5,
+            null,
+            -7
+          ]
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              5,
+              8,
+              -2,
+              -5,
+              -1,
+              -6,
+              -6,
+              5,
+              -8,
+              -5,
+              9
+            ],
+            [
+              -1
+            ],
+            [
+              5,
+              8,
+              2,
+              -2,
+              -7,
+              -7,
+              -9,
+              5,
+              -5
+            ],
+            [
+              -1,
+              0,
+              -5,
+              4,
+              2,
+              5,
+              5,
+              5,
+              -1
+            ]
+          ],
+          "expected": [
+            5,
+            -1,
+            5,
+            -1,
+            8,
+            null,
+            8,
+            0,
+            -2,
+            null,
+            2,
+            -5,
+            -5,
+            null,
+            -2,
+            4,
+            -1,
+            null,
+            -7,
+            2,
+            -6,
+            null,
+            -7,
+            5,
+            -6,
+            null,
+            -9,
+            5,
+            5,
+            null,
+            5,
+            5,
+            -8,
+            null,
+            -5,
+            -1,
+            -5,
+            null,
+            null,
+            null,
+            9,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              -8,
+              1,
+              8,
+              5,
+              -7,
+              -7,
+              1,
+              2
+            ],
+            [
+              9,
+              -6,
+              6,
+              0
+            ],
+            [
+              -5,
+              5,
+              -7,
+              -1,
+              4,
+              -4,
+              7
+            ]
+          ],
+          "expected": [
+            -8,
+            9,
+            -5,
+            1,
+            -6,
+            5,
+            8,
+            6,
+            -7,
+            5,
+            0,
+            -1,
+            -7,
+            null,
+            4,
+            -7,
+            null,
+            -4,
+            1,
+            null,
+            7,
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              5,
+              -8,
+              -6,
+              -8,
+              1
+            ],
+            [
+              9,
+              -3,
+              -6,
+              4,
+              -6,
+              -2,
+              0,
+              3
+            ],
+            [
+              -9,
+              -2,
+              -6,
+              1,
+              -5,
+              6,
+              -7,
+              -8,
+              1,
+              3,
+              -1,
+              -5
+            ],
+            [
+              -3,
+              5,
+              7,
+              -1,
+              -8,
+              -1,
+              -1,
+              2
+            ],
+            [
+              9,
+              -1,
+              -9,
+              9,
+              -4,
+              -9,
+              9
+            ]
+          ],
+          "expected": [
+            5,
+            9,
+            -9,
+            -3,
+            9,
+            -8,
+            -3,
+            -2,
+            5,
+            -1,
+            -6,
+            -6,
+            -6,
+            7,
+            -9,
+            -8,
+            4,
+            1,
+            -1,
+            9,
+            1,
+            -6,
+            -5,
+            -8,
+            -4,
+            null,
+            -2,
+            6,
+            -1,
+            -9,
+            null,
+            0,
+            -7,
+            -1,
+            9,
+            null,
+            3,
+            -8,
+            2,
+            null,
+            null,
+            null,
+            1,
+            null,
+            null,
+            null,
+            null,
+            3,
+            null,
+            null,
+            null,
+            null,
+            -1,
+            null,
+            null,
+            null,
+            null,
+            -5,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [],
+            [
+              -5,
+              -1,
+              -4,
+              -5,
+              3,
+              7,
+              4,
+              7,
+              2,
+              8,
+              7,
+              4
+            ],
+            [
+              -6,
+              8
+            ],
+            [
+              -2
+            ],
+            [
+              9,
+              -5,
+              -5,
+              -7,
+              7,
+              3,
+              3,
+              -1,
+              7
+            ]
+          ],
+          "expected": [
+            null,
+            -5,
+            -6,
+            -2,
+            9,
+            null,
+            -1,
+            8,
+            null,
+            -5,
+            null,
+            -4,
+            null,
+            null,
+            -5,
+            null,
+            -5,
+            null,
+            null,
+            -7,
+            null,
+            3,
+            null,
+            null,
+            7,
+            null,
+            7,
+            null,
+            null,
+            3,
+            null,
+            4,
+            null,
+            null,
+            3,
+            null,
+            7,
+            null,
+            null,
+            -1,
+            null,
+            2,
+            null,
+            null,
+            7,
+            null,
+            8,
+            null,
+            null,
+            null,
+            null,
+            7,
+            null,
+            null,
+            null,
+            null,
+            4,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              -4,
+              9,
+              1,
+              -4,
+              5,
+              -9,
+              -5
+            ],
+            [
+              6,
+              -8,
+              2,
+              5,
+              7,
+              0,
+              -7,
+              4,
+              -2
+            ]
+          ],
+          "expected": [
+            -4,
+            6,
+            9,
+            -8,
+            1,
+            2,
+            -4,
+            5,
+            5,
+            7,
+            -9,
+            0,
+            -5,
+            -7,
+            null,
+            4,
+            null,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00302",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            35
+          ],
+          "expected": 35937
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            21
+          ],
+          "expected": 6859
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            11
+          ],
+          "expected": 729
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            9
+          ],
+          "expected": 343
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            4
+          ],
+          "expected": 8
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            39
+          ],
+          "expected": 50653
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            33
+          ],
+          "expected": 29791
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            34
+          ],
+          "expected": 32768
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            18
+          ],
+          "expected": 4096
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            31
+          ],
+          "expected": 24389
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            6
+          ],
+          "expected": 64
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            29
+          ],
+          "expected": 19683
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            24
+          ],
+          "expected": 10648
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            13
+          ],
+          "expected": 1331
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            28
+          ],
+          "expected": 17576
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            19
+          ],
+          "expected": 4913
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00344",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "AbAaBbBABbbAAaBC"
+          ],
+          "expected": "AB"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "AbAbCbAbAC"
+          ],
+          "expected": "Cb"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "CbaaCbbbACC"
+          ],
+          "expected": "b"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "aBBaCbAAaCaACbbB"
+          ],
+          "expected": "Aa"
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "bBabbabAB"
+          ],
+          "expected": "b"
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "abbbBAaBbAA"
+          ],
+          "expected": "A"
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "aCCbAaCABBbBAbAaBB"
+          ],
+          "expected": "BB"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "bBCBAA"
+          ],
+          "expected": "CB"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "BABCCaaABbAABA"
+          ],
+          "expected": "aA"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "CAbBbCCC"
+          ],
+          "expected": "Bb"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "CB"
+          ],
+          "expected": "CB"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "CACCBAaACABBCbbBAC"
+          ],
+          "expected": "CA"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "AbaCB"
+          ],
+          "expected": "a"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "aBBBabaAbA"
+          ],
+          "expected": "ab"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "aCaABaBCbAACACbC"
+          ],
+          "expected": "Cb"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "CbCB"
+          ],
+          "expected": "bC"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00358",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            11,
+            10
+          ],
+          "expected": 7
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            4,
+            4
+          ],
+          "expected": 2
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            23,
+            8
+          ],
+          "expected": 2
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            56,
+            7
+          ],
+          "expected": 43
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            35,
+            13
+          ],
+          "expected": 24
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            4,
+            23
+          ],
+          "expected": 4
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            31,
+            23
+          ],
+          "expected": 16
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            38,
+            28
+          ],
+          "expected": 16
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            38,
+            2
+          ],
+          "expected": 13
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            34,
+            14
+          ],
+          "expected": 18
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            57,
+            28
+          ],
+          "expected": 25
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            14,
+            1
+          ],
+          "expected": 14
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            21,
+            2
+          ],
+          "expected": 11
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            43,
+            24
+          ],
+          "expected": 25
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            6,
+            25
+          ],
+          "expected": 5
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            79,
+            29
+          ],
+          "expected": 9
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00382",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "aBABCACBBaBaCbCba bBAACAABb",
+            15,
+            true
+          ],
+          "expected": [
+            false,
+            "aBABCACBBaBaCbC"
+          ]
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "abCCAaabCbbbCa BaBaaB",
+            5,
+            false
+          ],
+          "expected": [
+            false,
+            "abCCA"
+          ]
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "b abbBBAACCABACbA",
+            15,
+            false
+          ],
+          "expected": [
+            false,
+            "babbBBAACCABACb"
+          ]
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "CbCABaBbaBAbaaaB aAbCCaaCCBABbAbba",
+            14,
+            true
+          ],
+          "expected": [
+            false,
+            "CbCABaBbaBAbaa"
+          ]
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "ABCaBAAaACB A",
+            3,
+            false
+          ],
+          "expected": [
+            false,
+            "ABC"
+          ]
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "CbaBCAbB bBBbbbCAbabABbbBA",
+            25,
+            true
+          ],
+          "expected": [
+            false,
+            "CbaBCAbB bBBbbbCAbabABbbB"
+          ]
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "abbAab CAaCBAabaCaA",
+            19,
+            true
+          ],
+          "expected": [
+            true,
+            "abbAab CAaCBAabaCaA"
+          ]
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "BAB bCBaa",
+            21,
+            true
+          ],
+          "expected": [
+            true,
+            "BAB bCBaa"
+          ]
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "bBAABaaCCC Ab",
+            9,
+            true
+          ],
+          "expected": [
+            false,
+            "bBAABaaCC"
+          ]
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "ACCabBABaBbAba BB",
+            19,
+            true
+          ],
+          "expected": [
+            true,
+            "ACCabBABaBbAba BB"
+          ]
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "CBCaBCCaAaaaaCa aaCBAa",
+            27,
+            false
+          ],
+          "expected": [
+            true,
+            "CBCaBCCaAaaaaCaaaCBAa"
+          ]
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "CbbbBbaB BBaAABCCBCB",
+            5,
+            false
+          ],
+          "expected": [
+            false,
+            "CbbbB"
+          ]
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "AaBAbCbCBb AabaCACBBCCCABCbBC",
+            6,
+            true
+          ],
+          "expected": [
+            false,
+            "AaBAbC"
+          ]
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "aBbaaCABaaACbCb BCBACCBACA",
+            9,
+            true
+          ],
+          "expected": [
+            false,
+            "aBbaaCABa"
+          ]
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "AbAbCbAAabCCC abbBCBaAAbbCaAaBB",
+            11,
+            true
+          ],
+          "expected": [
+            false,
+            "AbAbCbAAabC"
+          ]
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "BaAABBbBAbbBB AAAb",
+            28,
+            true
+          ],
+          "expected": [
+            true,
+            "BaAABBbBAbbBB AAAb"
+          ]
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00413",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              0.0,
+              false,
+              0.0,
+              1,
+              "0",
+              -2,
+              true,
+              true,
+              false,
+              -2
+            ]
+          ],
+          "expected": [
+            false,
+            1,
+            "0",
+            -2,
+            true,
+            true,
+            false,
+            -2,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              "0",
+              0.0,
+              1,
+              true,
+              false,
+              0,
+              0.0,
+              true,
+              -2,
+              true,
+              0.0,
+              -2,
+              "0",
+              1
+            ]
+          ],
+          "expected": [
+            "0",
+            1,
+            true,
+            false,
+            true,
+            -2,
+            true,
+            -2,
+            "0",
+            1,
+            0.0,
+            0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              true,
+              false,
+              "a",
+              1,
+              true,
+              1,
+              true,
+              0.0,
+              0.0
+            ]
+          ],
+          "expected": [
+            true,
+            false,
+            "a",
+            1,
+            true,
+            1,
+            true,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              -2,
+              "0"
+            ]
+          ],
+          "expected": [
+            -2,
+            "0"
+          ]
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              1,
+              "0",
+              0,
+              true,
+              0,
+              0,
+              "0",
+              0.0,
+              0.0,
+              1,
+              false,
+              0.0,
+              "0"
+            ]
+          ],
+          "expected": [
+            1,
+            "0",
+            true,
+            "0",
+            1,
+            false,
+            "0",
+            0,
+            0,
+            0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              false,
+              true,
+              0.0
+            ]
+          ],
+          "expected": [
+            false,
+            true,
+            0.0
+          ]
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              1,
+              true,
+              1,
+              "0",
+              -2,
+              "0",
+              true,
+              1,
+              true
+            ]
+          ],
+          "expected": [
+            1,
+            true,
+            1,
+            "0",
+            -2,
+            "0",
+            true,
+            1,
+            true
+          ]
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              "0",
+              -2,
+              -2,
+              false,
+              false,
+              false
+            ]
+          ],
+          "expected": [
+            "0",
+            -2,
+            -2,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              "a"
+            ]
+          ],
+          "expected": [
+            "a"
+          ]
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              0.0,
+              0,
+              -2,
+              -2,
+              false,
+              0.0,
+              "a"
+            ]
+          ],
+          "expected": [
+            -2,
+            -2,
+            false,
+            "a",
+            0.0,
+            0,
+            0.0
+          ]
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              0.0,
+              0,
+              -2,
+              1,
+              "0",
+              "0"
+            ]
+          ],
+          "expected": [
+            -2,
+            1,
+            "0",
+            "0",
+            0.0,
+            0
+          ]
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              1,
+              true,
+              0.0,
+              false,
+              1,
+              false,
+              1,
+              1,
+              1,
+              "0",
+              0,
+              -2,
+              "a"
+            ]
+          ],
+          "expected": [
+            1,
+            true,
+            false,
+            1,
+            false,
+            1,
+            1,
+            1,
+            "0",
+            -2,
+            "a",
+            0.0,
+            0
+          ]
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              1,
+              false,
+              true
+            ]
+          ],
+          "expected": [
+            1,
+            false,
+            true
+          ]
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              0,
+              "0",
+              -2,
+              0.0,
+              1
+            ]
+          ],
+          "expected": [
+            "0",
+            -2,
+            1,
+            0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00433",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "aaa"
+          ],
+          "expected": "aa[a]"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "bbbbbbbbbbbbbbbbbb"
+          ],
+          "expected": "bb[bbbbbbbbbbbbbbbb]"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "aa"
+          ],
+          "expected": "aa"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "aAAAAAAAAAAAaaaabbbbbAA"
+          ],
+          "expected": "aAA[AAAAAAAAA]aa[aa]bb[bbb]AA"
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "aaaa"
+          ],
+          "expected": "aa[aa]"
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            ""
+          ],
+          "expected": ""
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "aaAAbbbbbbb"
+          ],
+          "expected": "aaAAbb[bbbbb]"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "AAAAbbbAAAAAAaaaaa"
+          ],
+          "expected": "AA[AA]bb[b]AA[AAAA]aa[aaa]"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "b"
+          ],
+          "expected": "b"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "aaaaaaaaAAAAAAAAAAaaabbbb"
+          ],
+          "expected": "aa[aaaaaa]AA[AAAAAAAA]aa[a]bb[bb]"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "bAAAAAaaaaaaaaaaaaaaaaa"
+          ],
+          "expected": "bAA[AAA]aa[aaaaaaaaaaaaaaa]"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "AAbb"
+          ],
+          "expected": "AAbb"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "AAAAAAAAAAAAAAaaaaaaaAbbbbbbb"
+          ],
+          "expected": "AA[AAAAAAAAAAAA]aa[aaaaa]Abb[bbbbb]"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            []
+          ],
+          "expected": "Please enter a valid string"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "bbbAAAAAAAAAAAAAAAA"
+          ],
+          "expected": "bb[b]AA[AAAAAAAAAAAAAA]"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "babbbbbbbbbbaaAAAAA"
+          ],
+          "expected": "babb[bbbbbbbb]aaAA[AAA]"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00450",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              10,
+              1,
+              5,
+              8
+            ],
+            [
+              10,
+              7,
+              12,
+              9,
+              19
+            ],
+            85
+          ],
+          "expected": 4
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              12,
+              9,
+              13,
+              16
+            ],
+            [
+              19,
+              18
+            ],
+            128
+          ],
+          "expected": 41
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              10,
+              1
+            ],
+            [
+              10,
+              8,
+              11,
+              19,
+              18,
+              7,
+              8
+            ],
+            136
+          ],
+          "expected": 44
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              10,
+              2
+            ],
+            [
+              1,
+              2,
+              12,
+              6
+            ],
+            56
+          ],
+          "expected": 23
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              19,
+              13,
+              13,
+              16,
+              4,
+              3,
+              5,
+              8
+            ],
+            [
+              19,
+              20,
+              19,
+              6,
+              3,
+              12,
+              17
+            ],
+            187
+          ],
+          "expected": 10
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              6,
+              9,
+              6
+            ],
+            [
+              17,
+              7,
+              6,
+              8
+            ],
+            95
+          ],
+          "expected": 36
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              19,
+              19,
+              15,
+              18,
+              13,
+              3,
+              6,
+              2
+            ],
+            [
+              19,
+              3,
+              7
+            ],
+            150
+          ],
+          "expected": 26
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              1,
+              16,
+              15,
+              20,
+              1,
+              11
+            ],
+            [
+              8,
+              5,
+              11
+            ],
+            136
+          ],
+          "expected": 48
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [],
+            [
+              2,
+              8,
+              1,
+              11,
+              10
+            ],
+            78
+          ],
+          "expected": 46
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              16,
+              4,
+              1
+            ],
+            [
+              2,
+              14,
+              12,
+              7,
+              20,
+              16,
+              13,
+              19
+            ],
+            143
+          ],
+          "expected": 19
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              9
+            ],
+            [
+              5,
+              17,
+              20,
+              7,
+              3
+            ],
+            78
+          ],
+          "expected": 17
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              6
+            ],
+            [
+              7,
+              7,
+              5,
+              8,
+              19,
+              6
+            ],
+            86
+          ],
+          "expected": 28
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              4,
+              17,
+              17,
+              6
+            ],
+            [
+              10,
+              19,
+              10,
+              4,
+              10
+            ],
+            124
+          ],
+          "expected": 27
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              2,
+              12
+            ],
+            [
+              1,
+              3,
+              16,
+              19,
+              11,
+              16
+            ],
+            130
+          ],
+          "expected": 50
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              7
+            ],
+            [],
+            32
+          ],
+          "expected": 25
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              4,
+              8,
+              18,
+              6
+            ],
+            [
+              20,
+              3,
+              7,
+              7,
+              20,
+              15,
+              17
+            ],
+            131
+          ],
+          "expected": 6
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00473",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            81,
+            59,
+            38
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            91,
+            57,
+            17
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            71,
+            78,
+            87
+          ],
+          "expected": "C"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            83,
+            89,
+            82
+          ],
+          "expected": "B"
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            41,
+            12,
+            46
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            92,
+            12,
+            85
+          ],
+          "expected": "D"
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            5,
+            96,
+            22
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            6,
+            90,
+            0
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            7,
+            2,
+            62
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            32,
+            95,
+            66
+          ],
+          "expected": "D"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            34,
+            84,
+            21
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            1,
+            90,
+            16
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            50,
+            90,
+            52
+          ],
+          "expected": "D"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            39,
+            99,
+            63
+          ],
+          "expected": "D"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            4,
+            90,
+            38
+          ],
+          "expected": "F"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            91,
+            65,
+            28
+          ],
+          "expected": "D"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00550",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "a",
+            16,
+            28
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "aaccabbacacaaaba",
+            17,
+            7
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "abcaabaacbaab",
+            24,
+            24
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "bbacababbbbbababca",
+            16,
+            24
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "abbcacbabbc",
+            1,
+            6
+          ],
+          "expected": "Back to your desk, boy."
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "c",
+            11,
+            20
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "bbbbb",
+            14,
+            6
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "bbcbbababbac",
+            25,
+            9
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "babbb",
+            25,
+            13
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "cbbbccacaaba",
+            10,
+            24
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "bbca",
+            24,
+            5
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "baabbbbaaabbcbabaa",
+            11,
+            5
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "cacbbb",
+            16,
+            23
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "abcbcbccbbcccab",
+            12,
+            29
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "baaacccccbcbbccb",
+            17,
+            20
+          ],
+          "expected": "Sabbatical! Boom!"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "babbaaaaac",
+            20,
+            28
+          ],
+          "expected": "Sabbatical! Boom!"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00565",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              -6,
+              8,
+              4,
+              7,
+              0
+            ]
+          ],
+          "expected": [
+            8,
+            4,
+            0,
+            7,
+            -6
+          ]
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              8,
+              -5,
+              -7,
+              1,
+              4,
+              7,
+              -4,
+              1,
+              -1,
+              -4,
+              -4,
+              -2
+            ]
+          ],
+          "expected": [
+            8,
+            -7,
+            -5,
+            -1,
+            4,
+            1,
+            -2,
+            1,
+            7,
+            -4,
+            -4,
+            -4
+          ]
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              2,
+              -6,
+              3,
+              -1
+            ]
+          ],
+          "expected": [
+            2,
+            -6,
+            -1,
+            3
+          ]
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              6,
+              3,
+              9,
+              -6,
+              -5
+            ]
+          ],
+          "expected": [
+            6,
+            -5,
+            3,
+            -6,
+            9
+          ]
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              2,
+              -6,
+              -4,
+              3
+            ]
+          ],
+          "expected": [
+            2,
+            -4,
+            -6,
+            3
+          ]
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              0,
+              -9,
+              -4,
+              -1,
+              -6,
+              3,
+              -7,
+              3,
+              -9,
+              -5
+            ]
+          ],
+          "expected": [
+            0,
+            -9,
+            -4,
+            -9,
+            -6,
+            -7,
+            -5,
+            -1,
+            3,
+            3
+          ]
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              8,
+              8,
+              -5,
+              -9,
+              1,
+              -4
+            ]
+          ],
+          "expected": [
+            8,
+            8,
+            -9,
+            -5,
+            1,
+            -4
+          ]
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              0,
+              1,
+              7,
+              -8,
+              -3,
+              4,
+              5,
+              9,
+              9,
+              -3
+            ]
+          ],
+          "expected": [
+            4,
+            -3,
+            -3,
+            0,
+            1,
+            -8,
+            5,
+            7,
+            9,
+            9
+          ]
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              -1,
+              4
+            ]
+          ],
+          "expected": [
+            -1,
+            4
+          ]
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              1,
+              -1,
+              0,
+              3,
+              -8,
+              5,
+              -8,
+              6,
+              -5,
+              0
+            ]
+          ],
+          "expected": [
+            -5,
+            -1,
+            6,
+            1,
+            0,
+            3,
+            0,
+            -8,
+            5,
+            -8
+          ]
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              -2,
+              3,
+              2,
+              7,
+              0,
+              -9,
+              4,
+              -6,
+              5
+            ]
+          ],
+          "expected": [
+            4,
+            -9,
+            2,
+            3,
+            0,
+            5,
+            -2,
+            -6,
+            7
+          ]
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              5,
+              5,
+              6,
+              4
+            ]
+          ],
+          "expected": [
+            5,
+            5,
+            6,
+            4
+          ]
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              -2
+            ]
+          ],
+          "expected": [
+            -2
+          ]
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              -8,
+              -4,
+              -1,
+              -7,
+              -4
+            ]
+          ],
+          "expected": [
+            -4,
+            -4,
+            -7,
+            -1,
+            -8
+          ]
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              5
+            ]
+          ],
+          "expected": [
+            5
+          ]
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              -1,
+              7,
+              7,
+              -4,
+              9,
+              -3,
+              -3,
+              -3,
+              -3,
+              8,
+              -5
+            ]
+          ],
+          "expected": [
+            -5,
+            -3,
+            -3,
+            8,
+            -3,
+            -3,
+            -1,
+            7,
+            7,
+            -4,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00772",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            4909,
+            5082,
+            11
+          ],
+          "expected": [
+            5006,
+            5060
+          ]
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            6511,
+            6660,
+            17
+          ],
+          "expected": [
+            6515,
+            6650
+          ]
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            835,
+            1129,
+            19
+          ],
+          "expected": [
+            838,
+            1099
+          ]
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            7751,
+            7847,
+            19
+          ],
+          "expected": [
+            7804,
+            7840
+          ]
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            3892,
+            4113,
+            25
+          ],
+          "expected": [
+            3895,
+            3994
+          ]
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            9147,
+            9420,
+            20
+          ],
+          "expected": [
+            9155,
+            9416
+          ]
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            8828,
+            8879,
+            26
+          ],
+          "expected": [
+            8828,
+            8873
+          ]
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            6649,
+            6904,
+            23
+          ],
+          "expected": [
+            6656,
+            6890
+          ]
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            1443,
+            1584,
+            14
+          ],
+          "expected": [
+            1445,
+            1580
+          ]
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            9636,
+            9874,
+            19
+          ],
+          "expected": [
+            9640,
+            9820
+          ]
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            5785,
+            5906,
+            25
+          ],
+          "expected": [
+            5785,
+            5893
+          ]
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            7437,
+            7644,
+            21
+          ],
+          "expected": [
+            7437,
+            7644
+          ]
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            844,
+            1014,
+            10
+          ],
+          "expected": [
+            901,
+            1009
+          ]
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            157,
+            442,
+            10
+          ],
+          "expected": [
+            163,
+            442
+          ]
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            9696,
+            9988,
+            21
+          ],
+          "expected": [
+            9705,
+            9930
+          ]
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            5577,
+            5593,
+            25
+          ],
+          "expected": [
+            5578,
+            5587
+          ]
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00836",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            124
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            280
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            335
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            90
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            299
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            341
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            71
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            135
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            10
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            340
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            95
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            11
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            55
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            81
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            370
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            17
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00842",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              32,
+              24,
+              -26,
+              19,
+              -33,
+              26,
+              -32,
+              33,
+              -24,
+              19
+            ]
+          ],
+          "expected": 19
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              -8,
+              47,
+              31,
+              10,
+              -31,
+              -11,
+              34,
+              -34,
+              -47,
+              -11,
+              -10,
+              8
+            ]
+          ],
+          "expected": -11
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              -31,
+              30,
+              -23,
+              7,
+              -30,
+              27,
+              23,
+              -44,
+              9,
+              -9,
+              -27,
+              -7,
+              31,
+              -25,
+              44
+            ]
+          ],
+          "expected": -25
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              -2,
+              45,
+              42,
+              -20,
+              24,
+              13,
+              9,
+              2,
+              -24,
+              45,
+              -9,
+              -13,
+              -42,
+              44,
+              20,
+              45,
+              -44
+            ]
+          ],
+          "expected": 45
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              20,
+              32,
+              -6,
+              -20,
+              6,
+              -32,
+              3,
+              -1,
+              -17,
+              26,
+              -10,
+              26,
+              17,
+              1,
+              -3,
+              10,
+              26
+            ]
+          ],
+          "expected": 26
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              -18,
+              -45,
+              45,
+              28,
+              28,
+              28,
+              18
+            ]
+          ],
+          "expected": 28
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              3,
+              47,
+              -20,
+              -47,
+              38,
+              -38,
+              -42,
+              -3,
+              -42,
+              20
+            ]
+          ],
+          "expected": -42
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              -15,
+              -40,
+              9,
+              15,
+              14,
+              -49,
+              -11,
+              11,
+              49,
+              9,
+              40,
+              17,
+              -14,
+              -17
+            ]
+          ],
+          "expected": 9
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              -19,
+              22,
+              22,
+              19,
+              22
+            ]
+          ],
+          "expected": 22
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              -23,
+              10,
+              -31,
+              -11,
+              -42,
+              31,
+              11,
+              6,
+              -10,
+              -42,
+              23,
+              -6
+            ]
+          ],
+          "expected": -42
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              -16,
+              24,
+              32,
+              24,
+              -23,
+              24,
+              4,
+              -32,
+              -25,
+              25,
+              23,
+              -21,
+              21,
+              16,
+              -4
+            ]
+          ],
+          "expected": 24
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              15,
+              22,
+              -22,
+              39,
+              -15
+            ]
+          ],
+          "expected": 39
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              -1,
+              41,
+              20,
+              -27,
+              37,
+              41,
+              35,
+              -35,
+              -37,
+              27,
+              -2,
+              -20,
+              2,
+              1
+            ]
+          ],
+          "expected": 41
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              -11,
+              -28,
+              -11,
+              -11,
+              28
+            ]
+          ],
+          "expected": -11
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              7,
+              -33,
+              21,
+              -33,
+              -7,
+              13,
+              -13,
+              -15,
+              14,
+              -33,
+              -14,
+              -21,
+              -31,
+              15,
+              31
+            ]
+          ],
+          "expected": -33
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              38,
+              29,
+              -36,
+              41,
+              36,
+              -42,
+              -23,
+              23,
+              -42,
+              -29,
+              44,
+              -42,
+              -41,
+              7,
+              -44,
+              -38,
+              -7
+            ]
+          ],
+          "expected": -42
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00935",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            321,
+            25
+          ],
+          "expected": 2
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            1677,
+            9
+          ],
+          "expected": 7
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            522,
+            6
+          ],
+          "expected": 5
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            383,
+            4
+          ],
+          "expected": 6
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            613,
+            18
+          ],
+          "expected": 4
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            950,
+            17
+          ],
+          "expected": 5
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            1527,
+            18
+          ],
+          "expected": 5
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            1952,
+            19
+          ],
+          "expected": 6
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            1736,
+            1
+          ],
+          "expected": 16
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            146,
+            17
+          ],
+          "expected": 2
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            616,
+            23
+          ],
+          "expected": 3
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            316,
+            9
+          ],
+          "expected": 4
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            1802,
+            12
+          ],
+          "expected": 7
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            1984,
+            5
+          ],
+          "expected": 10
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            993,
+            4
+          ],
+          "expected": 8
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            1564,
+            5
+          ],
+          "expected": 9
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00938",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            34,
+            619
+          ],
+          "expected": 49
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            50,
+            2150
+          ],
+          "expected": 82
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            37,
+            1274
+          ],
+          "expected": 62
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            38,
+            2036
+          ],
+          "expected": 74
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            38,
+            1040
+          ],
+          "expected": 59
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            17,
+            1954
+          ],
+          "expected": 65
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            49,
+            2918
+          ],
+          "expected": 90
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            43,
+            880
+          ],
+          "expected": 60
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            7,
+            1650
+          ],
+          "expected": 58
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            30,
+            759
+          ],
+          "expected": 49
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            16,
+            1535
+          ],
+          "expected": 58
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            35,
+            1962
+          ],
+          "expected": 72
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            4,
+            1760
+          ],
+          "expected": 59
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            35,
+            2781
+          ],
+          "expected": 82
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            18,
+            1845
+          ],
+          "expected": 63
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            31,
+            1512
+          ],
+          "expected": 63
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_00950",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "Friday",
+            -2
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "Friday",
+            12
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "Friday",
+            56
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "Monday",
+            666
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "Thursday",
+            95
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "Monday",
+            56
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "Friday",
+            95
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "Saturday",
+            0
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "Wednesday",
+            96
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "Sunday",
+            666
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "Thursday",
+            0
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "Saturday",
+            34
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "Thursday",
+            -4
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "Sunday",
+            96
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "Sunday",
+            -98
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "Monday",
+            -666
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_01049",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "CAB ! AbbbbabAB",
+            3488
+          ],
+          "expected": "caB ! aBbBbabAB"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "CC ! BBBCBBAaBABA",
+            4128
+          ],
+          "expected": "cC ! BBBCBbAaBABa"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "baa ! CCaBAACABBBa",
+            7273
+          ],
+          "expected": "BAA ! CCabaAcABbbA"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "CCCba ! CAACBAbCAaCbbBAABA",
+            3903
+          ],
+          "expected": "cccBa ! CaacbaBcaAcbbbaaba"
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "AAbBAaCAAC ! aAaAAaABbAAA",
+            5883
+          ],
+          "expected": "aABbAAcaac ! aaAaAAaBBaaa"
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "CBBaaaAba ! CbaaBCBCAbBC",
+            5331
+          ],
+          "expected": "cBbaaAabA ! CbAAbCbCABbC"
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "abAbaBCa ! BCBAbAACaBBba",
+            4062
+          ],
+          "expected": "ABaBAbCA ! bcbABaacAbBBA"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "ACBaBCbbAb ! CbCB",
+            3992
+          ],
+          "expected": "acbAbCbBab ! Cbcb"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "bABaAabCBabbBBAbCC ! ABCabCB",
+            4977
+          ],
+          "expected": "BABAaaBcbabbbbAbcc ! AbcAbCB"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "bbaCbAaCbBBCb ! bAAa",
+            2026
+          ],
+          "expected": "BBAcBaacbbBcB ! BaaA"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "CabCBAC ! bCa",
+            5417
+          ],
+          "expected": "caBCbAC ! BCA"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "a ! AACa",
+            280
+          ],
+          "expected": "A ! AACA"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "bA ! CBaBC",
+            1283
+          ],
+          "expected": "BA ! cBaBC"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "bCaaaaaaaBbCabaA ! B",
+            2453
+          ],
+          "expected": "BCaAAaaAabbcAbaa ! b"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "abbCAAa ! CaaB",
+            6143
+          ],
+          "expected": "AbBcaaA ! cAAb"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "bbaaB ! BaCaBCB",
+            6180
+          ],
+          "expected": "BBaaB ! BacaBcB"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_01051",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "837372877566879070776585"
+          ],
+          "expected": "SIHWKBWZFMAU"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "868267888881838769719090"
+          ],
+          "expected": "VRCXXQSWEGZZ"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "818281"
+          ],
+          "expected": "QRQ"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "7677867580897074"
+          ],
+          "expected": "LMVKPYFJ"
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "8870746888"
+          ],
+          "expected": "XFJDX"
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "8679"
+          ],
+          "expected": "VO"
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "78"
+          ],
+          "expected": "N"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "708185"
+          ],
+          "expected": "FQU"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "87717773707485756981"
+          ],
+          "expected": "WGMIFJUKEQ"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "846569708271836770"
+          ],
+          "expected": "TAEFRGSCF"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "86658381806883736766"
+          ],
+          "expected": "VASQPDSICB"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "887865686669686578756586"
+          ],
+          "expected": "XNADBEDANKAV"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "82818465806872"
+          ],
+          "expected": "RQTAPDH"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "86857078778484"
+          ],
+          "expected": "VUFNMTT"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "69758070"
+          ],
+          "expected": "EKPF"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "72758169688680"
+          ],
+          "expected": "HKQEDVP"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_01054",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              13,
+              2,
+              7,
+              4,
+              14,
+              12,
+              1,
+              2,
+              2,
+              15,
+              12,
+              6,
+              1
+            ],
+            2
+          ],
+          "expected": 56
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              9,
+              14,
+              8,
+              11,
+              3,
+              11,
+              1,
+              12,
+              3,
+              12,
+              3,
+              8,
+              8
+            ],
+            8
+          ],
+          "expected": 33
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              1,
+              10
+            ],
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              8,
+              14,
+              4,
+              7
+            ],
+            2
+          ],
+          "expected": 15
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              13,
+              2,
+              14,
+              10
+            ],
+            2
+          ],
+          "expected": 39
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              9,
+              5,
+              4,
+              1,
+              6,
+              3,
+              12,
+              7,
+              5
+            ],
+            7
+          ],
+          "expected": 45
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              1,
+              5
+            ],
+            1
+          ],
+          "expected": 6
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              2,
+              8,
+              5,
+              6,
+              1,
+              6,
+              12,
+              11,
+              3,
+              9,
+              7
+            ],
+            1
+          ],
+          "expected": 59
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              2,
+              10,
+              10,
+              6,
+              14,
+              9,
+              8,
+              14,
+              10,
+              11,
+              3
+            ],
+            1
+          ],
+          "expected": 83
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              7,
+              2,
+              4,
+              4
+            ],
+            3
+          ],
+          "expected": 14
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              2,
+              6,
+              6,
+              13,
+              11,
+              11,
+              12,
+              6,
+              4,
+              2,
+              10,
+              8,
+              10,
+              4
+            ],
+            0
+          ],
+          "expected": 15
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              4,
+              10,
+              10,
+              11,
+              11,
+              10,
+              2
+            ],
+            6
+          ],
+          "expected": 14
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              15,
+              12,
+              11,
+              13,
+              6,
+              11,
+              14,
+              13,
+              1,
+              5,
+              8,
+              13,
+              8
+            ],
+            2
+          ],
+          "expected": 111
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              5,
+              5,
+              1,
+              3,
+              10,
+              15,
+              4,
+              3,
+              12,
+              10,
+              5,
+              5,
+              8
+            ],
+            11
+          ],
+          "expected": 55
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              4,
+              10,
+              14,
+              5,
+              2,
+              6
+            ],
+            0
+          ],
+          "expected": 18
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              12,
+              14,
+              3
+            ],
+            0
+          ],
+          "expected": 26
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_01151",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            [
+              "a",
+              "c",
+              "b",
+              "c",
+              "c",
+              "c",
+              "a",
+              "b",
+              "a",
+              "b",
+              "b",
+              "a",
+              "c",
+              "c",
+              "c",
+              "c",
+              "b",
+              "b",
+              "a",
+              "a",
+              "a",
+              "b",
+              "b",
+              "a",
+              "a",
+              "c",
+              "c",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              3
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              4
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              3
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            [
+              "c",
+              "c",
+              "b",
+              "a",
+              "a",
+              "c",
+              "c",
+              "b",
+              "c",
+              "a",
+              "b",
+              "c",
+              "b",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "c",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              2
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            [
+              "b",
+              "b",
+              "b",
+              "a",
+              "b",
+              "c",
+              "a",
+              "c",
+              "b",
+              "c",
+              "b",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              3
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              2
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            [
+              "a",
+              "c",
+              "a",
+              "c",
+              "b",
+              "c",
+              "a",
+              "a",
+              "c",
+              "a",
+              "b",
+              "c",
+              "c",
+              "a",
+              "a",
+              "b",
+              "c",
+              "a",
+              "c",
+              "c",
+              "c",
+              "b",
+              "b",
+              "b",
+              "b",
+              "a",
+              "b",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              3
+            ],
+            [
+              "b",
+              4
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            [
+              "a",
+              "b",
+              "a",
+              "c",
+              "b",
+              "a",
+              "a",
+              "b",
+              "c",
+              "b",
+              "c",
+              "a",
+              "c",
+              "a",
+              "c",
+              "a",
+              "b",
+              "a",
+              "a",
+              "c",
+              "b",
+              "c"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            [
+              "a",
+              "b",
+              "a",
+              "b",
+              "a",
+              "a",
+              "b",
+              "c",
+              "a",
+              "a",
+              "b",
+              "b",
+              "a",
+              "b",
+              "a",
+              "b",
+              "b",
+              "a",
+              "c"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            [
+              "a",
+              "c",
+              "b",
+              "c",
+              "c",
+              "a",
+              "b",
+              "a",
+              "b",
+              "a",
+              "c",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            [
+              "b",
+              "b",
+              "b",
+              "b",
+              "b",
+              "a",
+              "c",
+              "c",
+              "b",
+              "a",
+              "c",
+              "b",
+              "c",
+              "c",
+              "a",
+              "a"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              5
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              2
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            [
+              "c",
+              "a",
+              "a",
+              "b",
+              "a",
+              "a",
+              "b",
+              "b",
+              "c",
+              "a",
+              "a",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "c",
+              "a",
+              "c",
+              "c",
+              "c",
+              "c",
+              "c",
+              "c",
+              "b",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              6
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            [
+              "a",
+              "a",
+              "c",
+              "a",
+              "b",
+              "b",
+              "b",
+              "a",
+              "b",
+              "a",
+              "a",
+              "c",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              3
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            [
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            [
+              "a",
+              "b",
+              "a",
+              "c",
+              "b",
+              "c",
+              "b",
+              "a",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            [
+              "b",
+              "c",
+              "a",
+              "a",
+              "a",
+              "b",
+              "b",
+              "b",
+              "a",
+              "a",
+              "a",
+              "b",
+              "a",
+              "c",
+              "a",
+              "a",
+              "c"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              3
+            ],
+            [
+              "b",
+              3
+            ],
+            [
+              "a",
+              3
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            [
+              "b",
+              "b",
+              "b",
+              "a",
+              "a",
+              "b",
+              "a",
+              "a",
+              "a",
+              "c",
+              "c",
+              "a",
+              "b",
+              "c",
+              "a",
+              "b"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              3
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              3
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            [
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "c",
+              "c",
+              "a",
+              "a",
+              "c",
+              "a",
+              "c"
+            ]
+          ],
+          "expected": [
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              2
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "c",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "c",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_01157",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "1 !?CA3?A2c?Bb ca"
+          ],
+          "expected": "1 !?AA3?a2B?bC cc"
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "a 3bbaC!b2!A?A?1!!3A2 !AaA"
+          ],
+          "expected": "a 3aAAA!A2!a?A?1!!3b2 !bbC"
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "cbbC3c33CBCBc3"
+          ],
+          "expected": "bbBB3c33CcCCc3"
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "a!Ba  2??3C C1cAac32bBAaC C "
+          ],
+          "expected": "a!aA  2??3a A1aBbB32CCccC C "
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "Cc!1cB"
+          ],
+          "expected": "BC!1cc"
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "3B233bB"
+          ],
+          "expected": "3B233bB"
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "23 2?bB3AA11acAcAC!b3  ?c"
+          ],
+          "expected": "23 2?AA3aA11AbBbcc!C3  ?c"
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "a 22131 CcC!3A"
+          ],
+          "expected": "a 22131 ACc!3C"
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "2!a2A3231!CBa2c2C3 acaAcAcA!"
+          ],
+          "expected": "2!a2A3231!aaa2A2A3 ABCcCccc!"
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "2C1BCbCaa1ab2!BBCC   cB"
+          ],
+          "expected": "2a1aaBbbB1BB2!CCCC   Cc"
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "A3!1 A C!?3cc"
+          ],
+          "expected": "A3!1 A C!?3cc"
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "1!3C B BA3CC"
+          ],
+          "expected": "1!3A B BC3CC"
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "3BBb1CAC3B1!A cb3!"
+          ],
+          "expected": "3AAB1BbB3b1!C Cc3!"
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "b?C3A!c!1!BAbB1"
+          ],
+          "expected": "A?A3b!B!1!bBCc1"
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "bC??2a2C !33 !b21aCcC bc?BCcB"
+          ],
+          "expected": "aa??2b2b !33 !b21BBCC Cc?CcCc"
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "aB2B1 b? C2!B"
+          ],
+          "expected": "aB2B1 b? B2!C"
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_01167",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            7,
+            487
+          ],
+          "expected": 483
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            40,
+            337
+          ],
+          "expected": 320
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            42,
+            937
+          ],
+          "expected": 924
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            5,
+            275
+          ],
+          "expected": 275
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            45,
+            366
+          ],
+          "expected": 360
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            31,
+            217
+          ],
+          "expected": 217
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            36,
+            883
+          ],
+          "expected": 864
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            33,
+            611
+          ],
+          "expected": 594
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            15,
+            577
+          ],
+          "expected": 570
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            15,
+            889
+          ],
+          "expected": 885
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            36,
+            998
+          ],
+          "expected": 972
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            34,
+            487
+          ],
+          "expected": 476
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            40,
+            447
+          ],
+          "expected": 440
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            3,
+            438
+          ],
+          "expected": 438
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            44,
+            398
+          ],
+          "expected": 396
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            8,
+            815
+          ],
+          "expected": 808
+        }
+      ]
+    },
+    {
+      "item_id": "taco_train_01196",
+      "cases": [
+        {
+          "case_id": "heldout_000",
+          "args": [
+            "bbbabbaaccaaaab"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_001",
+          "args": [
+            "bbabcbbaaccba"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_002",
+          "args": [
+            "aa"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_003",
+          "args": [
+            "ac"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_004",
+          "args": [
+            "acabbcc"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_005",
+          "args": [
+            "acacacb"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_006",
+          "args": [
+            "abacaccaacaa"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_007",
+          "args": [
+            "ba"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_008",
+          "args": [
+            "c"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_009",
+          "args": [
+            "bbb"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_010",
+          "args": [
+            "aaa"
+          ],
+          "expected": true
+        },
+        {
+          "case_id": "heldout_011",
+          "args": [
+            "bababaabaacbbaaab"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_012",
+          "args": [
+            "cba"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_013",
+          "args": [
+            "aaccbbaaabaaaa"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_014",
+          "args": [
+            "bcbaabbcaccbaa"
+          ],
+          "expected": false
+        },
+        {
+          "case_id": "heldout_015",
+          "args": [
+            "accbba"
+          ],
+          "expected": false
+        }
+      ]
+    }
+  ],
+  "heldout_sha256": "294360a42f129eef91c6b320676774f98083db532d1e8a2bd5b63168ecf891d2"
+}

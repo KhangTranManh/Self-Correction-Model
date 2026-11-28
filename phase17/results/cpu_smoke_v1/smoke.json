@@ -1,0 +1,76 @@
+{
+  "schema_version": "p17_cpu_engineering_smoke_v1",
+  "recorded_at_utc": "2026-11-20T19:27:54.196055+00:00",
+  "image_id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+  "evaluator_sha256": "f6d893c0dae00057c727ef13061a4f866381d64ccad641ae24ccb714c4797235",
+  "isolation": {
+    "schema_version": "p17_cpu_sandbox_preflight_v1",
+    "image_id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+    "passed": true,
+    "result": {
+      "status": "completed",
+      "observations": [
+        {
+          "case_id": "isolation",
+          "status": "returned",
+          "value": [
+            65534,
+            true,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    "gpu_used": false
+  },
+  "correct": {
+    "status": "completed",
+    "observations": [
+      {
+        "case_id": "positive",
+        "status": "returned",
+        "value": 4
+      },
+      {
+        "case_id": "zero",
+        "status": "returned",
+        "value": 0
+      }
+    ]
+  },
+  "mutant": {
+    "status": "completed",
+    "observations": [
+      {
+        "case_id": "positive",
+        "status": "returned",
+        "value": 2
+      },
+      {
+        "case_id": "zero",
+        "status": "returned",
+        "value": 0
+      }
+    ]
+  },
+  "raised": {
+    "status": "completed",
+    "observations": [
+      {
+        "case_id": "positive",
+        "status": "raised",
+        "exception": "ValueError"
+      },
+      {
+        "case_id": "zero",
+        "status": "raised",
+        "exception": "ValueError"
+      }
+    ]
+  },
+  "passed": true,
+  "model_calls": 0,
+  "gpu_used": false,
+  "scientific_tasks": 0
+}

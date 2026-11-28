@@ -1,0 +1,241 @@
+{
+  "schema_version": "p17_available_history_screen_v2",
+  "case_preparation_sha256": "7be83f0b989481054e6c9f7650192ce83b776b6c321c278c9992279b63e6e077",
+  "scope": {
+    "fresh_payload_phases": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "protected_payloads_opened": false,
+    "existing_exact_metadata_sha256": "6d2eeb9f79d9e6b5d9803b01d1f91ce2c55108c38642188bed2241a56421a7bc",
+    "remote_registries_checked": false,
+    "max_file_bytes": 8388608
+  },
+  "scan_manifest_sha256": "3a9f36442cb5099448cb3aa9a8e5e9e03a35a1e52aa51f57c2c0033d0666e67f",
+  "counts": {
+    "files_scanned": 476,
+    "strings_examined": 1522790
+  },
+  "skipped": {
+    "unsupported_format": 17
+  },
+  "errors": [],
+  "records": [
+    {
+      "item_id": "taco_train_00008",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00043",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00044",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00062",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00142",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00219",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00239",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00302",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00344",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00358",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00382",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00413",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00433",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00450",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00473",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00550",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00565",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00772",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00836",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00842",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00935",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00938",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_00950",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_01049",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_01051",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_01054",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_01157",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_01167",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_01196",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    },
+    {
+      "item_id": "taco_train_01241",
+      "prior_exact_hit": false,
+      "retained_match_flags": [],
+      "semantic_clearance": "pending",
+      "scientific_eligible": false
+    }
+  ],
+  "complete_history_clearance": false,
+  "limitation": "Lexical screen only; skipped formats/large files and protected/reserved semantic comparison remain unresolved.",
+  "parser_amendment": "JSONL splits only on LF; preserves Unicode line separators inside valid JSON strings.",
+  "audit_sha256": "664c954d95c7746c9dc8424a3f70d0d60565b8fabf2b40ab1c4213f8b1b253d5"
+}
