@@ -40,15 +40,43 @@ class ScorerTests(unittest.TestCase):
         from run_manifest import verify_snapshots
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / 'run'
-            build(root)
+            tasks = build(root)
             manifest = json.loads((root / 'run_manifest.json').read_text())
             verify_snapshots(root, manifest)
+            from batch_runner import verify_checkpoint
+            for checkpoint in root.glob('checkpoint_*.json'):
+                verify_checkpoint(root, checkpoint, manifest, tasks)
             archive = Path(directory) / 'snapshot.tar.gz'
             create(root, archive)
             result = score(archive, samples=1000)
             expected = score(FIXTURE / 'snapshot.tar.gz', samples=1000)
             for key in ('screened', 'enrolled', 'non_enrolled', 'arms', 'primary', 'secondary', 'cost'):
                 self.assertEqual(result[key], expected[key])
+
+    def test_v2_inner_integrity_rejected_after_archive_rehash(self):
+        from fixture_builder import build
+        from evidence_bundle import verify
+        mutations = [('checkpoint_004.json', 'results_sha256'),
+                     ('checkpoint_001.json', 'results_sha256'),
+                     ('checkpoint_004.json', 'run_id'),
+                     ('checkpoint_004.json', 'manifest_sha256'),
+                     ('run_manifest.json', 'manifest_sha256'),
+                     ('execution_lock.json', 'lock_sha256'),
+                     ('config.json', 'tampered'),
+                     ('checkpoint_004.json', 'schema_version')]
+        for name, field in mutations:
+            with self.subTest(name=name, field=field), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / 'run'
+                build(root)
+                path = root / name
+                value = json.loads(path.read_text())
+                value[field] = 'stale'
+                path.write_text(json.dumps(value))
+                archive = Path(directory) / 'stale.tar.gz'
+                create(root, archive)
+                verify(archive)  # Outer hashes are valid; inner integrity must still fail.
+                with self.assertRaises(ValueError):
+                    score(archive, samples=10)
 
     def modified(self, change):
         with tempfile.TemporaryDirectory() as directory:

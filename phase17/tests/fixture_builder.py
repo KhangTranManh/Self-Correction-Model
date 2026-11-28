@@ -38,7 +38,9 @@ def build(root):
         checkpoint = json.loads(path.read_text())
         checkpoint['summary_hashes'] = {item: canonical(json.loads((root / item / 'summary.json').read_text()))
                                         for item in checkpoint['summary_hashes']}
+        checkpoint['results_sha256'] = canonical(checkpoint['summary_hashes'])
         path.write_text(json.dumps(checkpoint))
+    return tasks
 
 
 if __name__ == '__main__':

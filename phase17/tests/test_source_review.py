@@ -16,6 +16,8 @@ class SourceReviewTests(unittest.TestCase):
     def test_order_and_previous_generation_exclusion(self):
         value = json.loads((registry.ROOT / 'phase17/data/source_registry_v1.json').read_text(encoding='utf-8'))
         self.assertEqual(value['registry_sha256'], registry.canonical({k: v for k, v in value.items() if k != 'registry_sha256'}))
+        if (registry.ROOT / 'phase16/data/a0_discovery_v1/candidate_bank.json').exists():
+            self.assertEqual(registry.build(), value)
         lock = json.loads((registry.ROOT / 'phase16/results/a0_discovery_run_v2/a0_lock.json').read_text(encoding='utf-8'))
         current = [r['item_id'] for r in value['candidates']]
         self.assertFalse({r['item_id'] for r in lock['selected']}.intersection(current))
