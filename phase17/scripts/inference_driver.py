@@ -2,14 +2,12 @@
 import argparse
 import hashlib
 import json
-import os
+import importlib.util
 from pathlib import Path
-import time
-import urllib.request
 
 from batch_runner import run_batch
 from run_manifest import prepare_manifest, scientific_git
-from cpu_sandbox import evaluate
+from cpu_sandbox import evaluate, preflight
 from experiment_core import validate_execution_lock, execution_config
 from prepare_source_registry import ROOT, canonical
 
@@ -57,6 +55,34 @@ def verified_inputs(lock_path):
     return lock, prep, private_path
 
 
+def load_runtime(path, deployment):
+    if path is None: raise ValueError('trusted launch adapter required')
+    path = path.resolve()
+    if not path.is_relative_to(ROOT): raise ValueError('adapter outside deployment')
+    name = path.relative_to(ROOT).as_posix()
+    if deployment.get(name) != hashlib.sha256(path.read_bytes()).hexdigest():
+        raise ValueError('adapter not deployment pinned')
+    spec = importlib.util.spec_from_file_location('p17_launch_adapter', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.create_runtime()
+
+
+def verify_runtime(lock, runtime):
+    from experiment_core import execution_decoding, validate_runtime_lock
+    validate_runtime_lock(lock)
+    expected = {k: lock[k] for k in ('model_id', 'model_revision', 'tokenizer_id',
+        'tokenizer_revision', 'tokenizer_sha256', 'serving_identity_sha256',
+        'deployment_sha256', 'sandbox_image_digest')}
+    expected['decoding'] = execution_decoding()
+    observed = runtime.observe()  # trusted loaded state, independent of lock
+    if observed != expected: raise ValueError('deployed runtime identity mismatch')
+    sandbox = preflight(expected['sandbox_image_digest'])
+    if not sandbox.get('passed') or sandbox.get('image_id') != expected['sandbox_image_digest']:
+        raise ValueError('current sandbox mismatch')
+    return expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--lock', type=Path, required=True)
@@ -64,6 +90,7 @@ def main():
     parser.add_argument('--start', type=int, default=0)
     parser.add_argument('--receipt-dir', type=Path, help='Directory of receipts restored from independently verified storage')
     parser.add_argument('--config', type=Path, required=True)
+    parser.add_argument('--runtime-adapter', type=Path, help='Trusted deployment-pinned launch adapter; required for execution')
     parser.add_argument('--execute', action='store_true')
     args = parser.parse_args()
     lock, prep, private_path = verified_inputs(args.lock)
@@ -83,22 +110,22 @@ def main():
         if not path.is_relative_to(ROOT) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError('deployment bytes changed')
     manifest = prepare_manifest(args.run_dir, lock, config, scientific_git(ROOT))
-    deadline = time.monotonic() + 2400
-    base = lock['endpoint_base_url']
-    if not base.startswith(('http://127.0.0.1:', 'http://localhost:')):
-        raise ValueError('primary inference endpoint must be local to execution host')
+    runtime = load_runtime(args.runtime_adapter, deployment)
+    # Also runs on resume, before run_batch can read or issue any generation.
+    expected = verify_runtime(lock, runtime)
 
     def transport(payload):
-        if time.monotonic() >= deadline: raise TimeoutError('batch wall budget reached')
-        headers = {'Content-Type': 'application/json'}
-        key = os.environ.get('PHASE17_API_KEY')
-        if key: headers['Authorization'] = 'Bearer ' + key
-        message = urllib.request.Request(base.rstrip('/') + '/chat/completions',
-                    data=json.dumps(payload).encode(), headers=headers, method='POST')
-        with urllib.request.urlopen(message, timeout=min(180, max(1, deadline - time.monotonic()))) as reply:
-            raw = reply.read(8 * 1024 * 1024 + 1)
-            if len(raw) > 8 * 1024 * 1024: raise ValueError('response cap exceeded')
-            response = json.loads(raw)
+        verify_runtime(lock, runtime)
+        if payload.get('model') != expected['model_id']:
+            raise ValueError('request model differs from runtime')
+        if set(payload) != {'messages', 'seed', 'model', *expected['decoding']}:
+            raise ValueError('unexpected request settings')
+        decode = {k: payload.get(k) for k in expected['decoding']}
+        if decode != expected['decoding']:
+            raise ValueError('request decoding differs from runtime')
+        # Adapter must atomically reject instance swaps/settings changes before
+        # dispatch, using its observed identity, not labels supplied by the lock.
+        response = runtime.generate(payload, expected_identity=expected)
         if response.get('model') != lock['response_model_id']:
             raise ValueError('served model identity changed')
         if response.get('system_fingerprint') != lock['system_fingerprint']:
