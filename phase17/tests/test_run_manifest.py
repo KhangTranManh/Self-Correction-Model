@@ -63,7 +63,20 @@ def test_rehashed_seed_is_rejected(tmp_path):
     intent['request']['seed'] += 1
     intent['request_sha256'] = canonical(intent['request'])
     intent_path.write_text(json.dumps(intent))
-    with pytest.raises(ValueError): runner.run_batch(*args, manifest=manifest)
+    result_path = tmp_path/'fixture_0/baseline.json'
+    result = json.loads(result_path.read_text())
+    result['request_sha256'] = intent['request_sha256']
+    result['result_sha256'] = canonical({k:v for k,v in result.items() if k != 'result_sha256'})
+    result_path.write_text(json.dumps(result))
+    summary_path = tmp_path/'fixture_0/summary.json'
+    summary = json.loads(summary_path.read_text())
+    summary['saved_result_hashes']['baseline'] = result['result_sha256']
+    summary_path.write_text(json.dumps(summary))
+    checkpoint['summary_hashes']['fixture_0'] = canonical(summary)
+    checkpoint['results_sha256'] = canonical(checkpoint['summary_hashes'])
+    (tmp_path/'checkpoint_001.json').write_text(json.dumps(checkpoint))
+    (tmp_path/'local_receipt_001.json').write_text(json.dumps({'verified_checkpoint_sha256':canonical(checkpoint)}))
+    with pytest.raises(ValueError, match='seed changed'): runner.run_batch(*args, manifest=manifest)
 
 
 @pytest.mark.parametrize('field,value', [('run_id','bad'),('config_sha256','BAD'),('schema_version','legacy'),('git', {'commit':'a'*40,'dirty':True,'source_snapshot_sha256':'a'*64})])
@@ -88,3 +101,12 @@ def test_git_untracked_rejected(tmp_path):
     subprocess.run(['git','init',str(tmp_path)],check=True,capture_output=True)
     (tmp_path/'source.py').write_text('fixture')
     with pytest.raises(ValueError, match='clean Git'): scientific_git(tmp_path)
+
+
+def test_missing_digest_and_receipt_rejected(tmp_path):
+    manifest, tasks, checkpoint, args = setup_run(tmp_path)
+    broken = copy.deepcopy(manifest)
+    del broken['dataset']['heldout_file_sha256']
+    with pytest.raises(ValueError): validate_run_manifest(broken)
+    (tmp_path/'local_receipt_001.json').unlink()
+    with pytest.raises(FileNotFoundError): runner.run_batch(*args, manifest=manifest)

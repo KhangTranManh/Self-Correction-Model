@@ -13,6 +13,6 @@ Compatibility: batch_runner.run_batch now requires manifest= and accepts receipt
 
 Validation on clean A1 base fd0a39fdd0fdfe53ca5a292b910db71a836f53a1:
 - Before edits: python -m pytest phase17/tests -q => 17 passed, 3 failed, 11 subtests passed.
-- After: python -m pytest phase17/tests -q --tb=no => 34 passed, 3 failed, 11 subtests passed.
+- After: python -m pytest phase17/tests -q --tb=no => 35 passed, 3 failed, 11 subtests passed.
 - Unchanged failures: test_pilot_cases.py::CaseTests::test_prepared_artifacts_reproduce_and_have_disjoint_cases; test_source_review.py::SourceReviewTests::test_evidence_reproduces_and_keeps_history_gate; test_source_review.py::SourceReviewTests::test_order_and_previous_generation_exclusion. All require the absent ignored phase16 candidate bank (A11); no ignored data was added.
 - All new tests use CPU fixtures; no inference, training, GPU or paid API calls.
