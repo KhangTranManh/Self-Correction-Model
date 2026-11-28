@@ -13,7 +13,7 @@ import threading
 import time
 from pathlib import Path
 
-from gpu_bootstrap import BOOT, deployment, digest, verify_model
+from gpu_bootstrap import BOOT, deployment, digest, verify_model, filehash
 
 DECODE = {'temperature': 0.7, 'top_p': 0.95, 'max_tokens': 2048, 'stream': False}
 
@@ -25,10 +25,24 @@ def engine_worker(pipe, model_dir, sandbox, instance):
     pin = verify_model(model_dir)
     from importlib.metadata import version
     import torch
+    import pynvml
     from vllm import LLM, SamplingParams
+    if sys.version_info[:2] != (3,12): raise ValueError('Python minor differs from pinned runtime')
     if version('vllm') != '0.6.6' or version('torch').split('+')[0] != '2.5.1':
         raise ValueError('effective runtime differs')
     if torch.version.cuda != '12.1': raise ValueError('Torch CUDA differs')
+    pynvml.nvmlInit()
+    device = pynvml.nvmlDeviceGetHandleByIndex(0)
+    device_peak = [pynvml.nvmlDeviceGetMemoryInfo(device).used]
+    monitor_errors = []
+    def monitor():
+        while True:
+            try: device_peak[0] = max(device_peak[0], pynvml.nvmlDeviceGetMemoryInfo(device).used)
+            except Exception as error:
+                monitor_errors.append(type(error).__name__)
+                return
+            time.sleep(0.1)
+    threading.Thread(target=monitor, daemon=True).start()
     inputs = dict(model=str(Path(model_dir).resolve()), tokenizer=str(Path(model_dir).resolve()),
                   dtype='float16', trust_remote_code=False, load_format='safetensors',
                   max_model_len=8192, max_num_seqs=1, tensor_parallel_size=1,
@@ -40,9 +54,12 @@ def engine_worker(pipe, model_dir, sandbox, instance):
     tokmap = {n: h for n, h in pin['files'].items()
               if n in ('tokenizer.json', 'tokenizer_config.json', 'vocab.json', 'merges.txt')}
     files = deployment()
+    cli_sha = filehash(Path(os.environ['P17_DOCKER_CLI']))
     serving = digest({'instance': instance, 'inputs': inputs, 'artifacts': pin,
                       'vllm': version('vllm'), 'torch': version('torch'),
-                      'cuda': torch.version.cuda, 'decoding': DECODE})
+                      'cuda': torch.version.cuda, 'python':sys.version,
+                      'docker_cli_sha256':cli_sha,
+                      'decoding': DECODE})
     observed = dict(model_id=pin['model_id'], model_revision=pin['revision'],
                     tokenizer_id=pin['model_id'], tokenizer_revision=pin['revision'],
                     tokenizer_sha256=digest(tokmap), serving_identity_sha256=serving,
@@ -52,6 +69,7 @@ def engine_worker(pipe, model_dir, sandbox, instance):
     while True:
         payload = json.loads(pipe.recv_bytes(1024 * 1024))
         if deployment() != files: raise ValueError('deployment changed')
+        if filehash(Path(os.environ['P17_DOCKER_CLI'])) != cli_sha: raise ValueError('Docker CLI changed')
         prompt = tokenizer.apply_chat_template(payload['messages'], tokenize=True,
                                                add_generation_prompt=True)
         if len(prompt) > 6144: raise ValueError('feedback prompt exceeds context allowance')
@@ -62,12 +80,14 @@ def engine_worker(pipe, model_dir, sandbox, instance):
         started = time.monotonic()
         result = engine.generate([{'prompt_token_ids': prompt}], params, use_tqdm=False)[0]
         text = result.outputs[0].text
+        if monitor_errors: raise ValueError('NVML sampling failed')
         if len(text.encode()) > 4 * 1024 * 1024: raise ValueError('text cap')
         response = {'model': pin['model_id'], 'system_fingerprint': serving,
                     'choices': [{'message': {'content': text}, 'finish_reason': result.outputs[0].finish_reason}],
                     'usage': {'prompt_tokens': len(prompt), 'completion_tokens': len(result.outputs[0].token_ids)},
                     'excluded_engine_metrics': {'seconds': time.monotonic() - started,
-                      'peak_allocated_bytes': torch.cuda.max_memory_allocated()}}
+                      'peak_allocated_bytes': torch.cuda.max_memory_allocated(),
+                      'peak_device_bytes_sampled': device_peak[0]}}
         pipe.send_bytes(json.dumps(response).encode())
 
 
@@ -79,10 +99,11 @@ class Runtime:
         self.calls = self.tokens = 0
 
     def close(self):
-        if self.process.is_alive():
-            try: os.killpg(self.process.pid, 9)
-            except ProcessLookupError: pass
-            self.process.kill()
+        # Kill the group even if the engine leader already exited: CUDA worker
+        # descendants must not survive an uncertain request.
+        try: os.killpg(self.process.pid, 9)
+        except ProcessLookupError: pass
+        if self.process.is_alive(): self.process.kill()
         self.process.join(timeout=5)
         self.pipe.close()
 
@@ -122,6 +143,7 @@ class Runtime:
 def create_runtime():
     if '_p17_gpu_handle' in sys.modules:
         return sys.modules['_p17_gpu_handle'].runtime
+    if sys.platform != 'linux': raise ValueError('real engine requires Linux')
     import re
     import uuid
     sandbox = os.environ['P17_SANDBOX_IMAGE']
@@ -130,7 +152,13 @@ def create_runtime():
     parent, child = ctx.Pipe()
     process = ctx.Process(target=engine_worker, args=(child, os.environ['P17_MODEL_DIR'], sandbox, uuid.uuid4().hex))
     process.start()
-    if not parent.poll(600):
-        process.kill(); process.join(); raise TimeoutError('engine startup')
-    identity = json.loads(parent.recv_bytes(65536))
+    try:
+        if not parent.poll(600): raise TimeoutError('engine startup')
+        identity = json.loads(parent.recv_bytes(65536))
+    except BaseException:
+        try: os.killpg(process.pid, 9)
+        except ProcessLookupError: pass
+        if process.is_alive(): process.kill()
+        process.join(timeout=5); parent.close()
+        raise
     return Runtime(process, parent, identity, deployment())

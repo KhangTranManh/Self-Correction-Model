@@ -1,151 +1,271 @@
-# A8a rented GPU preparation — no execution authorization
+# A8a owner runbook — preparation, no execution authorization
 
-This branch contains preparation only. A8 smoke, independent adapter review,
-A2 backup, A5 actual history/admission and final owner authorization remain open.
-No real task is approved here. Never substitute fixtures for these gates.
-Integration target: PR #5 `cc595ce84ac5ce19f1010e3188369358f5e81e2a`.
-Clean-checkout CPU tests also require PR #4
-`5f3915242424a17b1d91d01690813ff5fa2a5d1e` while unmerged.
-Neither diff belongs to this PR; merge dependencies through normal owner review.
+This draft approves no adapter or scientific task. Independent adapter review,
+A2 independent backup/restore, A5 real history/admission/oracle, A8 measurement,
+and final owner approval remain required. No fixture can satisfy those gates.
+Integration tests use A6 PR #5 `cc595ce84ac5ce19f1010e3188369358f5e81e2a`
+and A11 PR #4 `5f3915242424a17b1d91d01690813ff5fa2a5d1e` only in a separate
+worktree; neither diff belongs to this PR. Retest their final review-fix heads
+before merge. Do not edit their code or immutable A4 run lineage.
 
-## Capacity and time planning
+## Capacity and billing
 
-Use one dedicated NVIDIA L4 24 GB as practical minimum, or L40S 48 GB preferred.
-FP16 Qwen 7.61B weights occupy about 14.18 GiB; 8192-token FP16 KV cache is
-`2 * 28 layers * 4 KV heads * 128 head dimension * 2 bytes * 8192`
-= 0.438 GiB for one sequence. CUDA kernels, activations and allocator need
-additional measured space. Reserve 10% GPU memory; no quantization/offload.
-Pin context 8192, prompt at most 6144, output at most 2048, sequence count one.
-After A5, tokenize every actual feedback prompt before renting; if any exceeds
-6144, stop for reviewed context/capacity amendment, never truncate silently.
+One dedicated NVIDIA L4 24 GB is the practical minimum; L40S 48 GB is preferred.
+Qwen 7.61B FP16 weights occupy approximately 14.18 GiB. One 8192-token FP16 KV
+cache is `2 * 28 layers * 4 KV heads * 128 * 2 bytes * 8192` = 0.438 GiB.
+CUDA kernels, activations and allocator need measured additional space. Reserve
+10% GPU memory. No quantization, offload, training or multiple sequences.
+Pin context 8192: at most 6144 prompt tokens plus 2048 output tokens, one sequence.
+After A5, tokenize every actual feedback prompt before renting; overflow stops
+for reviewed context/capacity changes, never silent truncation.
 
-Assumed sustained end-to-end decode throughput: 20–60 tokens/s, not measured.
-`T_decode = 245760 / rate / 3600` = 1.14–3.41 hours for 120 calls.
-Add fresh setup/download 0.5–1.5 h, smoke 0.15–0.3 h, six engine loads
-0.05–0.10 h each, total prefill 0.1–0.4 h, sandbox verification 0.2–0.5 h,
-and snapshots/independent restore receipts 0.15–0.4 h: about 2.5–7.1 hours.
-Proposed billed cap **9 GPU-hours**, including margin; owner must explicitly
-set it with the provider before renting. Elapsed billing includes waiting.
-Formula: `ceil(1.25*(setup+smoke+loads*load_time+tokens/rate/3600+
-prefill+verification+snapshots))`; recalibrate every component after A8.
-Six five-task batches each allow 20 calls and have a fixed 2400-second deadline.
-Per-call bound remains 180 s. Stop/resize if OOM, prompt overflow, p95 call
-latency approaches 180 s, projected 20-call batch exceeds 2400 s, sustained
-throughput below 20 tok/s, VRAM headroom below 10%, or remaining billed time
-cannot cover a complete next batch plus backup. Never raise scientific budgets.
+Assume 20–60 sustained tokens/s (unmeasured): `245760/rate/3600` = 1.14–3.41 h
+for at most 120 calls. Add fresh setup/download 0.5–1.5 h, excluded smoke
+0.15–0.3 h, one retained-engine load 0.05–0.10 h, prefill 0.1–0.4 h,
+verification 0.2–0.5 h, and snapshots/independent receipts 0.15–0.4 h:
+approximately 2.3–6.7 h. Propose a **9 billed GPU-hour cap**, subject to explicit
+owner choice with the provider before renting. Billing continues during pauses.
+Recalibrate `ceil(1.25*(setup+smoke+load+tokens/rate/3600+prefill+verification+snapshots))`
+after A8. There are six five-task batches, at most 20 calls per batch, with the
+unchanged 2400-second batch and 180-second call limits. Stop/resize for OOM,
+prompt overflow, VRAM headroom below 10%, sustained rate below 20 tok/s,
+p95 approaching 180 s, estimated next batch exceeding 2400 s, or insufficient
+remaining billed time for a complete batch and backup. Never raise call/token
+budgets to compensate. Reload after a crash cannot continue an existing lock.
 
-## Later host and environment steps (not performed in A8a)
+## Later host prerequisites and immutable runtime
 
-Rent only after owner chooses GPU and cap. Require Linux x86_64, Ubuntu 22.04
-class host, 8 CPU cores, 32 GiB RAM (64 preferred), 100 GiB free disk, exactly
-one visible GPU, Docker Engine and NVIDIA Container Toolkit already installed.
-Require Linux driver >=530.30.02 (CUDA 12.1 GA bound); newer compatible drivers
-are permitted subject to A8 smoke. Incompatible hosts must be replaced, never
-silently upgraded. No host identifiers or access credentials enter Git.
+Rent only when authorized. Require Linux x86_64, Ubuntu 22.04 class host,
+8 CPU cores, 32 GiB RAM (64 preferred), 100 GiB free disk, exactly one visible
+GPU, Linux NVIDIA driver >=530.30.02, Docker Engine, NVIDIA Container Toolkit,
+and an independently reviewed **statically linked Docker CLI** already present.
+Replace incompatible hosts; bootstrap never installs/upgrades host drivers.
+Record the static CLI binary's SHA256 in the independent launch review. No
+hostnames, addresses, credentials or access details enter Git.
 
-1. Check out a clean reviewed merged commit. Run from repository root:
-   `bash phase17/bootstrap/bootstrap.sh`. It pulls only the immutable runtime
-   image, checks platform, VRAM, driver and installed Python 3.12/vLLM 0.6.6/
-   Torch 2.5.1/CUDA 12.1. This image is a complete resolved dependency artifact,
-   not a pip requirements suggestion. Python patch and all transitive packages
-   are fixed by its digest; capture effective `sys.version` and `pip freeze`
-   locally at A8. Patch version has not been executed/observed in A8a.
-   `runtime-image.json` records upstream OCI config/environment/build history.
-   Do not pip install or upgrade anything inside it.
-2. Sandbox is a separate host Docker image: owner supplies independently
-   reviewed immutable Python sandbox image reference `$SANDBOX_REF`.
-   `docker pull "$SANDBOX_REF"`; obtain
-   `docker image inspect --format '{{.Id}}' "$SANDBOX_REF"` as
-   `P17_SANDBOX_IMAGE=sha256:<actual image ID>`; run
-   `python3 phase17/scripts/cpu_sandbox.py --help` and its documented preflight.
-   Do not invent the digest or a passing smoke report. Docker access is needed
-   by the host runner, never by candidate code. Retain existing isolation flags.
-3. Owner downloads weights later using immutable paths, one file for each key
-   in `phase17/bootstrap/model-artifacts.json`, from
-   `https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/resolve/a09a35458c702b33eeacc393d103063234e8bc28/<file>`.
-   Example: `curl --fail --location --output "$MODEL_DIR/<file>" '<immutable URL>'`.
-   No aliases, pickle files, remote code, extra files or symlinks. Download to
-   a fresh directory, verify before loading, then mount read-only. Model hashes
-   were pre-established from upstream LFS SHA256s for all four weight shards
-   and streamed SHA256 of seven small config/tokenizer/index files. Metadata
-   fetch only, no weights downloaded in A8a. Tokenizer identity is canonical
-   sorted JSON map of tokenizer.json, tokenizer_config.json, vocab.json and
-   merges.txt SHA256s, UTF-8, compact separators, ensure_ascii=False.
-4. `python3 phase17/scripts/gpu_bootstrap.py --model-dir "$MODEL_DIR" --output "$PRIVATE_DIR/deployment-plan.json"`.
-   Without `--model-dir`, this validates deployment bytes only. The output
-   explicitly says model_loaded=false, adapter_review=pending and
-   execution_authorized=false. It is a deployment plan, not an A6 research lock.
-   Copy no private paths or host details into Git. A6 deployment map covers
-   every actual script and bootstrap artifact, generated on final merged bytes.
+Run from a fresh standalone clean clone (not a linked worktree) at the reviewed
+merged source commit: `bash phase17/bootstrap/bootstrap.sh`. This is a later
+operator action, not part of A8a. It pulls only the immutable runtime image,
+checks platform/driver/memory and refuses effective runtime mismatches.
+`runtime-image.json` binds linux/amd64 manifest
+`sha256:6956052a3491118df885b37e240abebaf839b62495c3d54e617cb8401c54717b`
+and OCI config `sha256:6a43a2dfb6fb4681fe1732d7cd1a0834590b44b7d2bc483886883655468a4591`.
+It is the resolved environment artifact; do not pip install into it.
 
-## Excluded smoke, lock and execution handoff
+Official image config/build history establish Python 3.12 and CUDA runtime
+12.1.0; vLLM v0.6.6's official requirements specify Torch 2.5.1. Versioned docs
+state prebuilt CUDA 12.1 and supported Python 3.9–3.12. Metadata does **not**
+establish the installed Python patch or full pip inventory. Those are fixed by
+the image digest but unobserved until A8 runs `python3 --version` and
+`python3 -m pip freeze --all` inside that image. Bootstrap and engine startup
+check Python 3.12, vLLM 0.6.6, Torch 2.5.1 and Torch CUDA 12.1; any mismatch
+stops, with no fallback. Actual `sys.version` and installed engine versions
+are included in the serving identity. No image layers were fetched in A8a.
 
-Smoke is an explicit A8 action, never an automatic bootstrap step. Launch the
-pinned image with `--gpus all --network none --read-only --ipc private`, a
-writable bounded tmp/cache mount, repository and verified model mounts read-only,
-`--entrypoint python3`, `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`,
-`P17_MODEL_DIR=<mounted verified path>` and the verified `P17_SANDBOX_IMAGE`.
-Run `phase17/scripts/gpu_smoke.py --excluded-fixture-only --output <private excluded output>`.
-Record actual generated tokens, tok/s, load and batch seconds, peak allocator
-VRAM; sample `nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits`
-throughout for total device peak. Allocator peak alone understates GPU usage.
-The synthetic prompt is excluded from research cohorts, locks, manifests and
-results. A8 must add a reviewed worst-length synthetic feedback prompt and
-full 20-call timing (this supplied smoke is one call). No admission/history
-evidence is produced. Snapshot/resume drill uses only disposable CPU fixtures.
+Owner downloads each of the 11 exact keys in `model-artifacts.json` later from
+`https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/resolve/a09a35458c702b33eeacc393d103063234e8bc28/<file>`.
+For each key: `curl --fail --location --output "$MODEL_DIR/<file>" '<immutable URL>'`.
+Use a new directory with only these regular files, no symlinks or remote code.
+Pre-established weight SHA256s came from upstream LFS metadata for four shards;
+seven small config/tokenizer/index files were independently hashed. No weights
+were fetched. Verify before load:
+`python3 phase17/scripts/gpu_bootstrap.py --model-dir "$MODEL_DIR" --output "$PRIVATE/deployment-plan.json"`.
+The deployment plan says model_loaded=false and is not an execution lock.
+Tokenizer identity is SHA256 of compact sorted UTF-8 JSON (ensure_ascii=False)
+mapping tokenizer.json, tokenizer_config.json, vocab.json and merges.txt to
+SHA256s. Engine loading uses only the verified read-only local snapshot.
 
-For actual execution after review, the host runner needs the same exact Python
-runtime and a trusted local Docker sandbox transport. **This host/container
-packaging integration has not been validated; do not execute research until
-A8 establishes it.** Never expose Docker control to generated candidates.
-`gpu_launch.py` preserves one loaded engine while the operator prepares a lock:
-`python3 phase17/scripts/gpu_launch.py --observation <private launch JSON> --execute-after-owner-approval --lock <real execution lock> --run-dir <run> --config <A6 config> --runtime-adapter phase17/scripts/gpu_runtime.py --execute`.
-The launcher pauses before dispatch; the independently prepared A6 lock must
-use this observed instance's serving digest, actual deployment map, sandbox ID,
-tokenizer identity, response_model_id and system_fingerprint=serving digest.
-Do not use the launch observation as approval or read expected identity back
-into observe(). The same engine object is reused through the reviewed adapter.
-Reload/resume creates a new instance: stop and have the independent operator
-resolve instance binding with immutable A4 lock lineage; **never rewrite an
-existing run manifest or lock**. A6/A4 instance lifecycle across six process
-restarts remains a design/review gap; retaining the engine across batches or
-reviewed continuation support is required before real runs.
+## One explicit local topology
 
-Before dispatch, run A6's existing command without --execute:
-`python3 phase17/scripts/inference_driver.py --lock <real lock> --run-dir <run> --config <A6 config>`.
-It checks lock hash, required immutable artifact hashes, real history/admission,
-task count, held-out identity and sandbox evidence; it does not prove a live
-model is loaded, inspect host CUDA or authorize inference. It must fail today
-while A5 is incomplete. Never manufacture approvals to make preflight pass.
+Use **one trusted runner container** from the immutable vLLM image. It holds the
+engine and A4 runner, with no network, read-only repository/model mounts, a
+writable ignored private outputs mount, and a reviewed static Docker CLI plus
+the local host Docker socket. The socket is privileged host control held by
+trusted runner code. It is never mounted into candidate containers. Candidate
+containers remain the existing networkless, unprivileged, read-only CPU
+sandbox with no GPU/socket/model mount. This is a local Docker topology, not a
+remote inference service. Never expose an API or open a port.
 
-After each five-task batch, stop generation, create archive with
+On the later host, define placeholders locally (do not commit their values):
+
+```bash
+REPO=<absolute fresh standalone clone>
+MODEL_DIR=<absolute verified snapshot directory>
+PRIVATE="$REPO/outputs/p17-private"
+DOCKER_CLI=<absolute independently reviewed static docker binary>
+DOCKER_SHA256=<reviewed binary SHA256>
+SANDBOX_REF=<independently reviewed immutable sandbox repository@sha256 reference>
+mkdir -p "$PRIVATE/runtime-tmp" "$PRIVATE/receipts" "$PRIVATE/excluded"
+docker pull "$SANDBOX_REF"
+SANDBOX_IMAGE=$(docker image inspect --format '{{.Id}}' "$SANDBOX_REF")
+cd "$REPO"
+```
+
+The chosen host sandbox image is external trusted operator input; no digest is
+invented here. Commands are generated by `gpu_topology.py`, which only prints
+shell-quoted commands and never executes them. It validates the static CLI
+hash and same absolute host/container paths. The absolute `TMPDIR` is inside
+the same writable mount on host and runner: the host Docker daemon therefore
+sees exactly the candidate directory the runner created. Do not substitute
+container-only temporary paths or a remote Docker daemon.
+
+Generate the CPU sandbox check command (no --gpu), inspect it, then run the
+printed command as an explicit later operator action:
+
+```bash
+python3 phase17/scripts/gpu_topology.py --model-dir "$MODEL_DIR" --outputs "$PRIVATE" \
+  --docker-cli "$DOCKER_CLI" --docker-cli-sha256 "$DOCKER_SHA256" --sandbox-image "$SANDBOX_IMAGE" \
+  -- phase17/scripts/gpu_sandbox_preflight.py --image "$SANDBOX_IMAGE" --output "$PRIVATE/sandbox.json"
+```
+
+`gpu_sandbox_preflight.py` invokes the existing sandbox probe and binds its
+actual evaluator source SHA256; it publishes only a passing report. The
+existing command also exists: `python3 phase17/scripts/cpu_sandbox.py --image
+"$SANDBOX_IMAGE" --output <new report>`, but that raw report needs the evaluator
+binding supplied by the wrapper. Both CLI help paths were checked on CPU.
+Offline tests check mounts, socket boundary, CLI hash rejection and wrapper
+output through a stub. Actual Docker socket permissions, static CLI ABI,
+NVIDIA devices/NVML, candidate isolation probe, CUDA behavior and host temporary
+mount visibility still require A8 on the chosen host. No container ran in A8a.
+
+## Strict A6 execution-lock generation
+
+The independent reviewer prepares `p17_independent_lock_review_v1` JSON under
+ignored `outputs/p17-private/`; the tool never creates approval attestations.
+Required top-level fields: schema_version, fixture_only=false, reviewed=true,
+review_reference (real review evidence), scope, and inputs. `scope` is exactly
+`task_manifest_sha256`, `heldout_manifest_sha256`, `prompt_config_sha256` using
+A6 canonical hashes; preparation_sha256 and heldout_sha256 self-hash fields
+are excluded from their corresponding canonical dataset hashes.
+
+`inputs` has exactly the following required roles, each `{ "file":
+"workspace-relative-path", "sha256": "reviewed raw-file SHA256" }`:
+task_manifest, heldout_manifest, history_report, task_admission, oracle_evidence,
+sandbox_smoke, backup_smoke, config, observation. The observation is produced
+by the actual retained engine, never copied from an expected execution lock.
+The review itself is also bound as an artifact. The builder requires:
+
+- Thirty distinct admitted task IDs and no fixture IDs/evidence in scientific mode.
+- Actual history complete_history_clearance=true; actual task admission
+  all_gates_passed=true and exactly matching approved_task_ids.
+- Independently reviewed oracle passed=true and identical dataset/config scope.
+- Backup independent_backup_verified=true and restore_drill_passed=true,
+  supported by actual independent storage and restore evidence reviewed by a human.
+- Passed sandbox report matching actual image ID and evaluator bytes.
+- Exact A6 config/decoding, approved immutable model/tokenizer identity, local
+  transport, and observed current deployment map covering all actual scripts
+  and bootstrap artifacts. Missing A6 implementation fails rather than bypasses.
+
+These flags are trusted human inputs whose supporting evidence must be
+independently reviewed; hashes cannot establish that a human review occurred.
+No real evidence is currently supplied or fabricated. To build after the live
+launcher has emitted its observation and paused:
+
+```bash
+python3 phase17/scripts/gpu_lock.py --review "$PRIVATE/review.json" --output "$PRIVATE/execution-lock.json"
+python3 phase17/scripts/inference_driver.py --lock "$PRIVATE/execution-lock.json" \
+  --run-dir "$PRIVATE/run" --config "$PRIVATE/config.json"
+```
+
+Run both inside the same pinned runner environment via the topology command,
+with no --gpu needed for lock/preflight. Lock publication is atomic and
+exclusive: it never overwrites. It calls strict A6 schema/runtime validators,
+then the actual A6 `verified_inputs` artifact/evidence verifier before publishing.
+A6 no--execute output is `{"lock_valid": true, "model_calls": 0}`. This verifies
+scientific evidence and locked bytes, not a loaded model or owner authorization.
+It must fail while genuine A5/history/admission/backup inputs are incomplete.
+The synthetic fixture path is only a test API requiring a separate temporary
+root, fixture-only review and synthetic model/task IDs. It invokes the same A6
+verifier; no fixture lock/evidence is written to tracked scientific data.
+
+## Excluded representative A8 smoke (opt-in)
+
+Generate a GPU topology command by adding `--gpu` before `--`, with these
+script arguments, then inspect and explicitly execute the printed command:
+
+```bash
+phase17/scripts/gpu_smoke.py --excluded-fixture-only \
+  --output <private excluded smoke JSON> --snapshot-dir <new private excluded drill directory>
+```
+
+It builds protocol-shaped system/task/assistant/counterexample messages using
+synthetic arithmetic only, verifies the pinned local tokenizer, and requires
+exactly 6144 prompt tokens. It runs a complete 20-call batch, each <=2048 output
+tokens, total <=2400 seconds and each call <=180 seconds. It records actual
+prompt/output tokens, per-call latency, p95, load/batch time, tok/s, allocator
+peak and 100-ms NVML sampled total-device peak (including load). Sampling may
+miss brief peaks; compare a host device monitor and retain safety margin.
+The report projects a full 40960-output-token batch using measured throughput;
+early EOS means this is an estimate, not proof of sustained maximum output.
+It creates/verifies/restores an excluded snapshot and checks the same retained
+engine identity before resume preflight. CPU tests separately exercise actual
+A4 two-batch snapshot/receipt resume and identity rejection. No A2 independence
+or scientific receipt is inferred from an excluded local snapshot drill.
+Keep all smoke files outside phase17/results and scientific locks/cohorts.
+Record a host/device monitor and independently back up the excluded report.
+
+## Retained engine, batches, backup and stopping
+
+After all gates and explicit owner approval, generate a GPU topology command
+for the following launch arguments, then inspect and explicitly run it:
+
+```bash
+phase17/scripts/gpu_launch.py --observation <private observation JSON> \
+  --execute-after-owner-approval --lock <private A6 execution lock> \
+  --run-dir <new private run directory> --config <exact A6 config JSON> \
+  --runtime-adapter phase17/scripts/gpu_runtime.py --execute
+```
+
+It emits the actual loaded observation and pauses while the reviewer builds
+and verifies the lock above. First batch starts at zero. Do not supply --start
+or --receipt-dir yourself: the session owns exact 0,5,10,15,20,25 progression.
+The same cached immutable engine handle and serving digest remain alive across
+all six driver entries. No generation happens while paused. Lock, config,
+A4 run ID/manifest and checkpoint lineage must stay identical. Input an empty
+archive path to stop. A new process refuses an existing run; if the engine or
+host dies, stop for independent reconciliation/owner decision rather than
+rewrite an A4 manifest, roll an identity, or automatically retry uncertain calls.
+
+After each batch (and before any continuation), snapshot:
 `python3 phase17/scripts/evidence_bundle.py create <run> <new archive>`.
-Download via owner-controlled transfer, verify on local machine:
-`python phase17/scripts/evidence_bundle.py verify <archive>` and
-`python phase17/scripts/evidence_bundle.py restore <archive> <fresh dir>`.
-Copy to independently owned storage, verify the second copy and restored hashes.
-Create receipt locally:
-`python phase17/scripts/local_backup_receipt.py <archive> --completed 5 --output <receipt>`
-(then 10/15/20/25/30); transfer receipt back. Next batch uses original run,
-`--start 5 --receipt-dir <verified receipts>`, preserving A4 lineage. A missing
-receipt or changed checkpoint stops execution. A2 independence/restore must be
-established by the owner; a second directory on the rental is insufficient.
-Before ending rental, verify final archive, restore and independent backup,
-record final accounting privately, stop engine, stop/delete rental through the
-provider and confirm billing has stopped. Owner approves real runs only after
-A1–A8 and independent adapter review; this document grants no authorization.
+Download via owner-controlled transfer. On the local owner machine:
 
-## Primary sources and limits
+```bash
+python phase17/scripts/evidence_bundle.py verify <archive>
+python phase17/scripts/evidence_bundle.py restore <archive> <fresh restore directory>
+python phase17/scripts/local_backup_receipt.py <archive> --completed 5 --output <local_receipt_005.json>
+```
 
-* [Pinned Qwen card](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/README.md)
-* [Pinned upstream metadata](https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct/revision/a09a35458c702b33eeacc393d103063234e8bc28?blobs=true)
-* [NVIDIA L4](https://www.nvidia.com/en-us/data-center/l4/), [L40S](https://www.nvidia.com/en-us/data-center/l40s/)
-* [CUDA 12.1 release/driver bounds](https://docs.nvidia.com/cuda/archive/12.1.0/cuda-toolkit-release-notes/index.html)
-* [vLLM 0.6.6 installation](https://docs.vllm.ai/en/v0.6.6/getting_started/installation.html)
-* [vLLM 0.6.6 Dockerfile](https://github.com/vllm-project/vllm/blob/v0.6.6/Dockerfile)
+Use counts 5/10/15/20/25/30 and exact receipt names. Copy archive to independently
+owned storage, verify that copy and restored hashes there; a second rental
+directory is insufficient. The receipt issuer must establish this independence
+before transferring the receipt back. At the launcher prompt provide the
+verified archive path and receipt directory. The session verifies archive
+hash/file count, receipt/checkpoint identity, restored lineage bytes, current
+result bytes and exact next checkpoint before dispatch; A6/A4 repeat their
+own validation. Same-instance CPU tests reproduce start=5 resume, wrong/repeated
+start, missing receipt, swapped engine and new-process refusal.
 
-No rental, real remote access, GPU execution, inference, weight download,
-training, paid API or large install occurred. GPU imports are lazy. Runtime
-API, actual FP16 load, tokenizer behavior, sampler defaults, full device VRAM,
-process-group cancellation and container sandbox wiring require A8 measurement
-and independent review. Adapter approval remains pending.
+Before stopping rental, verify the final archive, restore and independent
+backup, retain private accounting, stop the engine/container, stop/delete the
+rental through the provider and confirm billing stopped. The 9-hour proposal
+is not automatic provider billing control; owner must configure it and monitor
+wall time. Owner authorizes real Phase17 only after independent review and
+A1–A8 readiness. This runbook grants no such authorization.
+
+## Primary sources and remaining limits
+
+- [Pinned Qwen card](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/README.md)
+- [Pinned upstream model metadata](https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct/revision/a09a35458c702b33eeacc393d103063234e8bc28?blobs=true)
+- [NVIDIA L4](https://www.nvidia.com/en-us/data-center/l4/), [L40S](https://www.nvidia.com/en-us/data-center/l40s/)
+- [CUDA 12.1 release/driver bounds](https://docs.nvidia.com/cuda/archive/12.1.0/cuda-toolkit-release-notes/index.html)
+- [vLLM 0.6.6 installation](https://docs.vllm.ai/en/v0.6.6/getting_started/installation.html)
+- [vLLM 0.6.6 Dockerfile](https://github.com/vllm-project/vllm/blob/v0.6.6/Dockerfile)
+- [vLLM 0.6.6 CUDA requirements](https://github.com/vllm-project/vllm/blob/v0.6.6/requirements-cuda.txt)
+
+No live GPU, rental, remote-host access, image-layer/weight download, inference,
+training, paid call or large install occurred. Actual GPU/vLLM/tokenizer/sampler,
+Linux process-group cancellation and the specified Docker topology await A8.
+Adapter remains a candidate pending independent review. Final A6/A11 review
+fixes need exact-head overlay retesting when available; no untested newer head
+is implied by the recorded test results.
