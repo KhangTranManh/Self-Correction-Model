@@ -1,5 +1,15 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Shell scripts must remain executable by Unix shells after Windows checkout.
+*.sh text eol=lf
+
+# Phase 16 locks bind raw result, candidate, data and evaluator source bytes.
+# Preserve Git blob bytes rather than renormalizing immutable evidence.
+phase16/** -text
+
+# Phase 16 position-000 review also binds this earlier-phase source file.
+phase1/data/problems/code.jsonl -text
+
 # Phase 17 manifests bind exact artifact bytes across Windows/Linux checkouts.
 phase17/** -text
