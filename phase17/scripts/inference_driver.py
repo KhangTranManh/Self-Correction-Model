@@ -15,6 +15,18 @@ from experiment_core import validate_execution_lock, execution_config, same_json
 from prepare_source_registry import ROOT, canonical
 
 
+APPROVED_MODEL_ID = 'Qwen/Qwen2.5-7B-Instruct'
+APPROVED_MODEL_REVISION = 'a09a35458c702b33eeacc393d103063234e8bc28'
+
+
+def verify_approved_model(lock):
+    if lock.get('model_id') != APPROVED_MODEL_ID or lock.get('model_revision') != APPROVED_MODEL_REVISION:
+        raise ValueError('model differs from approved Phase17 pin')
+    for key in ('response_model_id', 'system_fingerprint'):
+        if not isinstance(lock.get(key), str) or not lock[key].strip():
+            raise ValueError('response identity proof missing: ' + key)
+
+
 def verified_inputs(lock_path):
     lock = json.loads(Path(lock_path).read_text(encoding='utf-8'))
     validate_execution_lock(lock)
@@ -78,6 +90,7 @@ def load_runtime(path, deployment):
 
 def verify_runtime(lock, runtime):
     from experiment_core import execution_decoding, validate_runtime_lock
+    verify_approved_model(lock)
     validate_runtime_lock(lock)
     expected = {k: lock[k] for k in ('model_id', 'model_revision', 'tokenizer_id',
         'tokenizer_revision', 'tokenizer_sha256', 'serving_identity_sha256',
@@ -108,6 +121,7 @@ def main():
     if not args.execute:
         print(json.dumps({'lock_valid': True, 'model_calls': 0}))
         return
+    verify_approved_model(lock)
     config = json.loads(args.config.read_text(encoding='utf-8'))
     if not same_json(config, execution_config()): raise ValueError('config differs from implemented request protocol')
     if canonical(config) != lock['prompt_config_sha256']: raise ValueError('config hash mismatch')
@@ -120,11 +134,11 @@ def main():
         path = (ROOT / name).resolve()
         if not path.is_relative_to(ROOT) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError('deployment bytes changed')
-    manifest = prepare_manifest(args.run_dir, lock, config, scientific_git(ROOT))
     deadline = time.monotonic() + 2400
     runtime = load_runtime(args.runtime_adapter, deployment)
     # Also runs on resume, before run_batch can read or issue any generation.
     expected = verify_runtime(lock, runtime)
+    manifest = prepare_manifest(args.run_dir, lock, config, scientific_git(ROOT))
 
     def transport(payload):
         if time.monotonic() >= deadline: raise TimeoutError('batch wall budget reached')
@@ -139,14 +153,18 @@ def main():
             raise ValueError('request decoding differs from runtime')
         # Adapter must atomically reject instance swaps/settings changes before
         # dispatch, using its observed identity, not labels supplied by the lock.
-        remaining = deadline - time.monotonic()
+        dispatched_at = time.monotonic()
+        remaining = deadline - dispatched_at
         if remaining <= 0: raise TimeoutError('batch wall budget reached')
         raw = runtime.generate(payload, expected_identity=expected,
                                timeout_seconds=min(180, remaining), max_response_bytes=8 * 1024 * 1024)
-        if time.monotonic() >= deadline: raise TimeoutError('batch wall budget reached')
+        returned_at = time.monotonic()
+        if returned_at >= deadline: raise TimeoutError('batch wall budget reached')
+        if returned_at - dispatched_at >= min(180, remaining): raise TimeoutError('request timeout reached')
         if not isinstance(raw, bytes) or len(raw) > 8 * 1024 * 1024:
             raise ValueError('response cap exceeded or invalid response bytes')
         response = json.loads(raw)
+        if not isinstance(response, dict): raise ValueError('invalid completion response')
         if response.get('model') != lock['response_model_id']:
             raise ValueError('served model identity changed')
         if response.get('system_fingerprint') != lock['system_fingerprint']:

@@ -13,10 +13,27 @@ that an answer is wrong. Model APIs may summarize completed logs, but do not
 choose feedback, judge correctness or intervene in the primary arms.
 
 Use one fixed learner, model revision/weight identity, tokenizer, serving
-version, output extraction and callable interface. The model is not selected
-yet: the available remote hardware is two A16 GPUs, not evidence that a
-particular checkpoint has been loaded. Freeze actual serving/decoding settings
-after excluded engineering fixtures establish feasibility. No weight training.
+version, output extraction and callable interface. The original 2026-11-21
+protocol left model selection pending; the amendment below records the later
+selection. Freeze actual serving/decoding settings after excluded engineering
+fixtures establish feasibility. No weight training.
+
+### Amendment 2026-11-29: owner-approved learner
+
+The owner selected `Qwen/Qwen2.5-7B-Instruct` at the exact Phase16 revision
+`a09a35458c702b33eeacc393d103063234e8bc28` for comparability (Tech Lead
+question `msg_cf03a645000e`). This supersedes the original pending-model
+statement and the provisional default wording in A6. Both the execution lock
+and observed loaded model must match this approved pair.
+
+At selection, no Phase17 scientific held-out outcomes had been opened:
+RUN_STATUS.md records no inference/model output and only bootstrap integrity,
+backup and source-preparation work. Earlier CPU oracle, task-split and snapshot
+integrity checks inspect fixture/task artifacts; they are not scientific
+held-out outcomes from learner generations. Historical bootstrap snapshots
+retain the original definition and are not rewritten by this amendment.
+Selection does not establish GPU capacity or model feasibility, authorize
+inference, or waive researcher approval, sandbox/serving proof or readiness.
 
 ## Tasks and enrollment
 

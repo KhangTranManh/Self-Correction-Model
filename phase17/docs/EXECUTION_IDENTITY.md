@@ -1,9 +1,10 @@
 # A6 execution identity contract
 
-Phase17 has no agreed learner recorded in PROTOCOL.md. The non-authorizing
-pilot definition defaults to the tracked Phase16 pin
+The 2026-11-29 owner-approved protocol amendment selects
 `Qwen/Qwen2.5-7B-Instruct@a09a35458c702b33eeacc393d103063234e8bc28`
-(phase16/docs/A0_DISCOVERY_GPU_V1.md). Researcher approval, readiness,
+for Phase16 comparability. The driver enforces this pair before adapter loading
+and manifest creation, and verify_runtime also enforces it independently.
+The pilot definition remains non-authorizing. Researcher approval, readiness,
 clean Git, immutable snapshots, resume receipts and all other gates still apply.
 No deployment identity, GPU capacity or model feasibility has been established.
 
@@ -65,3 +66,7 @@ source replacement after that read and stale `.pyc` files cannot change the
 code executed by this loader. Adapter imports also require normal deployment
 review and pinning. Decoding comparisons preserve JSON types, rejecting e.g.
 `stream: 0` and `max_tokens: 2048.0` at lock, observation and request boundaries.
+
+Initial runtime and sandbox verification precede manifest creation. The driver
+also rejects per-call elapsed time exceeding its bounded timeout on return.
+Hard in-flight cancellation and bounded reads remain trusted-adapter duties.
