@@ -35,6 +35,21 @@ class ScorerTests(unittest.TestCase):
         self.assertEqual(len(result['unavailable']), 4)
         self.assertEqual(result['evaluation_status_counts']['baseline'], {'completed':4})
 
+    def test_fixture_builder_uses_manifest_and_scores(self):
+        from fixture_builder import build
+        from run_manifest import verify_snapshots
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'run'
+            build(root)
+            manifest = json.loads((root / 'run_manifest.json').read_text())
+            verify_snapshots(root, manifest)
+            archive = Path(directory) / 'snapshot.tar.gz'
+            create(root, archive)
+            result = score(archive, samples=1000)
+            expected = score(FIXTURE / 'snapshot.tar.gz', samples=1000)
+            for key in ('screened', 'enrolled', 'non_enrolled', 'arms', 'primary', 'secondary', 'cost'):
+                self.assertEqual(result[key], expected[key])
+
     def modified(self, change):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / 'run'

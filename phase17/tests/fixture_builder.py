@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from batch_runner import run_batch
-from evidence_bundle import create
+from test_batch_runner import fixture_manifest
 
 
 def build(root):
@@ -19,7 +19,7 @@ def build(root):
         return {'status': 'completed', 'observations': [
             {'case_id': c['case_id'], 'status': 'returned', 'value': int(code)} for c in cases]}
     run_batch(tasks, lambda item: [{'case_id': 'h', 'args': [], 'expected': 1}],
-              root, transport, evaluate, 'synthetic-model')
+              root, transport, evaluate, 'fixture-model', manifest=fixture_manifest(root))
     # Replace nondeterministic timing with a reproducible recorded fixture value, rebind hashes.
     from prepare_source_registry import canonical
     for directory in root.iterdir():
