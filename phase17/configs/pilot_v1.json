@@ -10,8 +10,8 @@
   "max_generated_tokens": 245760,
   "checkpoint_every_tasks": 1,
   "local_verified_snapshot_every_tasks": 5,
-  "model_id": null,
-  "model_revision": null,
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
   "source_manifest_sha256": null,
   "inference_authorized_by_this_config": false,
   "training": false

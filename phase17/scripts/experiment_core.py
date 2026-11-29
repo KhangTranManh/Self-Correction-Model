@@ -126,3 +126,31 @@ def execution_config():
     return {'system': SYSTEM, 'wrong_feedback': WRONG, 'temperature': 0.7,
             'top_p': 0.95, 'max_tokens': 2048, 'stream': False,
             'seed_algorithm': 'sha256-item-stage-p17-v1'}
+
+
+def execution_decoding():
+    return {k: execution_config()[k] for k in ('temperature', 'top_p', 'max_tokens', 'stream')}
+
+
+def validate_runtime_lock(lock):
+    """Additional execution-only proof; legacy snapshots remain readable."""
+    import re
+    for key in ('model_revision', 'tokenizer_revision'):
+        if not isinstance(lock.get(key), str) or not re.fullmatch('[0-9a-f]{40}', lock[key]):
+            raise ValueError('immutable revision required: ' + key)
+    if not isinstance(lock.get('tokenizer_id'), str) or not lock['tokenizer_id']:
+        raise ValueError('tokenizer identity missing')
+    if not isinstance(lock.get('tokenizer_sha256'), str) or not re.fullmatch('[0-9a-f]{64}', lock['tokenizer_sha256']):
+        raise ValueError('tokenizer content digest missing')
+    if not same_json(lock.get('decoding'), execution_decoding()):
+        raise ValueError('effective decoding proof missing or changed')
+
+
+def same_json(actual, expected):
+    """Compare JSON values without Python's bool/int or int/float coercion."""
+    if type(actual) is not type(expected): return False
+    if isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(same_json(actual[k], v) for k, v in expected.items())
+    if isinstance(expected, list):
+        return len(actual) == len(expected) and all(same_json(a, b) for a, b in zip(actual, expected))
+    return actual == expected
