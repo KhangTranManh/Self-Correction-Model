@@ -138,6 +138,7 @@ def main():
     runtime = load_runtime(args.runtime_adapter, deployment)
     # Also runs on resume, before run_batch can read or issue any generation.
     expected = verify_runtime(lock, runtime)
+    if hasattr(runtime, "bind_budget"): runtime.bind_budget(lock)
     manifest = prepare_manifest(args.run_dir, lock, config, scientific_git(ROOT))
 
     def transport(payload):

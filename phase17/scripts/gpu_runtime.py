@@ -105,6 +105,16 @@ class Runtime:
         self.identity, self.files = copy.deepcopy(observation), files
         self.mutex = threading.Lock()
         self.calls = self.tokens = 0
+        self.budget = None
+        self.excluded_smoke = False
+
+    def bind_budget(self, lock):
+        from gpu_budget import Budget
+        budget = Budget(lock)
+        if self.budget is not None and self.budget.scope != budget.scope:
+            raise ValueError("runtime cohort cannot change")
+        if self.excluded_smoke: raise ValueError("excluded engine cannot become scientific")
+        self.budget = budget
 
     def close(self):
         # Kill the group even if the engine leader already exited: CUDA worker
@@ -136,6 +146,10 @@ class Runtime:
             if self.calls >= 120 or self.tokens + 2048 > 245760: raise ValueError('budget exhausted')
             self.calls += 1
             self.tokens += 2048  # reserve even if interrupted; never retry automatically
+            if self.budget is not None:
+                self.budget.reserve()
+            elif not self.excluded_smoke:
+                raise ValueError("locked cohort budget required")
             self.pipe.send_bytes(raw)
             remaining = timeout_seconds - (time.monotonic() - start)
             if remaining <= 0 or not self.pipe.poll(remaining): raise TimeoutError('generation deadline')

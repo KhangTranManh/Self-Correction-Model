@@ -3,10 +3,8 @@
 This draft approves no adapter or scientific task. Independent adapter review,
 A2 independent backup/restore, A5 real history/admission/oracle, A8 measurement,
 and final owner approval remain required. No fixture can satisfy those gates.
-Integration tests use A6 PR #5 `cc595ce84ac5ce19f1010e3188369358f5e81e2a`
-and A11 PR #4 `5f3915242424a17b1d91d01690813ff5fa2a5d1e` only in a separate
-worktree; neither diff belongs to this PR. Retest their final review-fix heads
-before merge. Do not edit their code or immutable A4 run lineage.
+Integration tests use merged main `764a664af01a672d2111b2f2716335b6056b2d22`,
+including final A6 PR #5 `e357ba3` and A11 PR #4 `d86abe2`.
 
 ## Capacity and billing
 
@@ -19,16 +17,17 @@ Pin context 8192: at most 6144 prompt tokens plus 2048 output tokens, one sequen
 After A5, tokenize every actual feedback prompt before renting; overflow stops
 for reviewed context/capacity changes, never silent truncation.
 
-Assume 20â€“60 sustained tokens/s (unmeasured): `245760/rate/3600` = 1.14â€“3.41 h
-for at most 120 calls. Add fresh setup/download 0.5â€“1.5 h, excluded smoke
-0.15â€“0.3 h, one retained-engine load 0.05â€“0.10 h, prefill 0.1â€“0.4 h,
-verification 0.2â€“0.5 h, and snapshots/independent receipts 0.15â€“0.4 h:
-approximately 2.3â€“6.7 h. Propose a **9 billed GPU-hour cap**, subject to explicit
-owner choice with the provider before renting. Billing continues during pauses.
+Assume 35-50 sustained tokens/s (unmeasured): decode takes 1.37-1.95 h.
+Add setup/download 0.5-1.5 h, smoke 0.15-0.3 h, load 0.05-0.10 h,
+prefill 0.1-0.4 h, verification 0.2-0.5 h, snapshots 0.15-0.4 h,
+initial operator hold 0.25 h and six receipt holds of 0.25 h each.
+Total is approximately 4.27-6.90 h; with 1.25 margin, 5.34-8.63 h.
+Propose a **9 billed GPU-hour cap**, subject to explicit owner choice before
+renting. Billing continues during all holds; recalculate with measured values.
 Recalibrate `ceil(1.25*(setup+smoke+load+tokens/rate/3600+prefill+verification+snapshots+initial_hold+6*receipt_hold))`
 after A8. There are six five-task batches, at most 20 calls per batch, with the
 unchanged 2400-second batch and 180-second call limits. Stop/resize for OOM,
-prompt overflow, VRAM headroom below 10%, sustained rate below 20 tok/s,
+prompt overflow, VRAM headroom below 10%, sustained rate below 35 tok/s,
 p95 approaching 180 s, estimated next batch exceeding 2400 s, or insufficient
 remaining billed time for a complete batch and backup. Never raise call/token
 budgets to compensate. Reload after a crash cannot continue an existing lock.
@@ -79,9 +78,12 @@ SHA256s. Engine loading uses only the verified read-only local snapshot.
 
 Use **one trusted runner container** from the immutable vLLM image. It holds the
 engine and A4 runner, with no network, read-only repository/model mounts, a
-writable ignored private outputs mount, and a reviewed static Docker CLI plus
+writable ignored outputs mount, and a reviewed static Docker CLI plus
 the local host Docker socket. The socket is privileged host control held by
-trusted runner code. It is never mounted into candidate containers. Candidate
+trusted runner code. This is root-equivalent host access: runner code can start
+privileged or networked containers despite runner restrictions. Trust the
+reviewed vLLM image, runner dependencies and scripts as host root; explicitly
+record acceptance in the A8 review. No socket proxy is implemented. It is never mounted into candidate containers. Candidate
 containers remain the existing networkless, unprivileged, read-only CPU
 sandbox with no GPU/socket/model mount. This is a local Docker topology, not a
 remote inference service. Never expose an API or open a port.
@@ -274,3 +276,24 @@ fixes need exact-head overlay retesting when available; no untested newer head
 is implied by the recorded test results.
 
 Before any rental, an independently authorized CPU Docker operator must pull the exact image and run `docker run --rm --network none --read-only --entrypoint python3 --mount "type=bind,src=$REPO,dst=/p17,readonly" --workdir /p17 <exact pinned image> phase17/scripts/gpu_environment.py`, retaining its Python patch, Torch CUDA and complete distribution inventory. This command was not run in A8a because image-layer downloads are excluded. Any mismatch blocks rental pending independent runtime review.
+
+## Durable scientific cohort budget
+
+All private run directories share `outputs/.p17-cohort-budget.sqlite3` in the
+clone; the trusted runner mounts the entire ignored outputs directory.
+Retain this file and its SQLite journal on durable local storage across all
+restarts and replacements. Never delete, relocate, restore an older copy, or
+use a new clone/storage root to reset it. The trusted root-equivalent operator
+owns this persistence boundary. Back up the ledger with generation stopped;
+never roll it back when restoring run artifacts.
+
+After A6 verifies the immutable lock, the driver binds the adapter to its
+(task_manifest_sha256, heldout_manifest_sha256, prompt_config_sha256) hash.
+Deployment observations and run directories are absent, so replacements share
+one budget. Each scientific call commits an append-only SQLite reservation of
+one call and 2048 tokens with BEGIN IMMEDIATE and synchronous=FULL before pipe
+dispatch. No refunds follow short responses, errors, timeouts or crashes.
+Cumulative caps are 120 calls / 245760 generated tokens; corrupt or unavailable
+storage refuses dispatch. An excluded smoke engine cannot bind a scientific
+cohort. Replacement still requires reviewed owner reconciliation; the budget
+never authorizes uncertain task retries.

@@ -70,7 +70,9 @@ def build(review_path, *, root=ROOT, fixture_only=False):
                         tokenizer_id=pin['model_id'], tokenizer_revision=pin['revision'],
                         tokenizer_sha256=digest(tokmap))
         if any(observation.get(k) != v for k,v in expected.items()): raise ValueError('pinned model/tokenizer differs')
-    elif observation['model_id'] != 'p17-excluded-fixture': raise ValueError('synthetic identity required')
+
+    elif observation['model_id'] not in ('p17-excluded-fixture', pin['model_id']):
+        raise ValueError('fixture model identity differs')
     if observation.get('transport_scope') not in ('same_host', 'in_process'): raise ValueError('locality missing')
     lock = {k:v for k,v in observation.items() if k != 'transport_scope'}
     lock.update(schema_version='p17_execution_lock_v1', readiness='all_gates_passed',

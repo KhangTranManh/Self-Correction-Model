@@ -35,8 +35,9 @@ def fixture(root):
     scripts = root / 'phase17/scripts'; scripts.mkdir(parents=True)
     for path in (b.ROOT / 'phase17/scripts').glob('*.py'): shutil.copyfile(path, scripts/path.name)
     files = {p.relative_to(root).as_posix():b.filehash(p) for p in scripts.glob('*.py')}
-    identity = dict(model_id='p17-excluded-fixture', model_revision='a'*40,
-        tokenizer_id='p17-excluded-fixture', tokenizer_revision='a'*40, tokenizer_sha256='b'*64,
+    import inference_driver as driver
+    identity = dict(model_id=driver.APPROVED_MODEL_ID, model_revision=driver.APPROVED_MODEL_REVISION,
+        tokenizer_id=driver.APPROVED_MODEL_ID, tokenizer_revision=driver.APPROVED_MODEL_REVISION, tokenizer_sha256='b'*64,
         serving_identity_sha256='c'*64, deployment_sha256=b.digest(files),
         sandbox_image_digest='sha256:'+'d'*64, decoding=execution_decoding(), transport_scope='same_host')
     tasks = [dict(item_id=f'fixture_{i}', function_name='f', prompt='Excluded synthetic fixture',

@@ -35,6 +35,9 @@ class BootstrapTests(unittest.TestCase):
     def test_pins(self):
         pin = json.loads((b.BOOT / 'model-artifacts.json').read_text())
         self.assertEqual(pin['revision'], 'a09a35458c702b33eeacc393d103063234e8bc28')
+        import inference_driver as driver
+        self.assertEqual(pin['model_id'], driver.APPROVED_MODEL_ID)
+        self.assertEqual(pin['revision'], driver.APPROVED_MODEL_REVISION)
         self.assertEqual(len(pin['files']), 11)
         self.assertTrue(all(len(v) == 64 for v in pin['files'].values()))
         self.assertEqual(b.digest(b.deployment()), b.digest(b.deployment()))
@@ -46,7 +49,10 @@ class BootstrapTests(unittest.TestCase):
     def test_runtime_bounds(self):
         ident = {'model_id': 'fixture', 'decoding': r.DECODE, 'transport_scope': 'same_host'}
         payload = dict(model='fixture', messages=[], seed=1, **r.DECODE)
-        def runtime(): return r.Runtime(Process(), Pipe(), ident, b.deployment())
+        def runtime():
+            rt = r.Runtime(Process(), Pipe(), ident, b.deployment())
+            rt.excluded_smoke = True
+            return rt
         with patch.object(r.os, 'killpg', create=True):
             rt = runtime()
             self.assertEqual(rt.generate(payload, expected_identity=ident, timeout_seconds=1, max_response_bytes=10), b'{}')

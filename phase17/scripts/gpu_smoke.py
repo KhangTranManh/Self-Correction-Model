@@ -88,6 +88,7 @@ def main():
     payload = longest_prompt(tokenizer)
     start = time.monotonic(); rt = create_runtime()
     try:
+        rt.excluded_smoke = True  # This engine is never cached for scientific execution.
         loaded = time.monotonic()
         report = workload(rt, payload)
         report['load_seconds'] = loaded - start
