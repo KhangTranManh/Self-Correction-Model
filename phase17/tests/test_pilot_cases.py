@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from local_source_fixture import public_pilot_bank
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from prepare_pilot_cases import build
@@ -13,9 +14,11 @@ from experiment_core import equivalent
 
 class CaseTests(unittest.TestCase):
     def test_prepared_artifacts_reproduce_and_have_disjoint_cases(self):
-        report, heldout = build()
+        with public_pilot_bank():
+            report, heldout = build()
         expected = json.loads((ROOT / 'phase17/data/pilot_case_preparation_v1.json').read_text(encoding='utf-8'))
         self.assertEqual(report, expected)
+        self.assertEqual(heldout, json.loads((ROOT / 'phase17/data/pilot_heldout_v1.json').read_text(encoding='utf-8')))
         self.assertEqual(len(report['tasks']), 30)
         private = {t['item_id']: t['cases'] for t in heldout['tasks']}
         for task in report['tasks']:

@@ -6,7 +6,7 @@ import random
 from pathlib import PurePosixPath
 
 from evidence_bundle import verify, require
-from experiment_core import ARMS
+from experiment_core import ARMS, CHECKPOINT_SCHEMA
 from prepare_source_registry import canonical
 
 STAGES = ('baseline', *ARMS)
@@ -27,6 +27,26 @@ def _score(archive, seed=17, samples=10000):
                    and name.startswith('checkpoint_') and name.endswith('.json')]
     require(bool(checkpoints), 'completed checkpoint missing')
     checkpoints = sorted(checkpoints, key=lambda name: int(name[11:-5]))
+    versions = [read(name).get('schema_version') for name in checkpoints]
+    require(all(version in (None, CHECKPOINT_SCHEMA) for version in versions),
+            'unsupported checkpoint schema')
+    if CHECKPOINT_SCHEMA in versions or 'run_manifest.json' in manifest['files']:
+        # Reuse A4 validation rather than define a second provenance protocol.
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from evidence_bundle import restore
+        from run_manifest import verify_snapshots
+        from batch_runner import verify_checkpoint
+        require(all(version == CHECKPOINT_SCHEMA for version in versions),
+                'checkpoint schema/provenance mismatch')
+        with TemporaryDirectory() as directory:
+            root = Path(directory) / 'evidence'
+            restore(archive, root)
+            provenance = read('run_manifest.json')
+            verify_snapshots(root, provenance)
+            for name in checkpoints:
+                tasks = [{'item_id': item} for item in read(name)['summary_hashes']]
+                verify_checkpoint(root, root / name, provenance, tasks)
     checkpoint = read(checkpoints[-1])
     count = checkpoint['completed_tasks']
     require(type(count) is int and count >= 0 and count == int(checkpoints[-1][11:-5]),
