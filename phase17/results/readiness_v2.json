@@ -1,0 +1,28 @@
+{
+  "schema_version": "p17_readiness_report_v2",
+  "case_preparation": "phase17/data/pilot_case_preparation_v2.json",
+  "qualification_sha256": "b3976361c2714b26eab41e126497026b6b62f258f609aeb7bad9abcd639a39e3",
+  "counts": {
+    "screened": 30,
+    "source_verified": 30,
+    "phase16_lock_disjoint": 30,
+    "development_oracle_cases": 240,
+    "heldout_integrity_cases": 480,
+    "approved": 0,
+    "pending": 30
+  },
+  "case_preparation_sha256": "7be83f0b989481054e6c9f7650192ce83b776b6c321c278c9992279b63e6e077",
+  "checks": {
+    "thirty_prospective_tasks": true,
+    "case_hashes_and_split_disjointness": true,
+    "bounded_oracle_crosschecks": true,
+    "fresh_semantic_history_clearance": false,
+    "sandbox_certification": false,
+    "model_identity_lock": false,
+    "live_inference_runner_certification": false
+  },
+  "inference_ready": false,
+  "model_calls": 0,
+  "next_step": "Complete history/semantic audit and CPU sandbox, then bind actual serving identity and validate live runner on excluded fixtures.",
+  "report_sha256": "17d371ea97374e08d62daead374176f1aae9162a5531445c89354bf2f9abe39a"
+}

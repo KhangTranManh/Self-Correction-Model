@@ -5,6 +5,10 @@ blind retry, wrong-only feedback and a concrete verifier counterexample at
 matched generation budgets. No scientific task pool is frozen and no model
 inference or training has run in this phase.
 
+Current CPU readiness: [v2 report](results/readiness_v2.json), with
+[qualification evidence and remaining gaps](docs/PROBLEM_QUALIFICATION_V2.md).
+All 30 tasks remain pending full history clearance; 0/30 are approved.
+
 Phases 7–8 motivate the blind-retry baseline. Phase 16 produced bounded
 single-task corrections but no independent transfer result. Phase 17 tests
 the value of feedback on the current task; it does not claim learning across
