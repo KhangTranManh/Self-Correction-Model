@@ -35,6 +35,31 @@ print('__P18_AXES__'+json.dumps(rows,allow_nan=False))
 '''
 
 
+def sandbox_status(image=IMAGE, run=subprocess.run):
+    """Report whether the Docker daemon is reachable and the pinned image is loaded.
+
+    Returns {'ready': bool, 'reason': str}. Never pulls or builds anything.
+    """
+    try:
+        daemon = run(['docker', 'version', '--format', '{{.Server.Version}}'],
+                     capture_output=True, text=True, timeout=30)
+    except FileNotFoundError:
+        return {'ready': False, 'reason': 'docker CLI not found on PATH'}
+    except subprocess.TimeoutExpired:
+        return {'ready': False, 'reason': 'docker daemon did not answer within 30 s'}
+    if daemon.returncode or not daemon.stdout.strip():
+        return {'ready': False, 'reason': 'docker daemon not reachable (start Docker Desktop / dockerd)'}
+    try:
+        found = run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image],
+                    capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        return {'ready': False, 'reason': 'docker image inspect timed out'}
+    if found.returncode:
+        return {'ready': False, 'reason': 'pinned sandbox image ' + image + ' is not loaded; '
+                'see phase18/docs/SANDBOX.md (docker load the saved image tar; do not rebuild)'}
+    return {'ready': True, 'reason': 'docker ' + daemon.stdout.strip() + ', image present'}
+
+
 def evaluate(files, cases):
     if not files or any(not re.fullmatch(r'[a-z][a-z0-9_]*\.py', name) for name in files):
         raise ValueError('unsafe module filename')
@@ -60,7 +85,9 @@ def evaluate(files, cases):
                 subprocess.run(['docker', 'rm', '--force', cid.read_text().strip()], capture_output=True, timeout=15)
             return {'status': 'timeout', 'observations': []}
     if result.returncode:
-        raise RuntimeError('sandbox execution/infrastructure failure, exit=' + str(result.returncode))
+        hint = ' (image missing or docker run refused)' if result.returncode == 125 else ''
+        raise RuntimeError('sandbox execution/infrastructure failure, exit=' + str(result.returncode)
+                           + hint + ': ' + result.stderr.strip()[-300:])
     lines = [line[len('__P18_AXES__'):] for line in result.stdout.splitlines() if line.startswith('__P18_AXES__')]
     if len(lines) != 1:
         return {'status': 'invalid_result', 'observations': []}
