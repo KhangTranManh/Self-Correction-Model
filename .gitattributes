@@ -13,3 +13,4 @@ phase1/data/problems/code.jsonl -text
 
 # Phase 17 manifests bind exact artifact bytes across Windows/Linux checkouts.
 phase17/** -text
+phase18/** -text

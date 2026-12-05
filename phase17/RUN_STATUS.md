@@ -1,5 +1,9 @@
 # Phase 17 run status
 
+**Closed 2026-12-01 by user request.** The final disposition is in
+[FINAL_REPORT.md](docs/FINAL_REPORT.md). Earlier entries are historical;
+no inference, rental, or training is scheduled by this closure.
+
 | Date | Entry |
 |---|---|
 | 2026-11-21 | User authorized creation of Phase 17, connection to the remote host and remote definition with local evidence recovery. Defined a 30-task descriptive feedback-versus-retry pilot, three matched branch calls and a five-task verified local snapshot boundary. Scientific data/model locks remain pending; no inference or training has run. |

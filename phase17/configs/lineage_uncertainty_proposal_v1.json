@@ -1,0 +1,73 @@
+{
+  "schema_version": "p17_lineage_uncertainty_proposal_v1",
+  "status": "proposal_not_execution_authorization",
+  "base_commit": "764a664af01a672d2111b2f2716335b6056b2d22",
+  "purpose": "Measure the incremental value of verifier feedback on the current task without claiming absence of pretraining contamination or clean independent-task transfer.",
+  "research_question": "Among executable baseline development failures in a prospectively frozen task cohort, does one counterexample-guided attempt outperform one blind retry and one wrong-only attempt on evaluation cases unavailable to all generation arms?",
+  "change_from_protocol_v1": {
+    "proposed_change": "Allow unresolved historical lineage as an explicitly labeled analysis stratum, not as a certified-clean task. Historical corpus unavailability alone would no longer prevent a bounded descriptive repair study after separate owner approval and implementation review.",
+    "unchanged": [
+      "Do not reuse Phase 16 correction tasks or inspected evaluation outcomes as new scientific evaluation tasks.",
+      "Freeze task selection, family grouping, exclusions, all prompts, case splits and oracle evidence before baseline generation.",
+      "Enroll repairs using development failures only; never route or tune from held-out outcomes.",
+      "Preserve shared baseline and the three matched blind_retry, wrong_only and counterexample arms.",
+      "Keep truncation, syntax, timeout and infrastructure failures separate from substantive failures.",
+      "Preserve model identity, sandbox isolation, resource budgets, checkpoints and verified backup gates.",
+      "Do not train or modify model weights."
+    ]
+  },
+  "lineage_strata": [
+    {
+      "id": "examined_no_overlap_detected",
+      "meaning": "No flags in the documented accessible corpus and checks; not evidence of absence from pretraining or inaccessible history.",
+      "required_metadata": ["corpus_manifest_hash", "formats_and_roots_covered", "scanner_hash", "scan_errors", "semantic_review_scope"]
+    },
+    {
+      "id": "unresolved_history",
+      "meaning": "Relevant corpus unavailable or semantic lineage unresolved. Preserve uncertainty explicitly and report separately.",
+      "required_metadata": ["missing_coverage_category", "available_screen_evidence_hash", "unresolved_reason"]
+    },
+    {
+      "id": "known_historical_overlap",
+      "meaning": "Known overlap may be retained only as a separately preregistered exploratory repair cohort, never counted as independent clean evaluation.",
+      "required_metadata": ["opaque_overlap_evidence_hash", "overlap_type", "prior_task_or_output_exposure_category"]
+    }
+  ],
+  "hard_exclusions_even_under_this_proposal": [
+    "Task previously used for prompt tuning, correction construction or inspected scientific held-out outcomes in this project.",
+    "Unresolved task contract, oracle disagreement, or expected values copied from candidate answers without independent justification.",
+    "Development/evaluation case overlap, accessible held-out answers during generation, or an unreviewed oracle/source leak.",
+    "Broken sandbox, unverifiable learner identity, failed durable storage/backup or exceeded frozen budget."
+  ],
+  "interpretation_limits": [
+    "Paired arms on the same task reduce task-composition differences but do not remove memorization effects or unequal response to feedback.",
+    "Fresh generated inputs are not fresh independent tasks; changed names or constants do not establish semantic independence.",
+    "Claims concern bounded current-task repair under this model and corpus, not cross-task learning, weight-update benefit or general model accuracy.",
+    "An unknown stratum is never silently promoted to clean."
+  ],
+  "prospective_analysis": {
+    "unit": "task, with semantic family clustering reported; cases are not independent samples",
+    "primary_contrast": "counterexample minus blind_retry in full held-out task correctness among development-enrolled tasks",
+    "secondary_contrast": "counterexample minus wrong_only",
+    "report": [
+      "All screened tasks, development enrollment, excluded/incomplete tasks and reasons.",
+      "Paired wins, losses and ties overall and separately for each frozen lineage stratum.",
+      "Sensitivity summaries excluding known-overlap tasks and separately restricting to examined_no_overlap_detected; report insufficient coverage rather than fabricate estimates.",
+      "Loss of baseline-passed cases, per-task correctness, prompt/output tokens and wall time.",
+      "Descriptive uncertainty at task/family level; a small pilot is not a confirmatory superiority claim."
+    ],
+    "selection_rule": "Freeze original cohort and strata before outcomes. Do not replace unsuccessful, slow or overlapped tasks after observing model results."
+  },
+  "next_verifiable_units": [
+    "Review and approve this scope amendment independently of GPU/model authority.",
+    "Inspect current 30-task preparation without opening held-out outcomes; record coverage metadata and lineage strata in a new versioned manifest.",
+    "Amend protocol, readiness schema and tests together so bounded-study readiness cannot masquerade as full-history clearance; keep old protocol and evidence immutable.",
+    "Verify the same runner rejects case leakage, oracle disagreement and identity/sandbox failures even when historical lineage is unresolved.",
+    "Complete model/runtime and backup certification on excluded engineering fixtures, then obtain a separate execution lock for the frozen bounded pilot."
+  ],
+  "existing_protocol_superseded": false,
+  "existing_readiness_modified": false,
+  "data_approved_by_this_file": false,
+  "gpu_execution_authorized": false,
+  "training_authorized": false
+}

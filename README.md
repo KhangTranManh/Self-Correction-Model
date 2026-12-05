@@ -91,17 +91,26 @@ remain unanswered. No Phase 16 weight update ran. See the
 [Phase 16 final report](phase16/docs/FINAL_REPORT.md) for evidence and
 reproducibility limits.
 
-## Phase 17 in preparation
+## Phase 17 closed and Phase 18 active
 
-Phase 17 asks whether a concrete verifier counterexample helps a model repair
+Phase 17 closed on 2026-12-01 without a scientific inference comparison or
+training run. See its [final report](phase17/docs/FINAL_REPORT.md).
+Its historical design asked whether a concrete verifier counterexample helps a model repair
 the current task more effectively than blind retry or wrong-only feedback.
 It defines a 30-task descriptive Python pilot with one fixed learner, matched
 generation caps, independent held-out checks and verified remote-to-local
 evidence snapshots. The definition is deployed on the remote host and a
 snapshot has been downloaded and restored with matching hashes. No Phase 17
 scientific task pool or model execution lock is frozen and no inference or
-training has run. See [Phase 17](phase17/README.md) and its
+training ran in the committed Phase 17 evidence. See [Phase 17](phase17/README.md) and its
 [prospective protocol](phase17/docs/PROTOCOL.md).
+
+Phase 18 studies explicit requirement changes from A to B and preservation
+of unchanged behavior. Its first Codex CLI engineering cohort contains 100
+parameterized pairs in four change families; saved code and CPU assessments
+are under `outputs/phase18/pilot100_v1/`. See [Phase 18](phase18/README.md) and
+[pilot results and limitations](phase18/docs/PILOT100_REPORT.md). No training
+or independent-family generalization result is claimed.
 
 ## Data rules
 

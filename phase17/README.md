@@ -1,6 +1,11 @@
 # Phase 17 — verifier feedback versus blind retry
 
-**Status: definition deployed and backup smoke verified, 2026-11-21.** Compare
+**Status: closed on 2026-12-01 at the user's request.** See
+[final report](docs/FINAL_REPORT.md). No scientific inference or training ran
+in the committed Phase 17 evidence. Phase 18 replaces the research direction
+with controlled contract-change adaptation. The following description is historical.
+
+Compare
 blind retry, wrong-only feedback and a concrete verifier counterexample at
 matched generation budgets. No scientific task pool is frozen and no model
 inference or training has run in this phase.
