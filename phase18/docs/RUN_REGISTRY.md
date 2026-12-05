@@ -17,8 +17,9 @@ python -B -m unittest discover -s phase18/tests -p test_run_registry.py -v
 python -B phase18/scripts/run_registry.py
 ```
 
-This checks the schema and repository evidence. It reports that run-root
-evidence was unchecked, even when the registry declares a verified inventory.
+For a pending inventory, this checks the schema and repository evidence.
+A registry marked `verified` requires `--run-root` and exits with an error
+when that argument is missing.
 
 Pass an external root to check its immediate directories and the immediate
 children of each folder in `scan_children`. Each must be classified as a run
@@ -33,10 +34,11 @@ recalculate every registered digest. It does so without writing to the root.
 python -B phase18/scripts/run_registry.py --run-root D:/AGI/outputs/phase18
 ```
 
-Use the pending report to get the list of folders and manifests awaiting source
-inspection. With the external root available, the report includes missing and
-unclassified folders and recalculates available pending digests for review.
-The report does not change the registry or certify external evidence.
+Use the pending report to list folders and manifests awaiting inspection and
+all external evidence files. With a root, it identifies missing and unclassified
+folders, reports file presence and computes available pending digests. A
+malformed manifest gets an error on its own entry while the other checks
+continue. The report leaves the registry and source untouched.
 
 ```text
 python -B phase18/scripts/run_registry.py --report-pending
@@ -67,6 +69,9 @@ remain unverified.
   `top_k=20` when requests omitted them. `sampling.penalty_source` records
   whether the two settings were inherited or explicit. The validator checks
   the recorded date and penalty provenance against the run's control phase.
+  Before 2026-12-04 the date establishes the phase for serving runs. On that
+  date, later, and for undated runs, sampling provenance identifies inherited
+  settings.
   The explicit 1.1 probe arm belongs to the control and uses `top_k=-1`.
   [Phase 18 run status](../RUN_STATUS.md)
 - Failed launches and quarantined scoring attempts have their own entries.

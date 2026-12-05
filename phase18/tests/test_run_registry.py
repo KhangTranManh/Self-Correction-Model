@@ -1,5 +1,6 @@
 """Offline validation of the Phase 18 registry and synthetic output snapshots."""
 
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -9,15 +10,20 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from run_registry import RegistryError, SAMPLING, load_registry, pending_report, validate_registry  # noqa: E402
+from run_registry import (  # noqa: E402
+    REGISTRY, RegistryError, SAMPLING, load_registry, parse_json, pending_report, validate_registry,
+)
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/run_registry.py'
 
 
 class HistoricalRegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.registry = parse_json(REGISTRY.read_text(encoding='utf-8'))
+
     def test_known_pre_control_qwen_runs_are_excluded(self):
-        runs = {run['id']: run for run in load_registry()['runs']}
+        runs = {run['id']: run for run in self.registry['runs']}
         for run_id in (
             'gpu_serving_tp2_v1', 'axes_run_v1', 'axes_v2_run',
             'scope_temp_v1_t000', 'scope_temp_v1_t070', 'scope_temp_v1_t100',
@@ -32,7 +38,7 @@ class HistoricalRegistryTests(unittest.TestCase):
         self.assertIn('quarantine_infra_timeout', runs['axes_v2_run']['status_details'])
 
     def test_controls_have_explicit_neutral_settings(self):
-        runs = {run['id']: run for run in load_registry()['runs']}
+        runs = {run['id']: run for run in self.registry['runs']}
         for run_id, count in [('scope_temp_v1_t000_rp100', 15), ('scope_temp_v1_t070_rp100', 75)]:
             with self.subTest(run_id=run_id):
                 run = runs[run_id]
@@ -45,7 +51,9 @@ class HistoricalRegistryTests(unittest.TestCase):
     def test_validator_rejects_relabelled_historical_runs(self):
         for run_id, phase in [('axes_v2_run', 'control'), ('gpu_serving_tp2_v1', 'post_control')]:
             with self.subTest(run_id=run_id):
-                registry = load_registry()
+                # This mutation checks provenance independently of the private source.
+                registry = deepcopy(self.registry)
+                registry['source_inventory'] = 'pending_source'
                 run = next(run for run in registry['runs'] if run['id'] == run_id)
                 run.update(qwen_phase=phase, status='valid')
                 with self.assertRaisesRegex(RegistryError, 'identifies pre-control Qwen'):
@@ -55,7 +63,7 @@ class HistoricalRegistryTests(unittest.TestCase):
                     validate_registry(registry)
 
     def test_documented_attempts_can_be_queried_by_outcome(self):
-        runs = load_registry()['runs']
+        runs = self.registry['runs']
         self.assertEqual({run['id']: run['folder_state'] for run in runs if run['status'] == 'failed'}, {
             'worker_probe_v1_gpt54_mini_refused': 'none',
             'gpu_serving_tp2_v1_initial_startup_failed': 'none',
@@ -100,7 +108,7 @@ class RegistryFixtureTests(unittest.TestCase):
         }
         self.registry = {
             'schema_version': 1,
-            'source_inventory': 'verified',
+            'source_inventory': 'pending_source',
             'runs': [self.run],
             'administrative': [{
                 'folder': 'batch', 'folder_state': 'observed',
@@ -113,6 +121,8 @@ class RegistryFixtureTests(unittest.TestCase):
         path = self.root.parent / 'fixture-registry.json'
         path.write_text(json.dumps(self.registry), encoding='utf-8')
         self.assertEqual(load_registry(path), self.registry)
+        self.registry['source_inventory'] = 'verified'
+        path.write_text(json.dumps(self.registry), encoding='utf-8')
         self.assertEqual(load_registry(path, self.root), self.registry)
 
     def test_schema_rejects_missing_fields_invalid_date_and_count(self):
@@ -167,19 +177,26 @@ class RegistryFixtureTests(unittest.TestCase):
             validate_registry(self.registry, self.root)
 
     def test_fabricated_verified_digest_is_never_reported_as_verified(self):
+        self.registry['source_inventory'] = 'verified'
         self.config['sha256'] = 'a' * 64
         path = self.root.parent / 'fixture-registry.json'
         path.write_text(json.dumps(self.registry), encoding='utf-8')
         command = [sys.executable, '-B', str(SCRIPT), '--registry', str(path)]
-        schema = subprocess.run(command, capture_output=True, text=True, check=True)
-        self.assertIn('Run-root evidence was not checked', schema.stdout)
-        self.assertNotIn('verified', schema.stdout.casefold())
+        with self.assertRaisesRegex(RegistryError, 'verified inventory requires --run-root'):
+            load_registry(path)
+        for args in (command, [*command, '--report-pending']):
+            with self.subTest(args=args):
+                schema = subprocess.run(args, capture_output=True, text=True)
+                self.assertEqual(schema.returncode, 1)
+                self.assertIn('verified inventory requires --run-root', schema.stderr)
+                self.assertEqual(schema.stdout, '')
         checked = subprocess.run([*command, '--run-root', str(self.root)], capture_output=True, text=True)
         self.assertEqual(checked.returncode, 1)
         self.assertIn('SHA-256 mismatch', checked.stderr)
         self.assertEqual(checked.stdout, '')
 
     def test_off_root_attempts_are_outside_local_coverage(self):
+        self.registry['source_inventory'] = 'verified'
         attempt = self.run | {
             'id': 'off_root_failure', 'folder': None, 'folder_state': 'off_root',
             'status': 'failed', 'execution_outcome': 'failed',
@@ -192,15 +209,21 @@ class RegistryFixtureTests(unittest.TestCase):
 
     def test_pending_report_lists_folders_and_digests_without_writing(self):
         content = self.manifest.read_bytes()
-        self.registry['source_inventory'] = 'pending_source'
         self.run['folder_state'] = 'pending_source'
         self.config['sha256'] = None
         unseen_config = self.config | {'path': 'batch/attempt/missing.json'}
         self.run['configs'].append(unseen_config)
+        score_info = {'root': 'run_root', 'path': 'batch/attempt/scoring_provenance.json'}
+        admin_info = {'root': 'run_root', 'path': 'batch/admin_receipt.json'}
+        (self.root / score_info['path']).touch()
+        self.run['evidence'].append(score_info)
+        self.registry['administrative'][0]['evidence'].append(admin_info)
+        evidence = [self.ref, score_info, admin_info]
         self.assertEqual(pending_report(self.registry), {
             'coverage': None,
             'pending_folders': ['batch/attempt'],
             'pending_digests': [dict(ref, file_present=None) for ref in self.run['configs']],
+            'evidence_files': [dict(ref, file_present=None) for ref in evidence],
         })
         (self.root / 'new_folder').mkdir()
         report = pending_report(self.registry, self.root)
@@ -209,8 +232,31 @@ class RegistryFixtureTests(unittest.TestCase):
             dict(self.config, sha256=hashlib.sha256(content).hexdigest(), file_present=True),
             dict(unseen_config, file_present=False),
         ])
+        self.assertEqual(report['evidence_files'], [
+            dict(self.ref, file_present=True), dict(score_info, file_present=True),
+            dict(admin_info, file_present=False),
+        ])
         self.assertEqual(self.manifest.read_bytes(), content)
         self.assertIsNone(self.config['sha256'])
+
+    def test_pending_report_keeps_other_results_after_malformed_manifests(self):
+        self.config.update(basis='canonical_json', omit_field='manifest_sha256', sha256=None)
+        self.manifest.write_bytes(b'{')
+        bad_embedded = self.config | {'path': 'batch/attempt/wrong_embedded_digest.json'}
+        (self.root / bad_embedded['path']).write_text(json.dumps({'manifest_sha256': 'a' * 64}),
+                                                      encoding='utf-8')
+        valid = self.config | {'path': 'batch/attempt/valid.json', 'omit_field': None}
+        (self.root / valid['path']).write_bytes(b'{"budget": 1}')
+        self.run['configs'].extend([bad_embedded, valid])
+
+        malformed, mismatch, good = pending_report(self.registry, self.root)['pending_digests']
+        self.assertTrue(malformed['file_present'])
+        self.assertIsNone(malformed['sha256'])
+        self.assertIn('Expecting property name', malformed['error'])
+        self.assertTrue(mismatch['file_present'])
+        self.assertIsNone(mismatch['sha256'])
+        self.assertIn('embedded SHA-256 mismatch', mismatch['error'])
+        self.assertEqual(good, dict(valid, file_present=True, sha256=hashlib.sha256(b'{"budget":1}').hexdigest()))
 
     def test_path_traversal_rejected_in_all_reference_positions(self):
         for unsafe in ('../other', 'batch/../other', '/absolute', 'Z:/absolute',
@@ -240,6 +286,7 @@ class RegistryFixtureTests(unittest.TestCase):
             validate_registry(self.registry, self.root)
 
     def test_canonical_hash_omits_embedded_digest_and_ignores_formatting(self):
+        self.registry['source_inventory'] = 'verified'
         digest = hashlib.sha256('{"name":"Δ"}'.encode()).hexdigest()
         self.config.update(basis='canonical_json', omit_field='manifest_sha256', sha256=digest)
         self.manifest.write_text(json.dumps({'manifest_sha256': digest, 'name': 'Δ'}, indent=2),

@@ -18,6 +18,7 @@ SAMPLING = (
 STATUSES = {'valid', 'superseded_hidden_penalty', 'failed', 'quarantined'}
 FOLDER_STATES = {'observed', 'pending_source'}
 NO_LOCAL_FOLDER = {'off_root', 'none'}
+# Same-day, later and undated runs rely on penalty_source to identify inherited settings.
 PENALTY_CONTROL_DATE = date(2026, 12, 4)
 REFERENCE = ('root', 'path')
 COMPONENT = re.compile(r'[A-Za-z0-9_.-]+')
@@ -168,11 +169,26 @@ def validate_run(run, label):
 
 def validate_registry(data, run_root=None):
     """Check schema and tracked evidence, plus directory coverage and hashes if a root is supplied."""
+    folders, parents, references = validate_document(data, run_root)
+    if run_root is None:
+        return
+    root = external_root(run_root)
+    missing, unclassified = folder_coverage(root, folders, parents)
+    require(not missing and not unclassified,
+            f'folder coverage mismatch. Missing: {missing}. Unclassified: {unclassified}')
+    for ref in references:
+        check_reference(root, ref)
+    require(data['source_inventory'] == 'verified', 'inventory pending source verification')
+
+
+def validate_document(data, run_root):
+    """Validate the document and return the scope of its external evidence."""
     fields(data, ('schema_version', 'source_inventory', 'runs', 'administrative', 'scan_children'), 'registry')
     require(type(data['schema_version']) is int and data['schema_version'] == 1,
             'registry: unsupported schema version')
     inventory = data['source_inventory']
     enum(inventory, {'verified', 'pending_source'}, 'source_inventory')
+    require(inventory != 'verified' or run_root is not None, 'verified inventory requires --run-root')
     runs = array(data['runs'], 'runs', nonempty=True)
     administration = array(data['administrative'], 'administrative')
     scan_children = array(data['scan_children'], 'scan_children')
@@ -220,20 +236,15 @@ def validate_registry(data, run_root=None):
     for folder in folders.values():
         require(folder.rpartition('/')[0] in parents, f'parent of {folder} is missing from scan_children')
 
-    roots = {'repository': REPO_ROOT}
-    if run_root is not None:
-        root = external_root(run_root)
-        roots['run_root'] = root
-        missing, unclassified = folder_coverage(root, folders.values(), parents)
-        require(not missing and not unclassified,
-                f'folder coverage mismatch. Missing: {missing}. Unclassified: {unclassified}')
+    external_references = []
     for ref in references:
         if 'sha256' in ref and inventory == 'verified':
             require(ref['sha256'] is not None, f'pending SHA-256 in verified inventory: {ref["path"]}')
-        if ref['root'] in roots:
-            check_reference(roots[ref['root']], ref)
-    if run_root is not None:
-        require(inventory == 'verified', 'inventory pending source verification')
+        if ref['root'] == 'repository':
+            check_reference(REPO_ROOT, ref)
+        else:
+            external_references.append(ref)
+    return folders.values(), parents, external_references
 
 
 def external_root(run_root):
@@ -288,27 +299,42 @@ def reference_digest(path, ref):
 
 def pending_report(data, run_root=None):
     """List pending evidence and compute available digests without modifying the registry."""
-    validate_registry(data)
+    folders, parents, references = validate_document(data, run_root)
     records = data['runs'] + data['administrative']
-    folders = {record['folder'] for record in records if record['folder'] is not None}
     pending = sorted({record['folder'] for record in records if record['folder_state'] == 'pending_source'})
     root = external_root(run_root) if run_root is not None else None
     coverage = None
     if root is not None:
-        missing, unclassified = folder_coverage(root, folders, ['', *data['scan_children']])
+        missing, unclassified = folder_coverage(root, folders, parents)
         coverage = {'missing_folders': missing, 'unclassified_folders': unclassified}
-    digests = {}
-    for run in data['runs']:
-        for ref in run['configs']:
-            if ref['sha256'] is None:
-                key = ref['path'], ref['basis'], ref['omit_field']
-                if key in digests:
-                    continue
-                path = contained_path(root, ref['path']) if root is not None else None
-                present = path.is_file() if path is not None else None
-                digest = reference_digest(path, ref) if present else None
-                digests[key] = dict(ref, sha256=digest, file_present=present)
-    return {'coverage': coverage, 'pending_folders': pending, 'pending_digests': list(digests.values())}
+    digests, evidence = {}, {}
+    for ref in references:
+        if 'sha256' not in ref:
+            if ref['path'] not in evidence:
+                evidence[ref['path']] = report_reference(root, ref)
+        elif ref['sha256'] is None:
+            key = ref['path'], ref['basis'], ref['omit_field']
+            if key not in digests:
+                digests[key] = report_reference(root, ref)
+    return {
+        'coverage': coverage,
+        'pending_folders': pending,
+        'pending_digests': list(digests.values()),
+        'evidence_files': list(evidence.values()),
+    }
+
+
+def report_reference(root, ref):
+    entry = dict(ref, file_present=None)
+    if root is not None:
+        try:
+            path = contained_path(root, ref['path'])
+            entry['file_present'] = path.is_file()
+            if entry['file_present'] and 'sha256' in ref:
+                entry['sha256'] = reference_digest(path, ref)
+        except (ValueError, OSError, RuntimeError) as exc:
+            entry['error'] = str(exc)
+    return entry
 
 
 def unique_object(pairs):
