@@ -4,7 +4,12 @@ import hashlib
 import json
 from pathlib import Path
 import time
-import urllib.request
+
+import sampling_guard as guard
+import serving_evidence as serving
+
+
+COMPLETIONS = 'http://127.0.0.1:18018/v1/chat/completions'
 
 
 def sha(path):
@@ -23,15 +28,24 @@ def main():
     parser.add_argument('--root', type=Path, required=True)
     root = parser.parse_args().root
     plan = json.loads((root / 'axes_plan.json').read_text())
+    sampling = guard.plan_sampling(plan.get('sampling'))
+    for task in plan['tasks']:
+        guard.item_sampling(sampling, task, 'proposed_seed')
+    deployment_path = root / 'deployment.json'
+    live = serving.inspect_docker(json.loads(deployment_path.read_text()), COMPLETIONS)
     out = root / 'raw'
     out.mkdir(exist_ok=False)
     started = time.monotonic()
     calls = 0
     try:
+        launch_sha = serving.bind(out, live, COMPLETIONS)
         write(out / 'run_manifest.json', {'schema_version': 'p18_axes_run_v1',
             'plan_sha256': sha(root / 'axes_plan.json'), 'runner_sha256': sha(Path(__file__)),
-            'deployment_sha256': sha(root / 'deployment.json'), 'max_calls': 100,
-            'temperature': 0, 'top_p': 1, 'max_tokens': 4096, 'context_limit': 8192,
+            'deployment_sha256': sha(deployment_path), 'max_calls': 100,
+            'temperature': sampling['temperature'], 'top_p': sampling['top_p'],
+            'max_tokens': sampling['max_tokens'], 'context_limit': 8192,
+            'sampling': sampling, 'sampling_guard_sha256': sha(Path(guard.__file__)),
+            'serving_launch_sha256': launch_sha,
             'model': 'p18-qwen-coder7b', 'test_feedback_visible': False, 'training_performed': False,
             'system': 'Return exactly one JSON object mapping each required filename to its complete Python source string. No markdown fences or commentary. Include all required files and no extra files.'})
         manifest = json.loads((out / 'run_manifest.json').read_text())
@@ -53,25 +67,19 @@ def main():
                     messages = initial
                 if calls >= 100 or time.monotonic() - started > 3900 - 240:
                     raise TimeoutError('bounded inference budget exhausted')
-                payload = {'model': 'p18-qwen-coder7b', 'messages': messages,
-                    'temperature': 0, 'top_p': 1, 'max_tokens': 4096,
-                    'seed': task['proposed_seed'], 'stream': False}
+                payload = dict(guard.item_sampling(sampling, task, 'proposed_seed'),
+                               model='p18-qwen-coder7b', messages=messages, stream=False)
+                request, sent = guard.completion_request(COMPLETIONS, payload)
                 attempt = out / (key + '.attempt.json')
                 write(attempt, {'request': payload, 'maximum_dispatches': 1,
                     'run_manifest_sha256': sha(out / 'run_manifest.json')})
-                request = urllib.request.Request('http://127.0.0.1:18018/v1/chat/completions',
-                    data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
                 t0 = time.monotonic()
-                with urllib.request.urlopen(request, timeout=240) as response:
-                    raw = response.read(2 * 1024 * 1024 + 1)
-                if len(raw) > 2 * 1024 * 1024:
-                    raise ValueError('completion byte limit')
-                response = json.loads(raw)
+                response = guard.read_completion(request, 240, 2 * 1024 * 1024)
                 if response.get('model') != 'p18-qwen-coder7b' or len(response.get('choices', [])) != 1:
                     raise ValueError('unexpected model response')
                 write(out / (key + '.json'), {'key': key, 'stage': stage,
                     'attempt_sha256': sha(attempt), 'wall_seconds': time.monotonic() - t0,
-                    'response': response})
+                    'response': response, **guard.sampling_record(sent, response)})
                 calls += 1
                 print(json.dumps({'key': key, 'calls': calls,
                     'finish_reason': response['choices'][0]['finish_reason']}), flush=True)

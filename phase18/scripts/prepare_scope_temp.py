@@ -10,10 +10,12 @@ import copy
 import json
 from pathlib import Path
 
+from qwen_run_support import guard
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'outputs/phase18/axes_v2/axes_plan_v2.json'
 OUT = ROOT / 'outputs/phase18/scope_temp_v1'
-TEMPERATURES = {'t100': (1.0, 0.95), 't070': (0.7, 0.95), 't000': (0.0, 1.0)}
+ORDER = ('t100', 't070', 't000')
 SAMPLES = 5
 
 
@@ -24,7 +26,8 @@ def plans():
     if len(base) != 15:
         raise ValueError('expected 15 scope tasks')
     result = {}
-    for index, (name, (temperature, top_p)) in enumerate(TEMPERATURES.items()):
+    for index, name in enumerate(ORDER):
+        sampling = guard.profile('scope_temperature', variant=name)
         items = []
         for item in base:
             configuration, level = int(item['task_id'][6:8]), int(item['task_id'][-1])
@@ -33,10 +36,11 @@ def plans():
                 new.update(key='%s_%s_s%d' % (item['key'].rsplit('_s', 1)[0], name, sample), sample=sample,
                            seed=280000 + index * 1000 + configuration * 100 + level * 10 + sample,
                            temperature_label=name)
+                guard.item_sampling(sampling, new)
                 items.append(new)
         plan = {k: copy.deepcopy(v) for k, v in source.items() if k != 'items'}
         plan.update(schema_version='p18_scope_temp_plan_v1', items=items, samples_per_item=SAMPLES,
-                    sampling={'max_tokens': 2048, 'temperature': temperature, 'top_p': top_p},
+                    sampling=sampling,
                     budget=dict(source['budget'], max_model_calls=len(items), max_wall_seconds=3600),
                     source_plan='axes_plan_v2.json given_A scope items, prompts unchanged')
         result[name] = plan

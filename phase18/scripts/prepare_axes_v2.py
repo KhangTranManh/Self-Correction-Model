@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare_difficulty_axes as v1  # noqa: E402
+from qwen_run_support import guard  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 GPU_CONFIG = ROOT / 'phase18/configs/axes_v2_gpu.json'
@@ -139,9 +140,12 @@ def given_messages(task):
     return [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': user}]
 
 
-def plan(tasks, config):
+def plan(tasks, config, *, legacy=False):
     k = config['generation']['samples_per_item']
-    sampling = {key: config['generation'][key] for key in ('temperature', 'top_p', 'max_tokens')}
+    if legacy:
+        sampling = {key: config['generation'][key] for key in ('temperature', 'top_p', 'max_tokens')}
+    else:
+        sampling = guard.profile('axes_v2')
     items, groups = [], {}
     for task in tasks:
         groups.setdefault(task['baseline_group_id'], task)
@@ -168,6 +172,9 @@ def plan(tasks, config):
         raise ValueError('plan exceeds call budget')
     if len({i['key'] for i in items}) != len(items):
         raise ValueError('duplicate item key')
+    if not legacy:
+        for item in items:
+            guard.item_sampling(sampling, item)
     return {'schema_version': 'p18_axes_v2_plan', 'model': config['model']['served_model_name'],
             'sampling': sampling, 'samples_per_item': k, 'system': SYSTEM,
             'budget': config['budget'], 'concurrency': config['generation']['client_concurrency'],
@@ -177,10 +184,10 @@ def plan(tasks, config):
             'items': items}
 
 
-def dataset():
+def dataset(*, legacy=False):
     config = json.loads(GPU_CONFIG.read_text(encoding='utf-8'))
     tasks = [build_task(axis, i, level) for axis in v1.AXES for i in range(5) for level in range(3)]
-    run_plan = plan(tasks, config)
+    run_plan = plan(tasks, config, legacy=legacy)
     counts = {}
     for item in run_plan['items']:
         name = item['arm'] + '_' + item['stage']

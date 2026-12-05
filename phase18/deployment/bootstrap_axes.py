@@ -69,7 +69,7 @@ def main():
                 'TRITON_CACHE_DIR=/tmp/triton', 'TORCHINDUCTOR_CACHE_DIR=/tmp/torchinductor', 'CUDA_CACHE_PATH=/tmp/cuda']:
         launch += ['-e', env]
     launch += ['--mount', 'type=bind,src=' + str(weights) + ',dst=/model,readonly', '--entrypoint', 'python3',
-        IMAGE, '-m', 'vllm.entrypoints.openai.api_server', '--model', '/model',
+        IMAGE, '-m', 'vllm.entrypoints.openai.api_server', '--model', '/model', '--generation-config', 'vllm',
         '--served-model-name', 'p18-qwen-coder7b', '--host', '127.0.0.1', '--port', '18018',
         '--tensor-parallel-size', '2', '--dtype', 'half', '--max-model-len', '8192',
         '--max-num-seqs', '1', '--gpu-memory-utilization', '.85', '--enforce-eager', '--disable-log-requests']
@@ -78,7 +78,7 @@ def main():
         'model_id': MODEL, 'model_revision': REVISION, 'image_digest': IMAGE,
         'tensor_parallel_size': 2, 'dtype': 'half', 'listen': '127.0.0.1:18018',
         'weights_manifest_sha256': hashlib.sha256((root / 'model_files.json').read_bytes()).hexdigest(),
-        'training_performed': False})
+        'generation_config': 'vllm', 'training_performed': False})
     print('Serving container started', flush=True)
     for index in range(120):
         try:

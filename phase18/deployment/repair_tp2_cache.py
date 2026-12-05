@@ -13,6 +13,15 @@ def command(args):
     return subprocess.run(args, check=True, capture_output=True, text=True).stdout
 
 
+def serving_command(previous):
+    # Accept a historical command with no flag, or an already guarded command.
+    flags = [i for i, arg in enumerate(previous) if arg == '--generation-config']
+    if (any(arg.startswith(('--generation-config=', '--override-generation-config')) for arg in previous)
+            or len(flags) > 1 or (flags and previous[flags[0] + 1:][:1] != ['vllm'])):
+        raise ValueError('unexpected generation config in prior serving command')
+    return previous if flags else [*previous, '--generation-config', 'vllm']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
@@ -40,7 +49,7 @@ def main():
     for value in environment:
         launch += ['-e', value]
     launch += ['--mount', 'type=bind,src=' + str(root / 'model') + ',dst=/model,readonly',
-               '--entrypoint', 'python3', prior['image_digest']] + old['Config']['Cmd']
+               '--entrypoint', 'python3', prior['image_digest']] + serving_command(old['Config']['Cmd'])
     # The saved command includes the exact API server/model/TP2 arguments.
     if '--tensor-parallel-size' not in launch or '--read-only' not in launch:
         raise ValueError('required launch settings absent')
@@ -48,7 +57,8 @@ def main():
     receipt = dict(prior)
     receipt.update(container_id=container_id, container_name=name,
         prior_deployment_file_sha256=hashlib.sha256(prior_path.read_bytes()).hexdigest(),
-        amendment='Move Triton/Inductor/CUDA caches into writable /tmp; model/TP2/FP16/limits unchanged.',
+        generation_config='vllm',
+        amendment='Move caches into writable /tmp and launch with vLLM generation defaults.',
         repair_script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     with active.open('x', encoding='utf-8') as stream:
         json.dump(receipt, stream, sort_keys=True, indent=2)

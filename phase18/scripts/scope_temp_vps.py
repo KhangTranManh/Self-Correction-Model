@@ -11,6 +11,7 @@ from pathlib import Path
 
 import paramiko
 from deploy_gpu_vps import PinnedKey
+from qwen_run_support import check_vllm_generation_config, upload_qwen_files
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / 'outputs/phase18/scope_temp_v1'
@@ -56,30 +57,32 @@ def main():
             code, out, err = run(client, "docker inspect --format '{{.State.Running}}' " + CONTAINER)
             if out.strip() != 'true':
                 raise RuntimeError('serving container not running: ' + err)
+            check_vllm_generation_config(client, CONTAINER)
             sftp.mkdir(REMOTE, mode=0o700)
             for name in ORDER:
                 sftp.mkdir(REMOTE + '/' + name)
                 sftp.put(str(LOCAL / 'plans' / name / 'axes_plan_v2.json'), '%s/%s/axes_plan_v2.json' % (REMOTE, name))
                 run(client, 'cp %s/deployment.json %s/%s/deployment.json' % (V2, REMOTE, name))
-            sftp.put(str(ROOT / 'phase18/deployment/run_axes_v2.py'), REMOTE + '/run_axes_v2.py')
-            sftp.put(str(ROOT / 'phase18/deployment/measure_scope_logprobs.py'), REMOTE + '/measure_scope_logprobs.py')
+            upload_qwen_files(sftp, REMOTE, 'run_axes_v2.py', 'measure_scope_logprobs.py', profiles=True)
             with sftp.open(REMOTE + '/driver.sh', 'w') as stream:
                 stream.write(DRIVER.format(r=REMOTE, v2=V2, c=CONTAINER, order=' '.join(ORDER)))
             code, out, err = run(client, 'nohup bash %s/driver.sh > %s/driver.log 2>&1 < /dev/null & echo $!' % (REMOTE, REMOTE))
             print(json.dumps({'driver_pid': out.strip(), 'note': 'single launch; no automatic retry'}))
         elif args.action == 'logprobs':
+            check_vllm_generation_config(client, CONTAINER)
             # The serving container's rootfs is read-only, so run the tokenizer-side client in a
             # separate throwaway container of the same pinned image (CPU only, weights read-only).
             image = json.loads((ROOT / 'phase18/configs/axes_v2_gpu.json').read_text(encoding='utf-8'))['runtime']['image']
             code, _, _ = run(client, 'test -e %s/DRIVER_DONE && test ! -e %s/logprobs' % (REMOTE, REMOTE))
             if code:
                 raise ValueError('runs not finished, or logprobs already exist')
-            command = ('docker run --rm --network host -e HF_HUB_OFFLINE=1 '
+            command = ('docker run --rm --network host --pid container:{container} -e HF_HUB_OFFLINE=1 '
                        '--mount type=bind,src={v2}/model,dst=/model,readonly '
                        '--mount type=bind,src={v2},dst=/v2,readonly --mount type=bind,src={r},dst=/work '
                        '--entrypoint python3 {img} /work/measure_scope_logprobs.py --plan /v2/axes_plan_v2.json '
-                       '--raw /v2/raw --out /work/logprobs > {r}/logprobs.log 2>&1; echo exit=$?'
-                       ).format(v2=V2, r=REMOTE, img=image)
+                       '--raw /v2/raw --sampling-config /work/qwen_sampling.json '
+                       '--out /work/logprobs > {r}/logprobs.log 2>&1; echo exit=$?'
+                       ).format(v2=V2, r=REMOTE, img=image, container=CONTAINER)
             code, out, err = run(client, command, 1800)
             print(out, err[-2000:])
         elif args.action == 'status':

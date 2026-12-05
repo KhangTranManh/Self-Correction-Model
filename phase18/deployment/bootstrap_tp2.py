@@ -95,7 +95,7 @@ def main():
         '-e', 'VLLM_USE_V1=0', '-e', 'VLLM_NO_USAGE_STATS=1', '-e', 'DO_NOT_TRACK=1',
         '--mount', 'type=bind,src=' + str(weights) + ',dst=/model,readonly',
         '--entrypoint', 'python3', digest, '-m', 'vllm.entrypoints.openai.api_server',
-        '--model', '/model', '--served-model-name', 'p18-qwen-coder7b',
+        '--model', '/model', '--generation-config', 'vllm', '--served-model-name', 'p18-qwen-coder7b',
         '--host', '127.0.0.1', '--port', str(PORT), '--tensor-parallel-size', '2',
         '--dtype', 'half', '--max-model-len', '8192', '--max-num-seqs', '1',
         '--gpu-memory-utilization', '.85', '--enforce-eager', '--disable-log-requests'], capture_output=True).stdout.strip()
@@ -103,7 +103,7 @@ def main():
         'image_config_id': image['Id'], 'model_id': MODEL, 'model_revision': revision,
         'cuda_probe': check.strip(), 'listen': '127.0.0.1', 'port': PORT,
         'tensor_parallel_size': 2, 'weights_manifest_sha256': hashlib.sha256((root / 'model_files.json').read_bytes()).hexdigest(),
-        'training_performed': False, 'model_requests_sent': 0})
+        'generation_config': 'vllm', 'training_performed': False, 'model_requests_sent': 0})
     print('CONTAINER_STARTED ' + container_id, flush=True)
     for attempt in range(120):
         try:

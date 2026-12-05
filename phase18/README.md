@@ -22,8 +22,8 @@ Done:
 
 Open next steps:
 
-- Rerun earlier Qwen results (TP2 pilot, axes v1/v2) with every sampling parameter explicit
-  (or vLLM `--generation-config vllm`) before comparing them.
+- Rerun the TP2 pilot and axes v2 with explicit sampling and vLLM
+  `--generation-config vllm` before comparing them.
 - Behavioral check of the head finding: ablate the top heads during generation and score.
 - Fix the `self_A` output-format failures (31% of A outputs) before using that arm.
 
@@ -142,9 +142,36 @@ After the first worker returns, record its actual launch/model provenance,
 validate candidate code in the sandbox, then send the B amendment to the same
 worker. Model selection refusal is a blocker, not permission to substitute.
 
-## Axes v2 (prepared, not run)
+## Guarded Qwen plans and raw records
 
-See RUN_STATUS.md. Prepare/verify: `python phase18/scripts/prepare_axes_v2.py --output outputs/phase18/axes_v2 --verify`.
-GPU definition: `phase18/configs/axes_v2_gpu.json`. Run order once authorized:
-`axes_v2_vps.py --action bootstrap`, then `--action run` (or `monitor` to reattach),
-then `score_axes_v2.py` locally, then `--action stop`.
+Use a fresh output directory for a prospective run. For axes v2, prepare it
+with `python phase18/scripts/prepare_axes_v2.py --output outputs/phase18/axes_v2_guarded`.
+Repeat with `--verify` to check the frozen plan. The transport accepts
+`--prepared` for that plan directory and `--output` for the new run directory.
+The scorer accepts the same plan directory via `--prepared` and the run directory
+via `--run`. B1 approval and a separate owner go are required before GPU work.
+
+The [sampling profiles](configs/qwen_sampling.json) supply the shared request
+settings. Each plan item supplies its explicit seed. Each of the TP2, axes v1,
+axes v2, scope logprob and scope penalty clients validates its sampling settings
+before making requests. The runners inspect the live serving container and
+check that its launch arguments bind the requested address and use
+`--generation-config vllm`. The one-token scope probes read saved prompts and
+seeds, take a profile via `--sampling-config` and inspect PID 1 in the serving
+container's PID namespace.
+
+- `sampling_params_sent` contains the six sampling values from the outgoing
+  payload plus the three explicit neutral controls `min_p`, `presence_penalty`
+  and `frequency_penalty`.
+- `sampling_params_reported` is present when the response includes an explicit
+  sampling field. It preserves the original response field names and values,
+  including partial reports. The primary runners also retain the response and
+  attempt records in their existing layouts. The penalty probe records each
+  request under its corresponding penalty label.
+- `serving_launch.json` preserves launch flags, redacts other option values,
+  and records hashes of the original argv, endpoint and runtime identity.
+  `run_manifest.json` binds the evidence file by SHA-256. Guarded scoring
+  requires both files and the matching version of the sampling guard.
+- Historical scoring requires explicit `--legacy-superseded`. Its console
+  output and newly generated reports carry the `legacy-superseded` label.
+  The recorded experiment history is in [run status](RUN_STATUS.md).

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from prepare_scope_temp import ROOT, plans
+from qwen_run_support import guard
 
 OUT = ROOT / 'outputs/phase18/scope_temp_v1/plans'
 NEUTRAL = {'repetition_penalty': 1.0, 'top_k': -1, 'min_p': 0.0, 'presence_penalty': 0.0, 'frequency_penalty': 0.0}
@@ -21,7 +22,9 @@ def main():
         plan = copy.deepcopy(plan)
         plan['items'] = [dict(i, key=i['key'].replace(i['temperature_label'], name), temperature_label=name,
                               seed=i['seed'] + 50000) for i in plan['items'] if i['sample'] < samples]
-        plan['sampling'] = dict(plan['sampling'], **NEUTRAL)
+        plan['sampling'] = guard.plan_sampling(dict(plan['sampling'], **NEUTRAL))
+        for item in plan['items']:
+            guard.item_sampling(plan['sampling'], item)
         plan['samples_per_item'] = samples
         plan['budget'] = dict(plan['budget'], max_model_calls=len(plan['items']))
         plan['note'] = 'explicit neutral penalties; earlier runs inherited repetition_penalty 1.1 and top_k 20'

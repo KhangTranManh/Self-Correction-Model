@@ -8,6 +8,8 @@ import time
 
 from axes_sandbox import IMAGE, evaluate, extract, typed_equal
 from prepare_difficulty_axes import dataset, digest
+from qwen_run_support import guard, scoring_mode, verify_record
+from run_axes import COMPLETIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -27,7 +29,7 @@ def write(path, value):
         stream.write('\n')
 
 
-def prepare(directory):
+def prepare(directory, *, for_generation=False):
     frozen = ROOT / 'outputs/phase18/difficulty_axes_v1/coordinator/contracts_v1.json'
     data = read(frozen)
     if data != dataset():
@@ -36,27 +38,42 @@ def prepare(directory):
         ('task_id', 'baseline_group_id', 'contract_A', 'contract_B_delta', 'required_files', 'proposed_seed')}
         for t in data['tasks']]}
     target = directory / 'axes_plan.json'
+    if for_generation:
+        plan['sampling'] = guard.profile('axes_v1')
     if target.exists():
-        if read(target) != plan:
+        existing = read(target)
+        if not for_generation and 'sampling' in existing:
+            plan['sampling'] = guard.plan_sampling(existing['sampling'])
+        if existing != plan:
             raise ValueError('existing plan differs')
     else:
+        if not for_generation:
+            raise ValueError('frozen run plan is missing')
         write(target, plan)
     return data
 
 
-def verify_response(directory, task, stage):
+def verify_response(directory, task, stage, *, legacy=False):
     key = (task['baseline_group_id'] + '_A') if stage == 'A' else task['task_id'] + '_B'
     raw = directory / 'raw'
     path, attempt_path = raw / (key + '.json'), raw / (key + '.attempt.json')
     saved, attempt, run = read(path), read(attempt_path), read(raw / 'run_manifest.json')
+    scoring_mode(run, raw, COMPLETIONS, legacy=legacy)
     if saved['attempt_sha256'] != sha(attempt_path) or attempt['run_manifest_sha256'] != sha(raw / 'run_manifest.json'):
         raise ValueError('response provenance changed')
     if run['plan_sha256'] != sha(directory / 'axes_plan.json') or run['deployment_sha256'] != sha(directory / 'deployment.json'):
         raise ValueError('run binding differs')
     request = attempt['request']
-    if any(request[k] != v for k, v in {'model': 'p18-qwen-coder7b', 'temperature': 0,
-            'top_p': 1, 'max_tokens': 4096, 'seed': task['proposed_seed'], 'stream': False}.items()):
+    plan = read(directory / 'axes_plan.json')
+    if legacy:
+        if 'sampling' in plan:
+            raise ValueError('guarded axes plan cannot be scored as legacy')
+        sampling = {'temperature': 0, 'top_p': 1, 'max_tokens': 4096, 'seed': task['proposed_seed']}
+    else:
+        sampling = guard.item_sampling(guard.plan_sampling(plan.get('sampling')), task, 'proposed_seed')
+    if any(request[k] != v for k, v in dict(sampling, model='p18-qwen-coder7b', stream=False).items()):
         raise ValueError('decoding settings differ')
+    verify_record(saved, request, legacy=legacy)
     messages = [{'role': 'system', 'content': run['system']}, {'role': 'user', 'content': task['contract_A']}]
     if stage == 'B':
         original = read(raw / (task['baseline_group_id'] + '_A.json'))['response']['choices'][0]['message']['content']
@@ -70,8 +87,8 @@ def verify_response(directory, task, stage):
     return key, path, response
 
 
-def score(directory, task, stage):
-    key, raw_path, response = verify_response(directory, task, stage)
+def score(directory, task, stage, *, legacy=False):
+    key, raw_path, response = verify_response(directory, task, stage, legacy=legacy)
     choice = response['choices'][0]
     status, recovery, files, error = 'not_executed', 'none', {}, None
     observations = []
@@ -122,11 +139,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--legacy-superseded', action='store_true', help='Replay historical records without guarded provenance')
     args = parser.parse_args()
-    data = prepare(args.directory)
+    data = prepare(args.directory, for_generation=args.prepare_only)
     if args.prepare_only:
         print(json.dumps({'tasks': len(data['tasks']), 'future_calls': 100, 'new_model_calls': 0}))
         return
+    raw = args.directory / 'raw'
+    mode = scoring_mode(read(raw / 'run_manifest.json'), raw, COMPLETIONS, legacy=args.legacy_superseded)
+    print(json.dumps({'sampling_provenance': mode}), flush=True)
     from cpu_sandbox import preflight
     isolation = preflight(IMAGE)
     if not isolation['passed']:
@@ -140,6 +161,11 @@ def main():
             checksum = body.pop('assessment_sha256')
             if digest(body) != checksum or saved['task_sha256'] != task['task_sha256']:
                 raise ValueError('invalid checkpoint')
+            if saved.get('sampling_provenance') != mode and not (
+                    args.legacy_superseded and 'sampling_provenance' not in saved):
+                raise ValueError('checkpoint lacks the selected sampling provenance label')
+            for stage in ('A', 'B'):
+                verify_response(args.directory, task, stage, legacy=args.legacy_superseded)
             continue
         required = [args.directory / 'raw' / (task['baseline_group_id'] + '_A.json'),
                     args.directory / 'raw' / (task['task_id'] + '_B.json')]
@@ -151,7 +177,9 @@ def main():
             'baseline_group_id': task['baseline_group_id'], 'task_sha256': task['task_sha256'],
             'manifest_sha256': data['manifest_sha256'], 'evaluator_sha256': sha(Path(__file__)),
             'sandbox_sha256': sha(Path(__file__).with_name('axes_sandbox.py')), 'isolation': isolation,
-            'A': score(args.directory, task, 'A'), 'B': score(args.directory, task, 'B'),
+            'sampling_provenance': mode,
+            'A': score(args.directory, task, 'A', legacy=args.legacy_superseded),
+            'B': score(args.directory, task, 'B', legacy=args.legacy_superseded),
             'new_model_calls': 0, 'gpu_used': False}
         result['assessment_sha256'] = digest(result)
         write(path, result)

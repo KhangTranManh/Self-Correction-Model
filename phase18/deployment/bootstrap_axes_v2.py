@@ -72,7 +72,7 @@ def main():
     for env in rt['environment']:
         launch += ['-e', env]
     launch += ['--mount', 'type=bind,src=' + str(weights) + ',dst=/model,readonly', '--entrypoint', 'python3',
-        rt['image'], '-m', 'vllm.entrypoints.openai.api_server', '--model', '/model',
+        rt['image'], '-m', 'vllm.entrypoints.openai.api_server', '--model', '/model', '--generation-config', 'vllm',
         '--served-model-name', model['served_model_name'], '--host', serving['host'], '--port', str(serving['port']),
         '--tensor-parallel-size', str(serving['tensor_parallel_size']), '--dtype', serving['dtype'],
         '--max-model-len', str(serving['max_model_len']), '--max-num-seqs', str(serving['max_num_seqs']),
@@ -83,7 +83,8 @@ def main():
     write(root / 'deployment.json', {'container_id': cid, 'container_name': rt['container_name'],
         'gpu_config_sha256': file_sha(root / 'gpu_config.json'),
         'weights_manifest_sha256': file_sha(root / 'model_files.json'),
-        'listen': '%s:%d' % (serving['host'], serving['port']), 'training_performed': False})
+        'listen': '%s:%d' % (serving['host'], serving['port']), 'generation_config': 'vllm',
+        'training_performed': False})
     print('Serving container started', flush=True)
     deadline = time.monotonic() + serving['health_deadline_seconds']
     while time.monotonic() < deadline:

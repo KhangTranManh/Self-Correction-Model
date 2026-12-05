@@ -10,8 +10,9 @@ import json
 from pathlib import Path
 
 from analyze_scope_v2 import classify
-from score_axes_v2 import IMAGE, cluster_interval, rate, read, score_item, sha, write_new
+from score_axes_v2 import IMAGE, cluster_interval, rate, read, score_item, sha, verify, write_new
 from prepare_axes_v2 import dataset
+from qwen_run_support import scoring_mode
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN = ROOT / 'outputs/phase18/scope_temp_v1'
@@ -23,6 +24,7 @@ def main():
     parser.add_argument('--workers', type=int, default=8)
     parser.add_argument('--labels', nargs='+', default=list(ORDER))
     parser.add_argument('--summary', default='summary_v1.json')
+    parser.add_argument('--legacy-superseded', action='store_true', help='Replay historical records without guarded provenance')
     args = parser.parse_args()
     from cpu_sandbox import preflight
     if not preflight(IMAGE)['passed']:
@@ -34,7 +36,9 @@ def main():
     for name in args.labels:
         plan = read(RUN / 'plans' / name / 'axes_plan_v2.json')
         raw = RUN / name / 'raw'
-        if read(raw / 'run_manifest.json')['plan_sha256'] != sha(RUN / 'plans' / name / 'axes_plan_v2.json'):
+        run = read(raw / 'run_manifest.json')
+        mode = scoring_mode(run, raw, plan['endpoint'], legacy=args.legacy_superseded)
+        if run['plan_sha256'] != sha(RUN / 'plans' / name / 'axes_plan_v2.json'):
             raise ValueError('run used a different plan: ' + name)
         plan_items = {i['key']: i for i in plan['items']}
         present = [i for i in plan['items'] if (raw / (i['key'] + '.json')).exists()]
@@ -43,8 +47,14 @@ def main():
         def one(item):
             path = out / (item['key'] + '.json')
             if path.exists():
-                return read(path)
-            result = score_item(item, plan, plan_items, raw, tasks, groups)
+                result = read(path)
+                if result.get('sampling_provenance') != mode and not (
+                        args.legacy_superseded and 'sampling_provenance' not in result):
+                    raise ValueError('checkpoint lacks the selected sampling provenance label')
+                verify(item, plan, plan_items, raw, legacy=args.legacy_superseded)
+                return result
+            result = score_item(item, plan, plan_items, raw, tasks, groups, legacy=args.legacy_superseded)
+            result['sampling_provenance'] = mode
             result['temperature_label'] = name
             label, detail = classify(result, raw)
             result['failure_class'], result['refund_precedence_bug'] = label, detail.get('refund_precedence_bug')
@@ -73,6 +83,7 @@ def main():
                              for k in sorted({a['configuration'] for a in items})},
                          'distinct_outputs_total': len(distinct)})
     summary = {'schema_version': 'p18_scope_temp_summary_v1', 'rows': rows, 'new_model_calls': 0,
+               'sampling_provenance': 'legacy-superseded' if args.legacy_superseded else 'guarded',
                'gpu_used': False, 'sampling': {n: read(RUN / 'plans' / n / 'axes_plan_v2.json')['sampling'] for n in args.labels}}
     write_new(RUN / args.summary, summary)
     for r in rows:
