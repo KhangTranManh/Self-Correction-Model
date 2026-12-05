@@ -1,8 +1,9 @@
 """Checks for the module-aware evaluator.
 
 AxesSandboxTests needs Docker and the pinned CPU image (phase18/docs/SANDBOX.md). Without
-them the three Docker tests are skipped with the reason; set P18_REQUIRE_SANDBOX=1 to make
-a missing sandbox a failure instead (use this when collecting acceptance evidence).
+Docker, or with no sandbox image at all, the three Docker tests are skipped with the reason;
+set P18_REQUIRE_SANDBOX=1 to make that a failure (use it when collecting acceptance evidence).
+A sandbox image whose ID differs from the pin is always a failure, never a skip.
 """
 import os
 import subprocess
@@ -20,6 +21,8 @@ class AxesSandboxTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         status = sandbox_status()
+        if status['state'] == 'wrong_image':
+            raise RuntimeError(status['reason'])
         if not status['ready']:
             if REQUIRE:
                 raise RuntimeError('P18_REQUIRE_SANDBOX=1 but sandbox not ready: ' + status['reason'])
@@ -75,34 +78,55 @@ def fake_run(*results):
     return run
 
 
+IMAGES_OUT = ('p16-a0-cpu-sandbox:local sha256:' + '4' * 64 + '\n'
+              'mysql:8.4 sha256:' + 'a' * 64 + '\n')
+
+
 class SandboxStatusTests(unittest.TestCase):
-    def test_ready_when_daemon_and_pinned_image_present(self):
-        run = fake_run(Completed(0, '27.5.1\n'), Completed(0, IMAGE + '\n'))
-        self.assertEqual(sandbox_status(run=run), {'ready': True, 'reason': 'docker 27.5.1, image present'})
+    def test_ready_when_inspect_returns_exactly_the_pin(self):
+        run = fake_run(Completed(0, '27.5.1\n'), Completed(0, IMAGE + '\n'), Completed(0, ''))
+        status = sandbox_status(run=run)
+        self.assertEqual((status['state'], status['ready']), ('ready', True))
         self.assertEqual(run.calls[1][-1], IMAGE)
+
+    def test_inspect_resolving_to_another_id_is_wrong_image(self):
+        other = 'sha256:' + 'b' * 64
+        status = sandbox_status(run=fake_run(Completed(0, '27.5.1'), Completed(0, other), Completed(0, '')))
+        self.assertEqual((status['state'], status['ready']), ('wrong_image', False))
+        self.assertIn(other, status['reason'])
+
+    def test_sandbox_tag_with_other_digest_is_wrong_image_not_skip(self):
+        status = sandbox_status(run=fake_run(Completed(0, '27.5.1'), Completed(1, ''), Completed(0, IMAGES_OUT)))
+        self.assertEqual(status['state'], 'wrong_image')
+        self.assertIn('p16-a0-cpu-sandbox:local sha256:' + '4' * 64, status['reason'])
+        self.assertNotIn('mysql', status['reason'])
+
+    def test_canonical_and_registry_prefixed_names_are_candidates(self):
+        out = 'docker.io/library/phase16-a0-cpu-sandbox:local sha256:' + 'c' * 64
+        status = sandbox_status(run=fake_run(Completed(0, '27.5.1'), Completed(1, ''), Completed(0, out)))
+        self.assertEqual(status['state'], 'wrong_image')
 
     def test_missing_cli(self):
         status = sandbox_status(run=fake_run(FileNotFoundError()))
-        self.assertFalse(status['ready'])
+        self.assertEqual((status['state'], status['ready']), ('unavailable', False))
         self.assertIn('not found', status['reason'])
 
     def test_daemon_down(self):
         status = sandbox_status(run=fake_run(Completed(1, '')))
-        self.assertFalse(status['ready'])
+        self.assertEqual(status['state'], 'unavailable')
         self.assertIn('daemon not reachable', status['reason'])
 
     def test_daemon_hang(self):
         status = sandbox_status(run=fake_run(subprocess.TimeoutExpired('docker', 30)))
-        self.assertFalse(status['ready'])
+        self.assertEqual(status['state'], 'unavailable')
         self.assertIn('did not answer', status['reason'])
 
-    def test_pinned_image_missing_never_pulls_or_builds(self):
-        run = fake_run(Completed(0, '27.5.1'), Completed(1, ''))
+    def test_no_sandbox_image_at_all_is_unavailable_and_never_pulls_or_builds(self):
+        run = fake_run(Completed(0, '27.5.1'), Completed(1, ''), Completed(0, 'mysql:8.4 sha256:' + 'a' * 64))
         status = sandbox_status(run=run)
-        self.assertFalse(status['ready'])
+        self.assertEqual(status['state'], 'unavailable')
         self.assertIn('not loaded', status['reason'])
-        self.assertEqual([c[1] for c in run.calls], ['version', 'image'])
-
+        self.assertEqual([c[1] for c in run.calls], ['version', 'image', 'images'])
 
 if __name__ == '__main__':
     unittest.main()

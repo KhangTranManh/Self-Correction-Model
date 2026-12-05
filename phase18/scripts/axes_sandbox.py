@@ -35,29 +35,54 @@ print('__P18_AXES__'+json.dumps(rows,allow_nan=False))
 '''
 
 
+# Repository names under which the sandbox image has been tagged. The canonical tag is
+# phase16-a0-cpu-sandbox:local; the short name appears on hosts with a local rebuild.
+SANDBOX_REPOSITORIES = ('phase16-a0-cpu-sandbox', 'p16-a0-cpu-sandbox')
+
+
 def sandbox_status(image=IMAGE, run=subprocess.run):
     """Report whether the Docker daemon is reachable and the pinned image is loaded.
 
-    Returns {'ready': bool, 'reason': str}. Never pulls or builds anything.
+    Returns {'state', 'ready', 'reason'} with state one of:
+      'ready'        daemon up and an image whose ID equals the pin is present;
+      'unavailable'  no Docker, or no sandbox image of any digest on this host (skip);
+      'wrong_image'  a sandbox image is present but none has the pinned ID (fail, never skip).
+    Never pulls or builds anything.
     """
+    def result(state, reason):
+        return {'state': state, 'ready': state == 'ready', 'reason': reason}
+
+    def docker(*args):
+        return run(['docker', *args], capture_output=True, text=True, timeout=30)
+
     try:
-        daemon = run(['docker', 'version', '--format', '{{.Server.Version}}'],
-                     capture_output=True, text=True, timeout=30)
+        daemon = docker('version', '--format', '{{.Server.Version}}')
     except FileNotFoundError:
-        return {'ready': False, 'reason': 'docker CLI not found on PATH'}
+        return result('unavailable', 'docker CLI not found on PATH')
     except subprocess.TimeoutExpired:
-        return {'ready': False, 'reason': 'docker daemon did not answer within 30 s'}
+        return result('unavailable', 'docker daemon did not answer within 30 s')
     if daemon.returncode or not daemon.stdout.strip():
-        return {'ready': False, 'reason': 'docker daemon not reachable (start Docker Desktop / dockerd)'}
+        return result('unavailable', 'docker daemon not reachable (start Docker Desktop / dockerd)')
     try:
-        found = run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image],
-                    capture_output=True, text=True, timeout=30)
+        found = docker('image', 'inspect', '--format', '{{.Id}}', image)
+        listed = docker('images', '--no-trunc', '--format', '{{.Repository}}:{{.Tag}} {{.ID}}')
     except subprocess.TimeoutExpired:
-        return {'ready': False, 'reason': 'docker image inspect timed out'}
-    if found.returncode:
-        return {'ready': False, 'reason': 'pinned sandbox image ' + image + ' is not loaded; '
-                'see phase18/docs/SANDBOX.md (docker load the saved image tar; do not rebuild)'}
-    return {'ready': True, 'reason': 'docker ' + daemon.stdout.strip() + ', image present'}
+        return result('unavailable', 'docker image query timed out')
+    if found.returncode == 0 and found.stdout.strip() == image:
+        return result('ready', 'docker ' + daemon.stdout.strip() + ', pinned image ' + image + ' present')
+    candidates = []
+    for line in listed.stdout.splitlines() if listed.returncode == 0 else []:
+        name, _, image_id = line.strip().partition(' ')
+        if name.rsplit(':', 1)[0].split('/')[-1] in SANDBOX_REPOSITORIES:
+            candidates.append(name + ' ' + image_id)
+    if found.returncode == 0:
+        candidates.insert(0, 'reference resolved to ' + found.stdout.strip())
+    if candidates:
+        return result('wrong_image', 'sandbox image present but its ID differs from the pin ' + image + ': '
+                      + '; '.join(candidates) + '. Load the saved image tar (phase18/docs/SANDBOX.md); '
+                      'do not rebuild or re-pin')
+    return result('unavailable', 'pinned sandbox image ' + image + ' is not loaded; '
+                  'see phase18/docs/SANDBOX.md (docker load the saved image tar; do not rebuild)')
 
 
 def evaluate(files, cases):

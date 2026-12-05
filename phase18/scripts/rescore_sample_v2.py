@@ -2,7 +2,8 @@
 
 Read-only with respect to the run directory: fresh assessments are kept in memory and only
 the comparison report is written, to a new file outside outputs/. No model calls, CPU only.
-Exit status 0 means every sampled item matched; 1 means a mismatch or infrastructure error.
+Exit status 0 means every sampled item matched and every plan item has a stored assessment;
+1 means a mismatch, a missing assessment, or an error (the report is still written).
 
     python phase18/scripts/rescore_sample_v2.py --n 50 --seed 18 --report <new file>.json
 """
@@ -64,46 +65,61 @@ def docker_server():
         return None
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--run', type=Path, default=scorer.RUN)
-    parser.add_argument('--prepared', type=Path, default=scorer.PREPARED)
-    parser.add_argument('--n', type=int, default=50)
-    parser.add_argument('--seed', type=int, default=18)
-    parser.add_argument('--workers', type=int, default=2)
-    parser.add_argument('--report', type=Path, required=True, help='new JSON file; must not exist')
-    args = parser.parse_args()
-    if args.report.exists():
-        raise SystemExit('report exists; choose a new path')
+def check_report_path(report, run):
+    """The report must be a new file and must not be written into the stored run."""
+    if report.exists():
+        raise ValueError('report exists; choose a new path')
+    if report.resolve().is_relative_to(run.resolve()):
+        raise ValueError('report path is inside the run directory; write it elsewhere')
+
+
+def coverage(plan_keys, stored_keys):
+    """Plan items without a stored assessment, and stored files that are not plan items."""
+    plan_keys, stored_keys = set(plan_keys), set(stored_keys)
+    return sorted(plan_keys - stored_keys), sorted(stored_keys - plan_keys)
+
+
+def write_report(path, report):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(report, stream, indent=2, sort_keys=True)
+        stream.write('\n')
+
+
+def run_check(args):
     status = sandbox_status()
     if not status['ready']:
-        raise SystemExit('sandbox not ready: ' + status['reason'])
+        raise ValueError('sandbox not ready: ' + status['reason'])
     from cpu_sandbox import preflight
     if not preflight(IMAGE)['passed']:
-        raise SystemExit('sandbox preflight failed')
+        raise ValueError('sandbox preflight failed')
 
     data, plan = scorer.dataset()
     if (scorer.read(args.prepared / 'coordinator/contracts_v2.json') != data
             or scorer.read(args.prepared / 'axes_plan_v2.json') != plan):
-        raise SystemExit('frozen v2 preparation differs from source')
+        raise ValueError('frozen v2 preparation differs from source')
     raw, stored_dir = args.run / 'raw', args.run / 'assessments'
     if scorer.read(raw / 'run_manifest.json')['plan_sha256'] != scorer.sha(args.prepared / 'axes_plan_v2.json'):
-        raise SystemExit('run used a different plan file')
+        raise ValueError('run used a different plan file')
     tasks = {t['task_id']: t for t in data['tasks']}
     groups = {}
     for t in data['tasks']:
         groups.setdefault(t['baseline_group_id'], t)
     plan_items = {i['key']: i for i in plan['items']}
-    stored_keys = [p.stem for p in stored_dir.glob('*.json') if p.stem in plan_items]
-    keys = sample_keys(stored_keys, args.n, args.seed)
+    missing, unexpected = coverage(plan_items, [p.stem for p in stored_dir.glob('*.json')])
+    # Sample from the plan, not from what happens to be stored, so a missing assessment can be drawn.
+    keys = sample_keys(plan_items, args.n, args.seed)
     current_evaluator = scorer.sha(Path(scorer.__file__))
 
     def one(key):
-        stored = scorer.read(stored_dir / (key + '.json'))
+        path = stored_dir / (key + '.json')
+        if not path.exists():
+            return {'key': key, 'match': False, 'error': 'no stored assessment'}
+        stored = scorer.read(path)
         try:
             fresh = scorer.score_item(plan_items[key], plan, plan_items, raw, tasks, groups)
-        except (RuntimeError, OSError) as failure:
-            return {'key': key, 'match': False, 'infrastructure_error': str(failure)[:300]}
+        except (RuntimeError, OSError, ValueError) as failure:
+            return {'key': key, 'match': False, 'error': type(failure).__name__ + ': ' + str(failure)[:300]}
         fresh['manifest_sha256'] = data['manifest_sha256']
         diff = compare(stored, fresh)
         return {'key': key, 'match': not diff, 'differences': diff[:20], 'status': fresh['status'],
@@ -112,18 +128,39 @@ def main():
 
     with ThreadPoolExecutor(args.workers) as pool:
         rows = list(pool.map(one, keys))
-    report = {'schema_version': 'p18_rescore_sample_v1', 'run': args.run.name, 'image': IMAGE,
+    matched = sum(r['match'] for r in rows)
+    return {'planned_items': len(plan_items), 'missing_assessments': missing,
+            'unexpected_assessments': unexpected, 'matched': matched,
+            'mismatched': [r['key'] for r in rows if not r['match']], 'items': rows,
+            'passed': matched == args.n and not missing and not unexpected}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--run', type=Path, default=scorer.RUN)
+    parser.add_argument('--prepared', type=Path, default=scorer.PREPARED)
+    parser.add_argument('--n', type=int, default=50)
+    parser.add_argument('--seed', type=int, default=18)
+    parser.add_argument('--workers', type=int, default=2)
+    parser.add_argument('--report', type=Path, required=True,
+                        help='new JSON file outside the run directory; must not exist')
+    args = parser.parse_args(argv)
+    try:
+        check_report_path(args.report, args.run)
+    except ValueError as refused:
+        raise SystemExit(str(refused))
+    report = {'schema_version': 'p18_rescore_sample_v2', 'run': args.run.name, 'image': IMAGE,
               'docker_server': docker_server(), 'host_os': platform.system(),
-              'n': args.n, 'seed': args.seed, 'stored_assessments': len(stored_keys),
-              'ignored_fields': list(VOLATILE), 'matched': sum(r['match'] for r in rows),
-              'mismatched': [r['key'] for r in rows if not r['match']], 'items': rows,
+              'n': args.n, 'seed': args.seed, 'ignored_fields': list(VOLATILE),
               'new_model_calls': 0, 'gpu_used': False}
-    args.report.parent.mkdir(parents=True, exist_ok=True)
-    with args.report.open('x', encoding='utf-8', newline='\n') as stream:
-        json.dump(report, stream, indent=2, sort_keys=True)
-        stream.write('\n')
-    print(json.dumps({k: report[k] for k in ('n', 'seed', 'matched', 'mismatched', 'docker_server')}))
-    raise SystemExit(0 if report['matched'] == args.n else 1)
+    try:
+        report.update(run_check(args))
+    except ValueError as failure:
+        report.update({'passed': False, 'error': str(failure)})
+    write_report(args.report, report)
+    print(json.dumps({k: report.get(k) for k in ('n', 'seed', 'passed', 'matched', 'mismatched',
+                                                 'missing_assessments', 'error')}))
+    raise SystemExit(0 if report['passed'] else 1)
 
 
 if __name__ == '__main__':
