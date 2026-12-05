@@ -8,8 +8,10 @@ import time
 import urllib.request
 
 import sampling_guard as guard
+import serving_evidence as serving
 
 PORT = 18018
+COMPLETIONS = 'http://127.0.0.1:%d/v1/chat/completions' % PORT
 
 
 def sha(path):
@@ -32,13 +34,22 @@ def main():
     if len(plan['tasks']) != 100:
         raise ValueError('expected frozen 100-task prompt plan')
     sampling = guard.plan_sampling(plan.get('sampling'))
-    for task in plan['tasks']:
+    config = Path(__file__).with_name('qwen_sampling.json')
+    if not config.is_file():
+        config = guard.PROFILES
+    if sampling != guard.profile('tp2', config):
+        raise ValueError('TP2 sampling differs from the checked-in profile')
+    for index, task in enumerate(plan['tasks']):
         guard.item_sampling(sampling, task)
+        if task['seed'] != 180000 + index:
+            raise ValueError('TP2 seed differs from the frozen schedule')
     out = root / 'pilot_results'
     out.mkdir(exist_ok=True)
     if any(out.iterdir()):
         raise ValueError('prior pilot attempts found; inspect instead of repeating')
     deployment = json.loads((root / 'deployment_active.json').read_text())
+    live = serving.inspect_docker(deployment, COMPLETIONS)
+    launch_sha = serving.bind(out, live, COMPLETIONS)
     with urllib.request.urlopen('http://127.0.0.1:%d/v1/models' % PORT, timeout=10) as response:
         models = json.load(response)
     if 'p18-qwen-coder7b' not in [m['id'] for m in models['data']]:
@@ -49,6 +60,7 @@ def main():
         'tensor_parallel_size': 2, 'max_requests': 200, 'max_new_tokens': sampling['max_tokens'],
         'temperature': sampling['temperature'], 'top_p': sampling['top_p'], 'test_feedback_visible': False,
         'sampling': sampling, 'sampling_guard_sha256': sha(Path(guard.__file__)),
+        'serving_launch_sha256': launch_sha,
         'timeout_seconds_per_call': 180, 'run_wall_budget_seconds': 3600,
         'runner_sha256': sha(Path(__file__)), 'training_performed': False})
     started = time.monotonic()
@@ -62,7 +74,7 @@ def main():
             key = task['task_id'] + '_' + stage
             payload = dict(guard.item_sampling(sampling, task), model='p18-qwen-coder7b',
                            messages=messages, stream=False)
-            req, sent = guard.completion_request('http://127.0.0.1:%d/v1/chat/completions' % PORT, payload)
+            req, sent = guard.completion_request(COMPLETIONS, payload)
             write_new(out / (key + '.attempt.json'), {'request': payload,
                 'maximum_dispatches': 1, 'run_manifest_sha256': sha(out / 'run_manifest.json')})
             call_started = time.monotonic()

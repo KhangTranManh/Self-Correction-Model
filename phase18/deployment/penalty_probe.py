@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import sampling_guard as guard
+import serving_evidence as serving
 
 
 def main():
@@ -24,6 +25,18 @@ def main():
               for label in labels}
     sampling = [{label: guard.item_sampling(profile, item) for label, profile in shared.items()}
                 for item in items]
+    endpoint = plan['endpoint'].replace('/chat/completions', '/completions')
+    live = serving.inspect_pid1(endpoint)
+    provenance = args.out.with_suffix('.provenance')
+    provenance.mkdir()
+    launch_sha = serving.bind(provenance, live, endpoint, source='proc-pid1')
+    manifest = provenance / 'run_manifest.json'
+    with manifest.open('x', encoding='utf-8') as stream:
+        json.dump({'schema_version': 'p18_penalty_probe_run_v1', 'plan_sha256': serving.sha(args.plan),
+                   'sampling_config_sha256': serving.sha(args.sampling_config),
+                   'sampling_guard_sha256': serving.sha(Path(guard.__file__)),
+                   'serving_launch_sha256': launch_sha}, stream, sort_keys=True)
+    manifest_sha = serving.sha(manifest)
     from layer_scope_v1 import PRECEDENCE, decision_char
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained('/model', local_files_only=True)
@@ -38,12 +51,13 @@ def main():
         row = {'key': item['key'], 'line': line, 'bug': bool(PRECEDENCE.search(line))}
         for label, params in variants.items():
             body = dict(params, model=plan['model'], prompt=prefix, logprobs=20)
-            request, sent = guard.completion_request(plan['endpoint'].replace('/chat/completions', '/completions'), body)
+            request, sent = guard.completion_request(endpoint, body)
             response = guard.read_completion(request, 120)
             choice = response['choices'][0]
             top = choice['logprobs']['top_logprobs'][0]
             row[label] = {'greedy': choice['text'],
                           'top': sorted(([k, round(v, 4)] for k, v in top.items()), key=lambda x: -x[1])[:8],
+                          'run_manifest_sha256': manifest_sha,
                           **guard.sampling_record(sent, response)}
         rows.append(row)
         print(json.dumps({'key': item['key'], 'bug': row['bug'], 'rp1.0': row['rp1.0']['greedy'],

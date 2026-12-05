@@ -10,7 +10,9 @@ import json
 from pathlib import Path
 import threading
 import time
+
 import sampling_guard as guard
+import serving_evidence as serving
 
 
 def sha(path):
@@ -38,16 +40,20 @@ class Runner:
         self.stop = None
         self.started = time.monotonic()
         manifest = self.out / 'run_manifest.json'
+        if not manifest.exists() and any(self.out.iterdir()):
+            raise ValueError('raw directory contains records without a run manifest')
+        deployment = root / 'deployment.json'
+        live = serving.inspect_docker(json.loads(deployment.read_text(encoding='utf-8')), self.plan['endpoint'])
+        launch_sha = serving.bind(self.out, live, self.plan['endpoint'], resume=manifest.exists())
         expected = {'schema_version': 'p18_axes_v2_run', 'plan_sha256': sha(root / 'axes_plan_v2.json'),
-                    'runner_sha256': sha(Path(__file__)), 'deployment_sha256': sha(root / 'deployment.json'),
+                    'runner_sha256': sha(Path(__file__)), 'deployment_sha256': sha(deployment),
                     'sampling_guard_sha256': sha(Path(guard.__file__)),
+                    'serving_launch_sha256': launch_sha,
                     'test_feedback_visible': False, 'training_performed': False}
         if manifest.exists():
             if json.loads(manifest.read_text(encoding='utf-8')) != expected:
                 raise ValueError('existing run manifest differs; use a fresh run directory')
         else:
-            if any(self.out.iterdir()):
-                raise ValueError('raw directory contains records without a run manifest')
             write(manifest, expected)
         self.manifest_sha = sha(manifest)
         self.previous = len(list(self.out.glob('*.attempt.json')))

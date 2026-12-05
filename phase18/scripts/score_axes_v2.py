@@ -8,7 +8,7 @@ import random
 
 from axes_sandbox import IMAGE, evaluate, extract, typed_equal
 from prepare_axes_v2 import dataset, digest
-from qwen_run_support import guard, verify_record
+from qwen_run_support import guard, scoring_mode, verify_record
 
 ROOT = Path(__file__).resolve().parents[2]
 PREPARED = ROOT / 'outputs/phase18/axes_v2'
@@ -38,7 +38,7 @@ def expected_messages(item, plan_items, raw):
         {'role': 'assistant', 'content': a}, {'role': 'user', 'content': item['b_user']}]
 
 
-def verify(item, plan, plan_items, raw):
+def verify(item, plan, plan_items, raw, *, legacy=False):
     saved, attempt_path = read(raw / (item['key'] + '.json')), raw / (item['key'] + '.attempt.json')
     attempt = read(attempt_path)
     if saved['attempt_sha256'] != sha(attempt_path):
@@ -47,16 +47,17 @@ def verify(item, plan, plan_items, raw):
     if attempt['run_manifest_sha256'] != sha(manifest):
         raise ValueError('run manifest changed')
     run = read(manifest)
+    scoring_mode(run, raw, plan['endpoint'], legacy=legacy)
     request = attempt['request']
-    if 'sampling_guard_sha256' in run:
-        sampling = guard.item_sampling(guard.plan_sampling(plan.get('sampling')), item)
-    else:
+    if legacy:
         sampling = dict(plan['sampling'], seed=item['seed'])
+    else:
+        sampling = guard.item_sampling(guard.plan_sampling(plan.get('sampling')), item)
     wanted = dict(sampling, model=plan['model'], stream=False, n=1,
                   messages=expected_messages(item, plan_items, raw))
     if request != wanted:
         raise ValueError('request differs from frozen plan: ' + item['key'])
-    verify_record(run, saved, request)
+    verify_record(saved, request, legacy=legacy)
     response = saved['response']
     if response['model'] != plan['model'] or len(response['choices']) != 1:
         raise ValueError('unexpected completion')
@@ -71,8 +72,8 @@ def cases_for(item, tasks, groups):
     return task, task['cases'], 'A'
 
 
-def score_item(item, plan, plan_items, raw, tasks, groups):
-    response = verify(item, plan, plan_items, raw)
+def score_item(item, plan, plan_items, raw, tasks, groups, *, legacy=False):
+    response = verify(item, plan, plan_items, raw, legacy=legacy)
     task, cases, stage = cases_for(item, tasks, groups)
     choice = response['choices'][0]
     status, error, files, observations = 'not_executed', None, {}, []
@@ -161,14 +162,17 @@ def main():
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--prepared', type=Path, default=PREPARED)
     parser.add_argument('--run', type=Path, default=RUN)
+    parser.add_argument('--legacy-superseded', action='store_true', help='Replay historical records without guarded provenance')
     args = parser.parse_args()
     raw = args.run / 'raw'
     run = read(raw / 'run_manifest.json')
-    data, plan = dataset(legacy='sampling_guard_sha256' not in run)
+    data, plan = dataset(legacy=args.legacy_superseded)
+    mode = scoring_mode(run, raw, plan['endpoint'], legacy=args.legacy_superseded)
     if read(args.prepared / 'coordinator/contracts_v2.json') != data or read(args.prepared / 'axes_plan_v2.json') != plan:
         raise ValueError('frozen v2 preparation differs from source')
     if run['plan_sha256'] != sha(args.prepared / 'axes_plan_v2.json'):
         raise ValueError('run used a different plan file')
+    print(json.dumps({'sampling_provenance': mode}), flush=True)
     from cpu_sandbox import preflight
     if not preflight(IMAGE)['passed']:
         raise ValueError('sandbox preflight failed')
@@ -183,8 +187,14 @@ def main():
     def one(item):
         path = out / (item['key'] + '.json')
         if path.exists():
-            return read(path)
-        result = score_item(item, plan, plan_items, raw, tasks, groups)
+            result = read(path)
+            if result.get('sampling_provenance') != mode and not (
+                    args.legacy_superseded and 'sampling_provenance' not in result):
+                raise ValueError('checkpoint lacks the selected sampling provenance label')
+            verify(item, plan, plan_items, raw, legacy=args.legacy_superseded)
+            return result
+        result = score_item(item, plan, plan_items, raw, tasks, groups, legacy=args.legacy_superseded)
+        result['sampling_provenance'] = mode
         result['manifest_sha256'] = data['manifest_sha256']
         result['evaluator_sha256'] = sha(Path(__file__))
         write_new(path, result)
@@ -193,6 +203,7 @@ def main():
     with ThreadPoolExecutor(args.workers) as pool:
         assessments = list(pool.map(one, present))
     summary = {'schema_version': 'p18_axes_v2_summary', 'planned_items': len(plan['items']),
+               'sampling_provenance': mode,
                'scored_items': len(assessments), 'missing_items': len(plan['items']) - len(assessments),
                'rows': aggregate(assessments), 'new_model_calls': 0, 'gpu_used': False}
     target = args.run / 'summary_v2.json'

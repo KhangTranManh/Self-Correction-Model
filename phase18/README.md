@@ -154,9 +154,11 @@ via `--run`. B1 approval and a separate owner go are required before GPU work.
 The [sampling profiles](configs/qwen_sampling.json) supply the shared request
 settings. Each plan item supplies its explicit seed. Each of the TP2, axes v1,
 axes v2, scope logprob and scope penalty clients validates its sampling settings
-before making requests. Launch or reuse only a service configured with
+before making requests. The runners inspect the live serving container and
+check that its launch arguments bind the requested address and use
 `--generation-config vllm`. The one-token scope probes read saved prompts and
-seeds and use the sampling profile passed in `--sampling-config`.
+seeds, take a profile via `--sampling-config` and inspect PID 1 in the serving
+container's PID namespace.
 
 - `sampling_params_sent` contains the six sampling values from the outgoing
   payload plus the three explicit neutral controls `min_p`, `presence_penalty`
@@ -166,5 +168,10 @@ seeds and use the sampling profile passed in `--sampling-config`.
   including partial reports. The primary runners also retain the response and
   attempt records in their existing layouts. The penalty probe records each
   request under its corresponding penalty label.
-- Legacy raw records remain readable without these fields. Their historical
-  sampling settings remain as recorded in [run status](RUN_STATUS.md).
+- `serving_launch.json` preserves launch flags, redacts other option values,
+  and records hashes of the original argv, endpoint and runtime identity.
+  `run_manifest.json` binds the evidence file by SHA-256. Guarded scoring
+  requires both files and the matching version of the sampling guard.
+- Historical scoring requires explicit `--legacy-superseded`. Its console
+  output and newly generated reports carry the `legacy-superseded` label.
+  The recorded experiment history is in [run status](RUN_STATUS.md).

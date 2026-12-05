@@ -113,12 +113,18 @@ class RunnerTests(unittest.TestCase):
                                          'presence_penalty': 0.0, 'frequency_penalty': 0.0},
                 'budget': {'max_model_calls': 10, 'max_wall_seconds': 600}, 'concurrency': 2,
                 'request_timeout_seconds': 10, 'max_response_bytes': 4096,
-                'endpoint': 'http://model.invalid/v1/chat/completions',
+                'endpoint': 'http://model.invalid:18018/v1/chat/completions',
                 'items': [{'key': 'a0', 'seed': 1, 'messages': base},
                           {'key': 'g0', 'seed': 2, 'messages': base},
                           {'key': 'lost', 'seed': 3, 'messages': base},
                           {'key': 'b0', 'seed': 4, 'depends_on': 'a0', 'b_user': 'B'}]}
-        with tempfile.TemporaryDirectory() as temporary, patch('urllib.request.urlopen', side_effect=reply) as http:
+        serving = run_axes_v2.serving
+        argv = ['python3', '-m', serving.MODULE, '--host', 'model.invalid', '--port', '18018',
+                '--generation-config', 'vllm']
+        live = serving.collect(argv, plan['endpoint'], 'docker-inspect', 'fixture')
+        with (tempfile.TemporaryDirectory() as temporary,
+              patch('urllib.request.urlopen', side_effect=reply) as http,
+              patch.object(serving, 'inspect_docker', return_value=live)):
             root = Path(temporary)
             (root / 'axes_plan_v2.json').write_text(json.dumps(plan))
             (root / 'deployment.json').write_text('{}')

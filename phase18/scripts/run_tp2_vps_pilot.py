@@ -12,6 +12,7 @@ import paramiko
 from deploy_gpu_vps import PinnedKey
 from prepare_pilot100 import dataset
 from qwen_run_support import DEPLOYMENT, check_vllm_generation_config, tp2_prompt_plan, upload_qwen_files
+from serving_evidence import EVIDENCE
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -50,7 +51,8 @@ def main():
         with sftp.open(args.remote_root + '/deployment_active.json') as stream:
             deployment = json.load(stream)
         check_vllm_generation_config(client, deployment['container_id'])
-        for name in ('run_tp2_pilot.py', 'sampling_guard.py', 'pilot_prompts.json'):
+        for name in ('run_tp2_pilot.py', 'sampling_guard.py', 'serving_evidence.py',
+                     'qwen_sampling.json', 'pilot_prompts.json'):
             path = args.remote_root + '/' + name
             try:
                 sftp.stat(path)
@@ -59,7 +61,7 @@ def main():
             else:
                 raise ValueError('remote pilot source already exists; inspect before repeat')
         source = DEPLOYMENT / 'run_tp2_pilot.py'
-        upload_qwen_files(sftp, args.remote_root, source.name)
+        upload_qwen_files(sftp, args.remote_root, source.name, profiles=True)
         sftp.put(str(plan_path), args.remote_root + '/pilot_prompts.json')
         with (args.output / 'pilot_start_intent.json').open('x', encoding='utf-8') as stream:
             json.dump({'prompt_plan_sha256': sha(plan_path), 'runner_sha256': sha(source),
@@ -84,9 +86,10 @@ def main():
                     if target.exists():
                         raise ValueError('local result already exists')
                     sftp.get(args.remote_root + '/pilot_results/' + filename, str(target))
-                manifest_target = local_results / 'run_manifest.json'
-                if not manifest_target.exists():
-                    sftp.get(args.remote_root + '/pilot_results/run_manifest.json', str(manifest_target))
+                for name in ('run_manifest.json', EVIDENCE):
+                    target = local_results / name
+                    if not target.exists():
+                        sftp.get(args.remote_root + '/pilot_results/' + name, str(target))
         errors = stderr.read().decode()
         code = stdout.channel.recv_exit_status()
         if errors:

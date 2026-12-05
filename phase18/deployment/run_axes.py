@@ -6,6 +6,10 @@ from pathlib import Path
 import time
 
 import sampling_guard as guard
+import serving_evidence as serving
+
+
+COMPLETIONS = 'http://127.0.0.1:18018/v1/chat/completions'
 
 
 def sha(path):
@@ -27,17 +31,21 @@ def main():
     sampling = guard.plan_sampling(plan.get('sampling'))
     for task in plan['tasks']:
         guard.item_sampling(sampling, task, 'proposed_seed')
+    deployment_path = root / 'deployment.json'
+    live = serving.inspect_docker(json.loads(deployment_path.read_text()), COMPLETIONS)
     out = root / 'raw'
     out.mkdir(exist_ok=False)
     started = time.monotonic()
     calls = 0
     try:
+        launch_sha = serving.bind(out, live, COMPLETIONS)
         write(out / 'run_manifest.json', {'schema_version': 'p18_axes_run_v1',
             'plan_sha256': sha(root / 'axes_plan.json'), 'runner_sha256': sha(Path(__file__)),
-            'deployment_sha256': sha(root / 'deployment.json'), 'max_calls': 100,
+            'deployment_sha256': sha(deployment_path), 'max_calls': 100,
             'temperature': sampling['temperature'], 'top_p': sampling['top_p'],
             'max_tokens': sampling['max_tokens'], 'context_limit': 8192,
             'sampling': sampling, 'sampling_guard_sha256': sha(Path(guard.__file__)),
+            'serving_launch_sha256': launch_sha,
             'model': 'p18-qwen-coder7b', 'test_feedback_visible': False, 'training_performed': False,
             'system': 'Return exactly one JSON object mapping each required filename to its complete Python source string. No markdown fences or commentary. Include all required files and no extra files.'})
         manifest = json.loads((out / 'run_manifest.json').read_text())
@@ -61,7 +69,7 @@ def main():
                     raise TimeoutError('bounded inference budget exhausted')
                 payload = dict(guard.item_sampling(sampling, task, 'proposed_seed'),
                                model='p18-qwen-coder7b', messages=messages, stream=False)
-                request, sent = guard.completion_request('http://127.0.0.1:18018/v1/chat/completions', payload)
+                request, sent = guard.completion_request(COMPLETIONS, payload)
                 attempt = out / (key + '.attempt.json')
                 write(attempt, {'request': payload, 'maximum_dispatches': 1,
                     'run_manifest_sha256': sha(out / 'run_manifest.json')})

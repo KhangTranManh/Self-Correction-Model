@@ -5,6 +5,7 @@ import json
 from contextlib import redirect_stdout
 from pathlib import Path
 import re
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -25,14 +26,18 @@ import run_axes_v2
 import run_tp2_pilot
 import sampling_guard as guard
 import score_axes_v2
+import score_tp2_pilot
+import serving_evidence as serving
 
 
 FIXTURE = {'temperature': 0.7, 'top_p': 0.95, 'top_k': -1,
            'repetition_penalty': 1.0, 'max_tokens': 64, 'seed': 42,
            'min_p': 0.0, 'presence_penalty': 0.0, 'frequency_penalty': 0.0}
-ENDPOINT = 'http://model.invalid/v1/chat/completions'
+ENDPOINT = 'http://model.invalid:18018/v1/chat/completions'
 REPORTED = {'sampling_params': {'top_k': 20, 'reported_only': True}}
 MODEL = 'p18-qwen-coder7b'
+CONTAINER = 'a' * 64
+IMAGE = 'sha256:' + 'b' * 64
 
 
 def write(path, value):
@@ -45,6 +50,18 @@ def read(path):
 
 def reply(value):
     return io.BytesIO(json.dumps(value).encode())
+
+
+def launch_args(endpoint):
+    host, port = serving.endpoint_origin(endpoint)
+    return ['python3', '-m', serving.MODULE, '--host', host, '--port', str(port),
+            '--generation-config', 'vllm']
+
+
+def docker_result(endpoint, argv=None, *, started='fixture-time', container=CONTAINER, running=True):
+    executable, *args = argv or launch_args(endpoint)
+    return subprocess.CompletedProcess([], 0, stdout=json.dumps(
+        [container, IMAGE, running, started, 'host', executable, args]))
 
 
 class GuardTests(unittest.TestCase):
@@ -93,12 +110,14 @@ class GuardTests(unittest.TestCase):
 
 class EntrypointTests(unittest.TestCase):
     def prepare(self, root, path, omitted=None):
-        base = {key: value for key, value in FIXTURE.items() if key != 'seed'}
+        base = (guard.profile('tp2') if path == 'tp2'
+                else {key: value for key, value in FIXTURE.items() if key != 'seed'})
         base.pop(omitted, None)
-        base['seed'] = FIXTURE['seed']  # Explicit item seeds override the shared value.
+        if path != 'tp2':
+            base['seed'] = FIXTURE['seed']  # Explicit item seeds override the shared value.
         task = {'task_id': 'fixture', 'contract_A': 'A', 'contract_B_delta': 'B'}
         tasks = [dict(task, task_id='task%d' % i, baseline_group_id='group%d' % (i % 40),
-                      proposed_seed=i, seed=i) for i in range(100 if path == 'tp2' else 60)]
+                      proposed_seed=i, seed=180000 + i) for i in range(100 if path == 'tp2' else 60)]
         item = {'key': 'scope_fixture', 'seed': 85, 'arm': 'given_A', 'task_id': 'scope_fixture_L1',
                 'messages': [{'role': 'user', 'content': 'A'}]}
         if omitted == 'seed':
@@ -106,8 +125,9 @@ class EntrypointTests(unittest.TestCase):
         plan = {'model': MODEL, 'endpoint': ENDPOINT, 'sampling': base, 'items': [item],
                 'concurrency': 1, 'budget': {'max_model_calls': 1, 'max_wall_seconds': 45},
                 'request_timeout_seconds': 1, 'max_response_bytes': 4096}
-        write(root / 'deployment.json', {})
-        write(root / 'deployment_active.json', {'model_id': MODEL, 'model_revision': 'fixture'})
+        write(root / 'deployment.json', {'container_id': CONTAINER})
+        write(root / 'deployment_active.json', {'model_id': MODEL, 'model_revision': 'fixture',
+                                                'container_id': CONTAINER})
         write(root / 'pilot_prompts.json', {'sampling': base, 'tasks': tasks})
         write(root / 'axes_plan.json', {'sampling': base, 'tasks': tasks})
         write(root / 'axes_plan_v2.json', plan)
@@ -181,13 +201,30 @@ class EntrypointTests(unittest.TestCase):
                               'logprobs': {'top_logprobs': [{'x': -0.1}]}, 'prompt_logprobs': [None, position]}
                     return reply(dict(REPORTED, model=MODEL, choices=[choice]))
 
-                with patch('urllib.request.urlopen', side_effect=serve), redirect_stdout(io.StringIO()):
+                endpoint = run_tp2_pilot.COMPLETIONS if path == 'tp2' else (
+                    run_axes.COMPLETIONS if path == 'axes_v1' else ENDPOINT)
+                live = serving.collect(launch_args(endpoint), endpoint, 'proc-pid1', 'fixture')
+                with (patch('urllib.request.urlopen', side_effect=serve),
+                      patch.object(serving.subprocess, 'run', return_value=docker_result(endpoint)) as docker,
+                      patch.object(serving, 'inspect_pid1', return_value=live) as proc,
+                      redirect_stdout(io.StringIO())):
                     self.invoke(root, path)
+                if path in ('logprobs', 'penalty'):
+                    proc.assert_called_once()
+                    folder = root / ('probe' if path == 'logprobs' else 'probe.provenance')
+                else:
+                    docker.assert_called_once()
+                    folder = (root / filename).parent
+                manifest = read(folder / 'run_manifest.json')
+                evidence = folder / serving.EVIDENCE
+                self.assertEqual(manifest['serving_launch_sha256'], serving.sha(evidence))
+                self.assertNotIn('model.invalid', evidence.read_text())
                 self.assertEqual(len(wire), calls)
                 saved = read(root / filename)
                 records = [saved[0]['rp1.0'], saved[0]['rp1.1']] if path == 'penalty' else [saved]
                 for index, record in enumerate(records):
-                    expected = dict(FIXTURE, seed=0 if path in ('tp2', 'axes_v1') else 85)
+                    expected = (dict(guard.profile('tp2'), seed=180000) if path == 'tp2'
+                                else dict(FIXTURE, seed=0 if path == 'axes_v1' else 85))
                     if path == 'penalty' and index == 1:
                         expected['repetition_penalty'] = 1.1
                     self.assertEqual({key: wire[index][key] for key in FIXTURE}, expected)
@@ -204,8 +241,10 @@ class EntrypointTests(unittest.TestCase):
                 if not legacy:
                     sampling.update(top_k=-1, repetition_penalty=1.0, min_p=0.0,
                                     presence_penalty=0.0, frequency_penalty=0.0)
-                    run['sampling_guard_sha256'] = 'fixture'
-                plan = {'sampling': sampling, 'model': MODEL}
+                    run['sampling_guard_sha256'] = serving.sha(Path(guard.__file__))
+                    live = serving.collect(launch_args(ENDPOINT), ENDPOINT, 'docker-inspect', 'fixture')
+                    run['serving_launch_sha256'] = serving.bind(raw, live, ENDPOINT)
+                plan = {'sampling': sampling, 'model': MODEL, 'endpoint': ENDPOINT}
                 request = dict(sampling, model=MODEL, seed=93, messages=[], n=1, stream=False)
                 response = {'model': MODEL, 'choices': [{}]}
                 write(raw / 'run_manifest.json', run)
@@ -215,23 +254,66 @@ class EntrypointTests(unittest.TestCase):
                 if not legacy:
                     saved.update(guard.sampling_record(sampling | {'seed': 93}, response))
                 write(raw / 'sample.json', saved)
-                self.assertEqual(score_axes_v2.verify(item, plan, {}, raw), response)
-                if not legacy:
+                self.assertEqual(score_axes_v2.verify(item, plan, {}, raw, legacy=legacy), response)
+                if legacy:
+                    self.assertEqual(support.scoring_mode(run, raw, ENDPOINT, legacy=True), 'legacy-superseded')
+                    with self.assertRaisesRegex(ValueError, 'missing sampling or serving'):
+                        score_axes_v2.verify(item, plan, {}, raw)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'cannot be scored as legacy'):
+                        score_axes_v2.verify(item, plan, {}, raw, legacy=True)
                     saved['sampling_params_sent']['seed'] = 94
                     write(raw / 'sample.json', saved)
                     with self.assertRaisesRegex(ValueError, 'sampling provenance'):
                         score_axes_v2.verify(item, plan, {}, raw)
 
+    def test_tp2_rejects_valid_but_wrong_profile_and_seed_before_dispatch(self):
+        for changes in ({'temperature': 0.5}, {'repetition_penalty': 1.1}, {'top_k': 20}, {}):
+            with self.subTest(changes=changes), TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.prepare(root, 'tp2')
+                plan_path = root / 'pilot_prompts.json'
+                plan = read(plan_path)
+                plan['sampling'].update(changes)
+                if not changes:
+                    plan['tasks'][-1]['seed'] += 1
+                write(plan_path, plan)
+                with patch('urllib.request.urlopen') as http, self.assertRaisesRegex(ValueError, 'TP2 .*differs'):
+                    self.invoke(root, 'tp2')
+                http.assert_not_called()
+
+    def test_direct_runner_rejects_stopped_and_restarted_server(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.prepare(root, 'axes_v2')
+            with (patch('urllib.request.urlopen') as http,
+                  patch.object(serving.subprocess, 'run', return_value=docker_result(ENDPOINT, running=False))):
+                with self.assertRaisesRegex(ValueError, 'running vLLM'):
+                    self.invoke(root, 'axes_v2')
+                http.assert_not_called()
+            with patch.object(serving.subprocess, 'run', return_value=docker_result(ENDPOINT)):
+                run_axes_v2.Runner(root)
+            with (patch('urllib.request.urlopen') as http,
+                  patch.object(serving.subprocess, 'run', return_value=docker_result(ENDPOINT, started='restarted'))):
+                with self.assertRaisesRegex(ValueError, 'differs from the running server'):
+                    self.invoke(root, 'axes_v2')
+                http.assert_not_called()
+
 
 class ProtocolTests(unittest.TestCase):
     def test_b1_tp2_mapping(self):
-        plan = support.tp2_prompt_plan(prepare_pilot100.dataset(), 'fixture')
+        frozen = prepare_pilot100.dataset()
+        plan = support.tp2_prompt_plan(frozen, 'fixture')
         self.assertEqual(len(plan['tasks']), 100)
         for index, task in enumerate(plan['tasks']):
             sent = guard.item_sampling(plan['sampling'], task)
             self.assertEqual(sent, dict(temperature=0, top_p=1.0, top_k=-1, repetition_penalty=1.0,
                                        max_tokens=2048, seed=180000 + index,
                                        min_p=0.0, presence_penalty=0.0, frequency_penalty=0.0))
+        score_tp2_pilot.verify_plan(plan, frozen, 'fixture')
+        plan['sampling']['top_k'] = 20
+        with self.assertRaisesRegex(ValueError, 'sampling profile'):
+            score_tp2_pilot.verify_plan(plan, frozen, 'fixture')
 
     def test_b1_axes_mapping_and_frozen_cohort(self):
         data, plan = prepare_axes_v2.dataset()
@@ -270,6 +352,65 @@ class ProtocolTests(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(ValueError, 'generation-config'):
                         support.check_vllm_generation_config(client, 'fixture')
+
+
+class ServingEvidenceTests(unittest.TestCase):
+    def test_inspect_checks_effective_argv_and_binds_to_endpoint(self):
+        args = launch_args(ENDPOINT)
+        invalid = (
+            args[:-2],
+            args[:-1] + ['auto'],
+            args + ['--override-generation-config', '{}'],
+            args + ['--generation-config', 'vllm'],
+            args + ['--api-key', 'private-value'],
+            args[:5] + ['--port', '8080'] + args[-2:],
+        )
+        for argv in invalid:
+            with (self.subTest(argv=argv), patch('urllib.request.urlopen') as http,
+                  patch.object(serving.subprocess, 'run', return_value=docker_result(ENDPOINT, argv))):
+                with self.assertRaises(ValueError):
+                    serving.inspect_docker({'container_id': CONTAINER}, ENDPOINT)
+                http.assert_not_called()
+        with patch.object(serving.subprocess, 'run', return_value=docker_result(ENDPOINT, container='c' * 64)):
+            with self.assertRaisesRegex(ValueError, 'bound running'):
+                serving.inspect_docker({'container_id': CONTAINER}, ENDPOINT)
+
+    def test_verifier_rejects_missing_forged_and_tampered_evidence(self):
+        guard_sha = serving.sha(Path(guard.__file__))
+        with TemporaryDirectory() as temp:
+            raw = Path(temp)
+            live = serving.collect(launch_args(ENDPOINT), ENDPOINT, 'docker-inspect', 'fixture')
+            expected = serving.bind(raw, live, ENDPOINT)
+            run = {'sampling_guard_sha256': guard_sha, 'serving_launch_sha256': expected}
+            self.assertEqual(support.scoring_mode(run, raw, ENDPOINT), 'guarded')
+            with self.assertRaisesRegex(ValueError, 'sampling guard revision'):
+                support.scoring_mode(dict(run, sampling_guard_sha256='0' * 64), raw, ENDPOINT)
+            with self.assertRaisesRegex(ValueError, 'digest differs'):
+                support.scoring_mode(dict(run, serving_launch_sha256='0' * 64), raw, ENDPOINT)
+            path = raw / serving.EVIDENCE
+            write(path, dict(live, argv=live['argv'][:-1] + ['auto']))
+            with self.assertRaisesRegex(ValueError, 'digest differs'):
+                support.scoring_mode(run, raw, ENDPOINT)
+            with self.assertRaisesRegex(ValueError, 'generation-config'):
+                support.scoring_mode(dict(run, serving_launch_sha256=serving.sha(path)), raw, ENDPOINT)
+            write(path, dict(live, endpoint_sha256='0' * 64))
+            with self.assertRaisesRegex(ValueError, 'unbound'):
+                support.scoring_mode(dict(run, serving_launch_sha256=serving.sha(path)), raw, ENDPOINT)
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, 'digest differs'):
+                support.scoring_mode(run, raw, ENDPOINT)
+
+    def test_probe_checks_pid1_argv_and_network_namespace(self):
+        argv = launch_args(ENDPOINT)
+        with (patch.object(Path, 'readlink', return_value=Path('namespace-fixture')),
+              patch.object(Path, 'read_text', return_value='1 (python3) ' + ' '.join(['0'] * 20)),
+              patch.object(Path, 'read_bytes', return_value=('\0'.join(argv) + '\0').encode())):
+            evidence = serving.inspect_pid1(ENDPOINT)
+        self.assertEqual(evidence['argv_sha256'], serving.digest(argv))
+        self.assertEqual(evidence['source'], 'proc-pid1')
+        with patch.object(Path, 'readlink', side_effect=[Path('one'), Path('other')]):
+            with self.assertRaisesRegex(ValueError, 'bound vLLM process'):
+                serving.inspect_pid1(ENDPOINT)
 
 
 if __name__ == '__main__':

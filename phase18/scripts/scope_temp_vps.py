@@ -76,13 +76,13 @@ def main():
             code, _, _ = run(client, 'test -e %s/DRIVER_DONE && test ! -e %s/logprobs' % (REMOTE, REMOTE))
             if code:
                 raise ValueError('runs not finished, or logprobs already exist')
-            command = ('docker run --rm --network host -e HF_HUB_OFFLINE=1 '
+            command = ('docker run --rm --network host --pid container:{container} -e HF_HUB_OFFLINE=1 '
                        '--mount type=bind,src={v2}/model,dst=/model,readonly '
                        '--mount type=bind,src={v2},dst=/v2,readonly --mount type=bind,src={r},dst=/work '
                        '--entrypoint python3 {img} /work/measure_scope_logprobs.py --plan /v2/axes_plan_v2.json '
                        '--raw /v2/raw --sampling-config /work/qwen_sampling.json '
                        '--out /work/logprobs > {r}/logprobs.log 2>&1; echo exit=$?'
-                       ).format(v2=V2, r=REMOTE, img=image)
+                       ).format(v2=V2, r=REMOTE, img=image, container=CONTAINER)
             code, out, err = run(client, command, 1800)
             print(out, err[-2000:])
         elif args.action == 'status':

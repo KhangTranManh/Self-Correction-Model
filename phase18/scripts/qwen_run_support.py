@@ -9,6 +9,7 @@ import sys
 DEPLOYMENT = Path(__file__).resolve().parents[1] / 'deployment'
 sys.path.insert(0, str(DEPLOYMENT))
 import sampling_guard as guard  # noqa: E402
+import serving_evidence as serving  # noqa: E402
 
 
 def tp2_prompt_plan(frozen, source_sha):
@@ -21,7 +22,7 @@ def tp2_prompt_plan(frozen, source_sha):
 
 
 def upload_qwen_files(sftp, remote, *scripts, profiles=False):
-    for name in (*scripts, 'sampling_guard.py'):
+    for name in (*scripts, 'sampling_guard.py', 'serving_evidence.py'):
         sftp.put(str(DEPLOYMENT / name), remote + '/' + name)
     if profiles:
         sftp.put(str(guard.PROFILES), remote + '/qwen_sampling.json')
@@ -41,10 +42,24 @@ def check_vllm_generation_config(client, container):
         raise ValueError('serving command must use --generation-config vllm without overrides')
 
 
-def verify_record(run, saved, request):
-    """Verify new provenance while allowing historical raw schemas to be read."""
-    if 'sampling_guard_sha256' in run:
-        expected = guard.sampling_record(guard.validate_sampling(request), saved['response'])
-        actual = {k: saved[k] for k in ('sampling_params_sent', 'sampling_params_reported') if k in saved}
-        if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
-            raise ValueError('raw sampling provenance differs from the attempt or response')
+def scoring_mode(run, raw, endpoint, *, legacy=False):
+    if legacy:
+        if (any(key in run for key in ('sampling_guard_sha256', 'serving_launch_sha256'))
+                or (raw / serving.EVIDENCE).exists()):
+            raise ValueError('guarded run evidence cannot be scored as legacy')
+        return 'legacy-superseded'
+    serving.verify_manifest(run, raw, endpoint)
+    if run['sampling_guard_sha256'] != serving.sha(Path(guard.__file__)):
+        raise ValueError('run does not match this sampling guard revision')
+    return 'guarded'
+
+
+def verify_record(saved, request, *, legacy=False):
+    actual = {k: saved[k] for k in ('sampling_params_sent', 'sampling_params_reported') if k in saved}
+    if legacy:
+        if actual:
+            raise ValueError('guarded raw record cannot be scored as legacy')
+        return
+    expected = guard.sampling_record(guard.validate_sampling(request), saved['response'])
+    if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise ValueError('raw sampling provenance differs from the attempt or response')

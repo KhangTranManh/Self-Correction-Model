@@ -10,7 +10,8 @@ import sys
 from score_pilot_batch import IMAGE, score_task
 from prepare_pilot100 import dataset, canonical
 from cpu_sandbox import preflight
-from qwen_run_support import guard, verify_record
+from qwen_run_support import guard, scoring_mode, tp2_prompt_plan, verify_record
+from run_tp2_pilot import COMPLETIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,10 +34,19 @@ def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+def verify_plan(plan, frozen, source_sha, *, legacy=False):
+    if legacy:
+        if 'sampling' in plan or any('seed' in task for task in plan['tasks']):
+            raise ValueError('guarded prompt plan cannot be scored as legacy')
+    elif plan != tp2_prompt_plan(frozen, source_sha):
+        raise ValueError('TP2 plan differs from the frozen cohort, sampling profile or seed schedule')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--batch', type=int, help='Score one ten-task checkpoint while later inference continues')
+    parser.add_argument('--legacy-superseded', action='store_true', help='Replay historical records without guarded provenance')
     args = parser.parse_args()
     directory = args.directory
     raw = directory / 'pilot_results'
@@ -52,8 +62,11 @@ def main():
         raise ValueError('frozen source changed')
     plan = read(directory / 'pilot_prompts.json')
     run = read(raw / 'run_manifest.json')
+    mode = scoring_mode(run, raw, COMPLETIONS, legacy=args.legacy_superseded)
     if run['prompt_plan_sha256'] != sha(directory / 'pilot_prompts.json') or plan['source_manifest_sha256'] != sha(manifest_path):
         raise ValueError('prompt source mismatch')
+    verify_plan(plan, frozen, sha(manifest_path), legacy=args.legacy_superseded)
+    print(json.dumps({'sampling_provenance': mode}), flush=True)
     report_path = directory / ('assessment_v1.json' if args.batch is None else 'assessment_batch_%02d.json' % args.batch)
     if report_path.exists():
         raise ValueError('assessment already exists')
@@ -88,7 +101,7 @@ def main():
             if attempt['request']['messages'][1]['content'] != task['contract_A']:
                 raise ValueError('original task changed')
             request = attempt['request']
-            if 'sampling_guard_sha256' in run:
+            if not args.legacy_superseded:
                 plan_task = plan['tasks'][index]
                 if plan_task['task_id'] != task['task_id']:
                     raise ValueError('prompt plan order changed')
@@ -98,7 +111,7 @@ def main():
             if (request['model'] != 'p18-qwen-coder7b' or request['stream'] is not False
                     or any(request[k] != v for k, v in sampling.items())):
                 raise ValueError('generation settings changed')
-            verify_record(run, saved, request)
+            verify_record(saved, request, legacy=args.legacy_superseded)
             if stage == 'A' and len(request['messages']) != 2:
                 raise ValueError('unexpected baseline context')
             if stage == 'B':
@@ -142,6 +155,7 @@ def main():
         if (index + 1) % 10 == 0:
             print(json.dumps({'pairs_scored': index + 1}), flush=True)
     report = {'schema_version': 'p18_qwen_tp2_pilot_assessment_v1', 'model': run['model_id'],
+        'sampling_provenance': mode,
         'checkpoint_batch': args.batch, 'evaluator_sha256': sha(Path(__file__)),
         'model_revision': run['model_revision'], 'run_manifest_sha256': sha(raw / 'run_manifest.json'),
         'model_calls': len(ids), 'usage': dict(usage), 'totals': dict(totals), 'rows': rows,

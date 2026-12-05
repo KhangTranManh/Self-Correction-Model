@@ -63,7 +63,7 @@ def main():
                 with sftp.open(remote + '/deployment.json') as stream:
                     deployment = json.load(stream)
                 check_vllm_generation_config(client, deployment['container_id'])
-                for name in ('axes_plan.json', 'run_axes.py', 'sampling_guard.py'):
+                for name in ('axes_plan.json', 'run_axes.py', 'sampling_guard.py', 'serving_evidence.py'):
                     try:
                         sftp.stat(remote + '/' + name)
                     except FileNotFoundError:
