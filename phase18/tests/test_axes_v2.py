@@ -109,7 +109,8 @@ class RunnerTests(unittest.TestCase):
 
         base = [{'role': 'system', 'content': 's'}, {'role': 'user', 'content': 'A'}]
         plan = {'model': 'm', 'sampling': {'temperature': 0.7, 'top_p': 0.95, 'max_tokens': 64,
-                                         'top_k': -1, 'repetition_penalty': 1.0},
+                                         'top_k': -1, 'repetition_penalty': 1.0, 'min_p': 0.0,
+                                         'presence_penalty': 0.0, 'frequency_penalty': 0.0},
                 'budget': {'max_model_calls': 10, 'max_wall_seconds': 600}, 'concurrency': 2,
                 'request_timeout_seconds': 10, 'max_response_bytes': 4096,
                 'endpoint': 'http://model.invalid/v1/chat/completions',

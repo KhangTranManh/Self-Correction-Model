@@ -28,7 +28,8 @@ import score_axes_v2
 
 
 FIXTURE = {'temperature': 0.7, 'top_p': 0.95, 'top_k': -1,
-           'repetition_penalty': 1.0, 'max_tokens': 64, 'seed': 42}
+           'repetition_penalty': 1.0, 'max_tokens': 64, 'seed': 42,
+           'min_p': 0.0, 'presence_penalty': 0.0, 'frequency_penalty': 0.0}
 ENDPOINT = 'http://model.invalid/v1/chat/completions'
 REPORTED = {'sampling_params': {'top_k': 20, 'reported_only': True}}
 MODEL = 'p18-qwen-coder7b'
@@ -65,6 +66,9 @@ class GuardTests(unittest.TestCase):
             'repetition_penalty': (0, -0.1),
             'max_tokens': (0, 1.5),
             'seed': (-1, 2**63, -(2**63) - 1, 1.5),
+            'min_p': (0.1,),
+            'presence_penalty': (0.1,),
+            'frequency_penalty': (-0.1,),
         }
         for field, values in invalid.items():
             for value in (*values, None, True, '1'):
@@ -198,7 +202,8 @@ class EntrypointTests(unittest.TestCase):
                 sampling = {'temperature': 0.7, 'top_p': 0.95, 'max_tokens': 2048}
                 run = {}
                 if not legacy:
-                    sampling.update(top_k=-1, repetition_penalty=1.0)
+                    sampling.update(top_k=-1, repetition_penalty=1.0, min_p=0.0,
+                                    presence_penalty=0.0, frequency_penalty=0.0)
                     run['sampling_guard_sha256'] = 'fixture'
                 plan = {'sampling': sampling, 'model': MODEL}
                 request = dict(sampling, model=MODEL, seed=93, messages=[], n=1, stream=False)

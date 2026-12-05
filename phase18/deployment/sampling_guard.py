@@ -6,8 +6,8 @@ from pathlib import Path
 import urllib.request
 
 
-REQUIRED = ('temperature', 'top_p', 'top_k', 'repetition_penalty', 'max_tokens', 'seed')
-OPTIONAL = ('min_p', 'presence_penalty', 'frequency_penalty')
+NEUTRAL_CONTROLS = ('min_p', 'presence_penalty', 'frequency_penalty')
+REQUIRED = ('temperature', 'top_p', 'top_k', 'repetition_penalty', 'max_tokens', *NEUTRAL_CONTROLS, 'seed')
 REPORTED = ('sampling_params', 'sampling_parameters', 'effective_sampling_params',
             'effective_sampling', 'sampling')
 PROFILES = Path(__file__).resolve().parent.parent / 'configs/qwen_sampling.json'
@@ -30,8 +30,8 @@ def validate_sampling(values, *, item_seed=False):
     missing = [key for key in required if key not in values]
     if missing:
         raise ValueError('missing sampling fields: ' + ', '.join(missing))
-    for key in ('temperature', 'top_p', 'repetition_penalty', *OPTIONAL):
-        if key in values and not finite_number(values[key]):
+    for key in ('temperature', 'top_p', 'repetition_penalty', *NEUTRAL_CONTROLS):
+        if not finite_number(values[key]):
             raise ValueError(key + ' must be a finite number')
     if values['temperature'] < 0:
         raise ValueError('temperature must be nonnegative')
@@ -49,12 +49,10 @@ def validate_sampling(values, *, item_seed=False):
         # vLLM interprets -1 as an absent seed.
         if type(seed) is not int or not -(2**63) <= seed < 2**63 or seed == -1:
             raise ValueError('seed must be a signed 64-bit integer other than -1')
-    if 'min_p' in values and not 0 <= values['min_p'] <= 1:
-        raise ValueError('min_p must be in [0, 1]')
-    for key in ('presence_penalty', 'frequency_penalty'):
-        if key in values and not -2 <= values[key] <= 2:
-            raise ValueError(key + ' must be in [-2, 2]')
-    return {key: values[key] for key in (*REQUIRED, *OPTIONAL) if key in values}
+    for key in NEUTRAL_CONTROLS:
+        if values[key] != 0:
+            raise ValueError(key + ' must be zero for Phase 18 vLLM requests')
+    return {key: values[key] for key in REQUIRED if key in values}
 
 
 def plan_sampling(values):

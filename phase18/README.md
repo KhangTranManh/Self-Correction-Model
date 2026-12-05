@@ -158,8 +158,9 @@ before making requests. Launch or reuse only a service configured with
 `--generation-config vllm`. The one-token scope probes read saved prompts and
 seeds and use the sampling profile passed in `--sampling-config`.
 
-- `sampling_params_sent` contains the exact six required values from the outgoing
-  payload plus any configured `min_p`, `presence_penalty` or `frequency_penalty`.
+- `sampling_params_sent` contains the six sampling values from the outgoing
+  payload plus the three explicit neutral controls `min_p`, `presence_penalty`
+  and `frequency_penalty`.
 - `sampling_params_reported` is present when the response includes an explicit
   sampling field. It preserves the original response field names and values,
   including partial reports. The primary runners also retain the response and
