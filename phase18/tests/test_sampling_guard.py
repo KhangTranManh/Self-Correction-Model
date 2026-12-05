@@ -5,6 +5,7 @@ import json
 from contextlib import redirect_stdout
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -219,6 +220,8 @@ class EntrypointTests(unittest.TestCase):
                 manifest = read(folder / 'run_manifest.json')
                 evidence = folder / serving.EVIDENCE
                 self.assertEqual(manifest['serving_launch_sha256'], serving.sha(evidence))
+                if path in ('logprobs', 'penalty'):
+                    serving.verify_manifest(manifest, folder, endpoint, source='proc-pid1')
                 self.assertNotIn('model.invalid', evidence.read_text())
                 self.assertEqual(len(wire), calls)
                 saved = read(root / filename)
@@ -427,6 +430,31 @@ class ScorerModeTests(unittest.TestCase):
 
 
 class ServingEvidenceTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('git'), 'requires Git to check line endings')
+    def test_sampling_guard_checkout_digest_is_independent_of_autocrlf(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run(['git', 'init', '-q'], cwd=root, check=True, capture_output=True)
+            shutil.copyfile(PHASE.parent / '.gitattributes', root / '.gitattributes')
+            source = root / 'phase18/deployment/sampling_guard.py'
+            artifact = root / 'phase18/fixture.json'
+            source.parent.mkdir(parents=True)
+            lf = Path(guard.__file__).read_bytes().replace(b'\r\n', b'\n')
+            source.write_bytes(lf.replace(b'\n', b'\r\n'))
+            artifact_bytes = b'{\r\n  "fixture": true\r\n}\r\n'
+            artifact.write_bytes(artifact_bytes)
+            subprocess.run(['git', '-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', 'add', 'phase18'],
+                           cwd=root, check=True, capture_output=True)
+            for autocrlf in ('false', 'true'):
+                with self.subTest(autocrlf=autocrlf):
+                    source.unlink()
+                    artifact.unlink()
+                    subprocess.run(['git', '-c', 'core.autocrlf=' + autocrlf, 'checkout-index', '-a'],
+                                   cwd=root, check=True, capture_output=True)
+                    self.assertEqual(source.read_bytes(), lf)
+                    self.assertEqual(serving.sha(source), serving.sha(Path(guard.__file__)))
+                    self.assertEqual(artifact.read_bytes(), artifact_bytes)
+
     def test_inspect_checks_effective_argv_and_binds_to_endpoint(self):
         args = launch_args(ENDPOINT)
         invalid = (
@@ -446,6 +474,31 @@ class ServingEvidenceTests(unittest.TestCase):
         with patch.object(serving.subprocess, 'run', return_value=docker_result(ENDPOINT, container='c' * 64)):
             with self.assertRaisesRegex(ValueError, 'bound running'):
                 serving.inspect_docker({'container_id': CONTAINER}, ENDPOINT)
+
+    def test_verifier_rejects_unredacted_value_without_echoing_it(self):
+        argv = launch_args(ENDPOINT) + ['--model', '[fixture-unredacted]']
+        live = serving.collect(argv, ENDPOINT, 'docker-inspect', 'fixture')
+        self.assertEqual(live['argv'][-1], serving.REDACTED)
+        unsafe = dict(live, argv=live['argv'][:-1] + [argv[-1]])
+        with self.assertRaisesRegex(ValueError, 'unredacted option values') as error:
+            serving.verify(unsafe, ENDPOINT, 'docker-inspect')
+        self.assertNotIn(argv[-1], str(error.exception))
+
+    def test_scoring_mode_refuses_legacy_for_guarded_run(self):
+        with TemporaryDirectory() as temp:
+            raw = Path(temp)
+            live = serving.collect(launch_args(ENDPOINT), ENDPOINT, 'docker-inspect', 'fixture')
+            run = {'sampling_guard_sha256': serving.sha(Path(guard.__file__)),
+                   'serving_launch_sha256': serving.bind(raw, live, ENDPOINT)}
+            self.assertEqual(support.scoring_mode(run, raw, ENDPOINT), 'guarded')
+            for manifest in (run, {}):
+                with self.assertRaisesRegex(ValueError, 'guarded run evidence cannot be scored as legacy'):
+                    support.scoring_mode(manifest, raw, ENDPOINT, legacy=True)
+            (raw / serving.EVIDENCE).unlink()
+            for key, digest in run.items():
+                with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'cannot be scored as legacy'):
+                    support.scoring_mode({key: digest}, raw, ENDPOINT, legacy=True)
+            self.assertEqual(support.scoring_mode({}, raw, ENDPOINT, legacy=True), 'legacy-superseded')
 
     def test_verifier_rejects_missing_forged_and_tampered_evidence(self):
         guard_sha = serving.sha(Path(guard.__file__))
@@ -474,15 +527,44 @@ class ServingEvidenceTests(unittest.TestCase):
 
     def test_probe_checks_pid1_argv_and_network_namespace(self):
         argv = launch_args(ENDPOINT)
-        with (patch.object(Path, 'readlink', return_value=Path('namespace-fixture')),
+        proc = Path('/proc')
+        namespaces = {proc / '1/ns/pid': Path('pid-fixture'),
+                      proc / '1/ns/net': Path('net-fixture'),
+                      proc / 'self/ns/net': Path('net-fixture')}
+        with (patch.object(Path, 'readlink', autospec=True, side_effect=namespaces.__getitem__),
               patch.object(Path, 'read_text', return_value='1 (python3) ' + ' '.join(['0'] * 20)),
               patch.object(Path, 'read_bytes', return_value=('\0'.join(argv) + '\0').encode())):
             evidence = serving.inspect_pid1(ENDPOINT)
-        self.assertEqual(evidence['argv_sha256'], serving.digest(argv))
-        self.assertEqual(evidence['source'], 'proc-pid1')
-        with patch.object(Path, 'readlink', side_effect=[Path('one'), Path('other')]):
+            namespaces[proc / 'self/ns/net'] = Path('other-net-fixture')
             with self.assertRaisesRegex(ValueError, 'bound vLLM process'):
                 serving.inspect_pid1(ENDPOINT)
+        self.assertEqual(evidence['argv_sha256'], serving.digest(argv))
+        self.assertEqual(evidence['source'], 'proc-pid1')
+
+    def test_probe_manifest_rejects_tampered_persisted_launch_evidence(self):
+        with TemporaryDirectory() as temp:
+            raw = Path(temp)
+            live = serving.collect(launch_args(ENDPOINT), ENDPOINT, 'proc-pid1', 'fixture')
+            run = {'sampling_guard_sha256': serving.sha(Path(guard.__file__)),
+                   'serving_launch_sha256': serving.bind(raw, live, ENDPOINT, source='proc-pid1')}
+            serving.verify_manifest(run, raw, ENDPOINT, source='proc-pid1')
+            with self.assertRaisesRegex(ValueError, 'unbound'):
+                support.scoring_mode(run, raw, ENDPOINT)
+            path = raw / serving.EVIDENCE
+            write(path, dict(live, source='docker-inspect'))
+            with self.assertRaisesRegex(ValueError, 'digest differs'):
+                serving.verify_manifest(run, raw, ENDPOINT, source='proc-pid1')
+            run['serving_launch_sha256'] = serving.sha(path)
+            with self.assertRaisesRegex(ValueError, 'unbound'):
+                serving.verify_manifest(run, raw, ENDPOINT, source='proc-pid1')
+
+    def test_probe_binding_refuses_altered_readback_before_returning_digest(self):
+        with TemporaryDirectory() as temp:
+            live = serving.collect(launch_args(ENDPOINT), ENDPOINT, 'proc-pid1', 'fixture')
+            altered = json.dumps(dict(live, endpoint_sha256='0' * 64)).encode('utf-8')
+            with (patch.object(Path, 'read_bytes', return_value=altered),
+                  self.assertRaisesRegex(ValueError, 'saved vLLM launch evidence differs')):
+                serving.bind(Path(temp), live, ENDPOINT, source='proc-pid1')
 
 
 if __name__ == '__main__':

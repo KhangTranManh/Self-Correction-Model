@@ -125,20 +125,24 @@ def verify(value, endpoint, source):
 def bind(directory, live, endpoint, *, source='docker-inspect', resume=False):
     verify(live, endpoint, source)
     path = directory / EVIDENCE
-    if resume:
-        if not path.is_file() or json.loads(path.read_text(encoding='utf-8')) != live:
-            raise ValueError('saved vLLM launch evidence differs from the running server')
-    else:
+    if not resume:
         with path.open('x', encoding='utf-8') as stream:
             json.dump(live, stream, sort_keys=True, indent=2)
-    return sha(path)
+    if not path.is_file():
+        raise ValueError('saved vLLM launch evidence differs from the running server')
+    saved = path.read_bytes()
+    if json.loads(saved.decode('utf-8')) != live:
+        raise ValueError('saved vLLM launch evidence differs from the running server')
+    return hashlib.sha256(saved).hexdigest()
 
 
-def verify_manifest(run, directory, endpoint):
+def verify_manifest(run, directory, endpoint, *, source='docker-inspect'):
+    """Verify saved launch evidence against the capture source expected by the caller."""
     path = directory / EVIDENCE
     expected = run.get('serving_launch_sha256')
     if not is_digest(run.get('sampling_guard_sha256')) or not is_digest(expected):
         raise ValueError('guarded run is missing sampling or serving launch evidence')
-    if not path.is_file() or sha(path) != expected:
+    saved = path.read_bytes() if path.is_file() else None
+    if saved is None or hashlib.sha256(saved).hexdigest() != expected:
         raise ValueError('vLLM launch evidence digest differs from the run manifest')
-    verify(json.loads(path.read_text(encoding='utf-8')), endpoint, 'docker-inspect')
+    verify(json.loads(saved.decode('utf-8')), endpoint, source)
