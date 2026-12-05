@@ -236,15 +236,15 @@ layers 18-19 push slightly the other way. Report section added to `scope_layer_t
 
 ## Per-head knockout in layers 16 and 20
 
-On 2026-12-05 the owner supplied a reinstalled Tokyo VPS (new host key
-`8BXGgFLLt//V6cKkadtVJwk+Mh8Lto1x+e3NmRODrJg`) and asked to continue. The pinned image and
-weights were redeployed with `axes_v2_vps.py --action bootstrap` (all weight hashes matched),
+On 2026-12-05 the owner supplied a reinstalled VPS (host key recorded privately) and asked
+to continue. The pinned image and weights were redeployed with
+`axes_v2_vps.py --action bootstrap` (all weight hashes matched),
 then the serving container was stopped for `deployment/head_knockout_v1.py` (same 30 samples
 as the layer knockout; no sampling). Results: `outputs/phase18/head_knockout_v1/`.
 
 Layer 20 head 19 alone accounts for -0.37 of the layer's -0.54 delta change (45% of its
-attention on the formula). Layer 16 is spread over heads 19 and 24 (-0.13 each), 14 (-0.08)
-and 20 (-0.07); per-head effects add up to about the whole-layer effect. Attention mass does
+attention on the formula). Layer 16 is distributed across several heads, whose effects add up to
+about the whole-layer effect. Attention mass does
 not imply effect (layer 20 head 14: 53% attention, -0.04). Knocking out the six top heads
 together lowers `' -('` from 21% to 11% and raises `' ('` from 71% to 85% in 30/30 samples;
 these heads were selected on the same samples, so this figure is in-sample.
