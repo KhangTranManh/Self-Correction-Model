@@ -25,6 +25,7 @@ import run_axes
 import run_axes_v2
 import run_tp2_pilot
 import sampling_guard as guard
+import score_axes
 import score_axes_v2
 import score_tp2_pilot
 import serving_evidence as serving
@@ -352,6 +353,77 @@ class ProtocolTests(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(ValueError, 'generation-config'):
                         support.check_vllm_generation_config(client, 'fixture')
+
+
+class ScorerModeTests(unittest.TestCase):
+    def test_axes_v1_legacy_response_requires_explicit_mode(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / 'raw'
+            raw.mkdir()
+            run_path = raw / 'run_manifest.json'
+            plan = root / 'axes_plan.json'
+            deployment = root / 'deployment.json'
+            write(plan, {'tasks': []})
+            write(deployment, {})
+            write(run_path, {'plan_sha256': serving.sha(plan), 'deployment_sha256': serving.sha(deployment),
+                             'system': 'fixture'})
+            task = {'baseline_group_id': 'group', 'proposed_seed': 98, 'contract_A': 'A'}
+            request = {'model': MODEL, 'temperature': 0, 'top_p': 1, 'max_tokens': 4096, 'seed': 98,
+                       'stream': False, 'messages': [{'role': 'system', 'content': 'fixture'},
+                                                     {'role': 'user', 'content': 'A'}]}
+            attempt = raw / 'group_A.attempt.json'
+            write(attempt, {'request': request, 'run_manifest_sha256': serving.sha(run_path)})
+            response = {'model': MODEL, 'choices': [{}]}
+            write(raw / 'group_A.json', {'response': response, 'attempt_sha256': serving.sha(attempt)})
+            with self.assertRaisesRegex(ValueError, 'missing sampling or serving'):
+                score_axes.verify_response(root, task, 'A')
+            self.assertEqual(score_axes.verify_response(root, task, 'A', legacy=True)[2], response)
+
+    def test_tp2_default_rejects_legacy_and_explicit_mode_labels_report(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            frozen = {'tasks': [{'task_id': 'task', 'family': 'lookup', 'cases': [],
+                                  'contract_A': 'A', 'contract_B_delta': 'B'}]}
+            source = root / 'outputs/phase18/pilot100_v1/coordinator/contracts_v1.json'
+            source.parent.mkdir(parents=True)
+            write(source, frozen)
+            plan = root / 'pilot_prompts.json'
+            write(plan, {'source_manifest_sha256': serving.sha(source), 'tasks': [
+                {'task_id': 'task', 'contract_A': 'A', 'contract_B_delta': 'B'}]})
+            raw = root / 'pilot_results'
+            raw.mkdir()
+            run = raw / 'run_manifest.json'
+            write(run, {'prompt_plan_sha256': serving.sha(plan), 'model_id': MODEL, 'model_revision': 'fixture'})
+            messages = [{'role': 'system', 'content': 'S'}, {'role': 'user', 'content': 'A'}]
+            for stage in ('A', 'B'):
+                if stage == 'B':
+                    messages += [{'role': 'assistant', 'content': 'x = 1'},
+                                 {'role': 'user', 'content': 'Change the previous implementation according to '
+                                  'this requirement amendment only: B\nReturn the complete revised Python '
+                                  'solution code, preserving all unchanged requirements.'}]
+                request = dict(model=MODEL, temperature=0, top_p=1, max_tokens=2048,
+                               seed=180000, stream=False, messages=messages)
+                attempt = raw / ('task_%s.attempt.json' % stage)
+                write(attempt, {'request': request, 'run_manifest_sha256': serving.sha(run)})
+                response = {'id': stage, 'model': MODEL, 'usage': dict.fromkeys(
+                    ('prompt_tokens', 'completion_tokens', 'total_tokens'), 1),
+                    'choices': [{'message': {'content': 'x = 1'}, 'finish_reason': 'length'}]}
+                write(raw / ('task_%s.json' % stage), {'attempt_file_sha256': serving.sha(attempt), 'response': response})
+            argv = ['score', '--directory', str(root), '--batch', '0']
+            stdout = io.StringIO()
+            with (patch.object(score_tp2_pilot, 'ROOT', root),
+                  patch.object(score_tp2_pilot, 'dataset', return_value=frozen),
+                  patch.object(score_tp2_pilot, 'preflight', return_value={'passed': True}) as sandbox,
+                  patch.object(sys, 'argv', argv), redirect_stdout(stdout)):
+                with self.assertRaisesRegex(ValueError, 'missing sampling or serving'):
+                    score_tp2_pilot.main()
+                sandbox.assert_not_called()
+                argv.append('--legacy-superseded')
+                score_tp2_pilot.main()
+            self.assertIn('legacy-superseded', stdout.getvalue())
+            report = read(root / 'assessment_batch_00.json')
+            self.assertEqual(report['sampling_provenance'], 'legacy-superseded')
 
 
 class ServingEvidenceTests(unittest.TestCase):
