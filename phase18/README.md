@@ -18,7 +18,7 @@ Done:
    to 21/25 at T=0.7 and greedy passes 15/15; with the hidden penalty greedy fails all L1/L2.
 5. Layer analysis of the sign decision: logit lens shows a `' -('` proposal at layers 21-26,
    corrected at 27-28; attention knockout locates the copy of the just-written positive
-   formula at layers 16 and 20, mainly layer 20 head 19 and layer 16 heads 19/24/14/20.
+   formula at layers 16 and 20, with the largest individual effect at layer 20 head 19.
 
 Open next steps:
 
