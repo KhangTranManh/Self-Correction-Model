@@ -14,3 +14,6 @@ phase1/data/problems/code.jsonl -text
 # Phase 17 manifests bind exact artifact bytes across Windows/Linux checkouts.
 phase17/** -text
 phase18/** -text
+
+# Guarded scoring compares the exact sampling_guard.py digest from the run revision.
+phase18/deployment/sampling_guard.py text eol=lf
