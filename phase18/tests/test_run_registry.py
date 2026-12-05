@@ -3,12 +3,16 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from run_registry import RegistryError, SAMPLING, load_registry, validate_registry  # noqa: E402
+from run_registry import RegistryError, SAMPLING, load_registry, pending_report, validate_registry  # noqa: E402
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/run_registry.py'
 
 
 class HistoricalRegistryTests(unittest.TestCase):
@@ -38,6 +42,30 @@ class HistoricalRegistryTests(unittest.TestCase):
                 self.assertEqual(run['sampling']['top_k'], -1)
                 self.assertEqual(run['call_count'], count)
 
+    def test_validator_rejects_relabelled_historical_runs(self):
+        for run_id, phase in [('axes_v2_run', 'control'), ('gpu_serving_tp2_v1', 'post_control')]:
+            with self.subTest(run_id=run_id):
+                registry = load_registry()
+                run = next(run for run in registry['runs'] if run['id'] == run_id)
+                run.update(qwen_phase=phase, status='valid')
+                with self.assertRaisesRegex(RegistryError, 'identifies pre-control Qwen'):
+                    validate_registry(registry)
+                run['sampling']['penalty_source'] = 'explicit'
+                with self.assertRaisesRegex(RegistryError, 'pre-control Qwen|does not match'):
+                    validate_registry(registry)
+
+    def test_documented_attempts_can_be_queried_by_outcome(self):
+        runs = load_registry()['runs']
+        self.assertEqual({run['id']: run['folder_state'] for run in runs if run['status'] == 'failed'}, {
+            'worker_probe_v1_gpt54_mini_refused': 'none',
+            'gpu_serving_tp2_v1_initial_startup_failed': 'none',
+            'layer_scope_v1_failed_fp16_nan': 'off_root',
+            'layer_scope_v1_failed_oom_1': 'off_root',
+            'layer_scope_v1_failed_oom_2': 'off_root',
+        })
+        quarantined = [run for run in runs if run['status'] == 'quarantined']
+        self.assertEqual([run['folder'] for run in quarantined], ['axes_v2_run/quarantine_infra_timeout'])
+
 
 class RegistryFixtureTests(unittest.TestCase):
     def setUp(self):
@@ -63,7 +91,7 @@ class RegistryFixtureTests(unittest.TestCase):
             'config_note': 'Fixture manifest.',
             'call_count': 1,
             'call_count_basis': 'Synthetic request receipt.',
-            'sampling': dict.fromkeys(SAMPLING) | {'basis': 'No recorded parameters.'},
+            'sampling': dict.fromkeys(SAMPLING) | {'penalty_source': 'unknown', 'basis': 'No recorded parameters.'},
             'status': 'valid',
             'execution_outcome': 'complete',
             'status_details': 'Synthetic completed run.',
@@ -138,6 +166,52 @@ class RegistryFixtureTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, 'inventory pending source verification'):
             validate_registry(self.registry, self.root)
 
+    def test_fabricated_verified_digest_is_never_reported_as_verified(self):
+        self.config['sha256'] = 'a' * 64
+        path = self.root.parent / 'fixture-registry.json'
+        path.write_text(json.dumps(self.registry), encoding='utf-8')
+        command = [sys.executable, '-B', str(SCRIPT), '--registry', str(path)]
+        schema = subprocess.run(command, capture_output=True, text=True, check=True)
+        self.assertIn('Run-root evidence was not checked', schema.stdout)
+        self.assertNotIn('verified', schema.stdout.casefold())
+        checked = subprocess.run([*command, '--run-root', str(self.root)], capture_output=True, text=True)
+        self.assertEqual(checked.returncode, 1)
+        self.assertIn('SHA-256 mismatch', checked.stderr)
+        self.assertEqual(checked.stdout, '')
+
+    def test_off_root_attempts_are_outside_local_coverage(self):
+        attempt = self.run | {
+            'id': 'off_root_failure', 'folder': None, 'folder_state': 'off_root',
+            'status': 'failed', 'execution_outcome': 'failed',
+        }
+        self.registry['runs'].append(attempt)
+        validate_registry(self.registry, self.root)
+        attempt['folder'] = 'batch/attempt'
+        with self.assertRaisesRegex(RegistryError, 'must use null'):
+            validate_registry(self.registry, self.root)
+
+    def test_pending_report_lists_folders_and_digests_without_writing(self):
+        content = self.manifest.read_bytes()
+        self.registry['source_inventory'] = 'pending_source'
+        self.run['folder_state'] = 'pending_source'
+        self.config['sha256'] = None
+        unseen_config = self.config | {'path': 'batch/attempt/missing.json'}
+        self.run['configs'].append(unseen_config)
+        self.assertEqual(pending_report(self.registry), {
+            'coverage': None,
+            'pending_folders': ['batch/attempt'],
+            'pending_digests': [dict(ref, file_present=None) for ref in self.run['configs']],
+        })
+        (self.root / 'new_folder').mkdir()
+        report = pending_report(self.registry, self.root)
+        self.assertEqual(report['coverage'], {'missing_folders': [], 'unclassified_folders': ['new_folder']})
+        self.assertEqual(report['pending_digests'], [
+            dict(self.config, sha256=hashlib.sha256(content).hexdigest(), file_present=True),
+            dict(unseen_config, file_present=False),
+        ])
+        self.assertEqual(self.manifest.read_bytes(), content)
+        self.assertIsNone(self.config['sha256'])
+
     def test_path_traversal_rejected_in_all_reference_positions(self):
         for unsafe in ('../other', 'batch/../other', '/absolute', 'Z:/absolute',
                        r'\\server\share', r'batch\..\other', 'batch/NUL.json', 'batch/alias.'):
@@ -171,6 +245,11 @@ class RegistryFixtureTests(unittest.TestCase):
         self.manifest.write_text(json.dumps({'manifest_sha256': digest, 'name': 'Δ'}, indent=2),
                                  encoding='utf-8')
         validate_registry(self.registry, self.root)
+        self.registry['source_inventory'] = 'pending_source'
+        self.config['sha256'] = None
+        self.assertEqual(pending_report(self.registry, self.root)['pending_digests'][0]['sha256'], digest)
+        self.registry['source_inventory'] = 'verified'
+        self.config['sha256'] = digest
         self.manifest.write_text(json.dumps({'manifest_sha256': digest, 'name': 'changed'}),
                                  encoding='utf-8')
         with self.assertRaisesRegex(RegistryError, 'SHA-256 mismatch'):
@@ -180,7 +259,7 @@ class RegistryFixtureTests(unittest.TestCase):
         self.run['model']['id'] = 'Qwen/Test'
         self.run['serving']['engine'] = 'vLLM'
         self.run['qwen_phase'] = 'pre_control'
-        self.run['sampling'].update(repetition_penalty=1.1, top_k=20)
+        self.run['sampling'].update(repetition_penalty=1.1, top_k=20, penalty_source='inherited')
         for outcome in ('complete', 'failed', 'quarantined'):
             with self.subTest(outcome=outcome):
                 self.run.update(execution_outcome=outcome, status='superseded_hidden_penalty')
@@ -197,18 +276,26 @@ class RegistryFixtureTests(unittest.TestCase):
         self.run['model']['id'] = 'Qwen/Test'
         self.run['serving']['engine'] = 'vLLM'
         self.run['qwen_phase'] = 'control'
-        self.run['sampling'].update(repetition_penalty=1.0, top_k=-1)
+        self.run['sampling'].update(repetition_penalty=1.0, top_k=-1, penalty_source='explicit')
         validate_registry(self.registry)
         self.run['sampling']['top_k'] = None
-        with self.assertRaisesRegex(RegistryError, 'sampling evidence'):
+        with self.assertRaisesRegex(RegistryError, 'penalty source requires both sampling values'):
             validate_registry(self.registry)
 
     def test_pre_control_startup_failure_does_not_invent_sampling(self):
         self.run['model']['id'] = 'Qwen/Test'
         self.run['serving']['engine'] = 'vLLM'
-        self.run.update(qwen_phase='pre_control', status='superseded_hidden_penalty',
-                        execution_outcome='failed', call_count=0)
+        self.run.update(qwen_phase='pre_control', status='failed', execution_outcome='failed', call_count=0)
+        self.run['sampling']['penalty_source'] = 'not_applicable'
         validate_registry(self.registry)
+
+    def test_earlier_qwen_date_enforces_phase_for_new_ids(self):
+        self.run['model']['id'] = 'Qwen/Test'
+        self.run['serving']['engine'] = 'vLLM'
+        self.run.update(date='2026-12-03', qwen_phase='post_control')
+        self.run['sampling'].update(repetition_penalty=1.0, top_k=-1, penalty_source='explicit')
+        with self.assertRaisesRegex(RegistryError, 'identifies pre-control Qwen'):
+            validate_registry(self.registry)
 
 
 if __name__ == '__main__':

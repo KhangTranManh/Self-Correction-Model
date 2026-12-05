@@ -47,6 +47,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "unknown",
         "basis": "Managed CLI and provider defaults. Effective request parameters are unavailable."
       },
       "qwen_phase": "not_applicable",
@@ -106,6 +107,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "unknown",
         "basis": "Managed CLI and provider defaults. Effective request parameters are unavailable."
       },
       "qwen_phase": "not_applicable",
@@ -168,6 +170,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "inherited",
         "basis": "The TP2 runner records request settings. The historical vLLM disclosure records the inherited values."
       },
       "qwen_phase": "pre_control",
@@ -238,6 +241,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "inherited",
         "basis": "The v1 runner shows the requests. RUN_STATUS.md records the inherited vLLM values."
       },
       "qwen_phase": "pre_control",
@@ -312,6 +316,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "inherited",
         "basis": "The v2 plan and runner specify the request settings. RUN_STATUS.md records the inherited vLLM values."
       },
       "qwen_phase": "pre_control",
@@ -375,6 +380,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "inherited",
         "basis": "The sweep preparation script sets request values. RUN_STATUS.md records the settings inherited from vLLM."
       },
       "qwen_phase": "pre_control",
@@ -438,6 +444,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "inherited",
         "basis": "The sweep preparation script sets request values. RUN_STATUS.md records the settings inherited from vLLM."
       },
       "qwen_phase": "pre_control",
@@ -501,6 +508,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "inherited",
         "basis": "The sweep preparation script sets request values. RUN_STATUS.md records the settings inherited from vLLM."
       },
       "qwen_phase": "pre_control",
@@ -564,6 +572,7 @@
         "min_p": 0,
         "presence_penalty": 0,
         "frequency_penalty": 0,
+        "penalty_source": "explicit",
         "basis": "The control preparation script sets neutral penalties and top-k explicitly. Temperature, top-p, token cap and per-item seeds come from the arm plan."
       },
       "qwen_phase": "control",
@@ -627,6 +636,7 @@
         "min_p": 0,
         "presence_penalty": 0,
         "frequency_penalty": 0,
+        "penalty_source": "explicit",
         "basis": "The control preparation script sets neutral penalties and top-k explicitly. Temperature, top-p, token cap and per-item seeds come from the arm plan."
       },
       "qwen_phase": "control",
@@ -690,6 +700,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "inherited",
         "basis": "The request omits repetition_penalty and top_k on the pre-control vLLM service. Only the temperature and max-token request fields are explicit here."
       },
       "qwen_phase": "pre_control",
@@ -749,6 +760,7 @@
         "min_p": 0,
         "presence_penalty": 0,
         "frequency_penalty": 0,
+        "penalty_source": "explicit",
         "basis": "The probe script sets these request fields. The seed is omitted and its effective value is unrecorded."
       },
       "qwen_phase": "control",
@@ -812,6 +824,7 @@
         "min_p": 0,
         "presence_penalty": 0,
         "frequency_penalty": 0,
+        "penalty_source": "explicit",
         "basis": "The probe script sets these request fields. The seed is omitted and its effective value is unrecorded."
       },
       "qwen_phase": "control",
@@ -875,12 +888,13 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "not_applicable",
         "basis": "Offline forward passes on saved prefixes. Sampling does not apply."
       },
       "qwen_phase": "unknown",
       "status": "valid",
       "execution_outcome": "complete",
-      "status_details": "Completed offline analysis. Its order relative to the control is unverified and it made no serving requests. The run report records three earlier VPS attempts that failed with numerical errors or memory exhaustion. They are not confirmed as local folders.",
+      "status_details": "Completed offline analysis on saved prefixes, including samples from superseded v2 and the scope sweep. Its order relative to the control is unverified and it made no serving requests.",
       "evidence": [
         {
           "root": "repository",
@@ -930,6 +944,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "not_applicable",
         "basis": "Offline forward passes on saved prefixes. Sampling does not apply."
       },
       "qwen_phase": "post_control",
@@ -993,6 +1008,7 @@
         "min_p": null,
         "presence_penalty": null,
         "frequency_penalty": null,
+        "penalty_source": "not_applicable",
         "basis": "Offline forward passes on saved prefixes. Sampling does not apply."
       },
       "qwen_phase": "post_control",
@@ -1015,6 +1031,290 @@
         {
           "root": "repository",
           "path": "phase18/scripts/head_knockout_vps.py"
+        }
+      ]
+    },
+    {
+      "id": "worker_probe_v1_gpt54_mini_refused",
+      "folder": null,
+      "folder_state": "none",
+      "date": null,
+      "purpose": "Attempt to launch the engineering observation with the initially selected CLI model.",
+      "model": {
+        "id": "GPT-5.4 Mini",
+        "revision": null
+      },
+      "serving": {
+        "engine": "Codex CLI",
+        "version": null,
+        "alias": null,
+        "image": null
+      },
+      "configs": [],
+      "config_note": "A run-specific config or manifest is undocumented.",
+      "call_count": 0,
+      "call_count_basis": "The documented failure occurred without any model-serving requests.",
+      "sampling": {
+        "temperature": null,
+        "top_p": null,
+        "top_k": null,
+        "repetition_penalty": null,
+        "max_tokens": null,
+        "seed": null,
+        "min_p": null,
+        "presence_penalty": null,
+        "frequency_penalty": null,
+        "penalty_source": "not_applicable",
+        "basis": "This attempt did not dispatch sampling requests."
+      },
+      "qwen_phase": "not_applicable",
+      "status": "failed",
+      "execution_outcome": "failed",
+      "status_details": "The GPT-5.4 Mini launch was refused before any task generation. No output directory for this launch is documented.",
+      "evidence": [
+        {
+          "root": "repository",
+          "path": "phase18/RUN_STATUS.md"
+        },
+        {
+          "root": "repository",
+          "path": "phase18/README.md"
+        }
+      ]
+    },
+    {
+      "id": "gpu_serving_tp2_v1_initial_startup_failed",
+      "folder": null,
+      "folder_state": "none",
+      "date": null,
+      "purpose": "Start the initial tensor-parallel vLLM serving container for the Qwen pilot.",
+      "model": {
+        "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "revision": null
+      },
+      "serving": {
+        "engine": "vLLM",
+        "version": null,
+        "alias": null,
+        "image": null
+      },
+      "configs": [],
+      "config_note": "A run-specific config or manifest is undocumented.",
+      "call_count": 0,
+      "call_count_basis": "The documented failure occurred without any model-serving requests.",
+      "sampling": {
+        "temperature": null,
+        "top_p": null,
+        "top_k": null,
+        "repetition_penalty": null,
+        "max_tokens": null,
+        "seed": null,
+        "min_p": null,
+        "presence_penalty": null,
+        "frequency_penalty": null,
+        "penalty_source": "not_applicable",
+        "basis": "This attempt did not dispatch sampling requests."
+      },
+      "qwen_phase": "pre_control",
+      "status": "failed",
+      "execution_outcome": "failed",
+      "status_details": "Startup failed while Triton tried to write its compiler cache on a read-only root. The completed pilot retains the failed log, with no separate run folder documented.",
+      "evidence": [
+        {
+          "root": "repository",
+          "path": "phase18/docs/GPU_TP2_REPORT.md"
+        }
+      ]
+    },
+    {
+      "id": "layer_scope_v1_failed_fp16_nan",
+      "folder": null,
+      "folder_state": "off_root",
+      "date": null,
+      "purpose": "Attempt the offline scope layer analysis.",
+      "model": {
+        "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "revision": null
+      },
+      "serving": {
+        "engine": "Hugging Face Transformers",
+        "version": null,
+        "alias": null,
+        "image": null
+      },
+      "configs": [],
+      "config_note": "A run-specific config or manifest is undocumented.",
+      "call_count": 0,
+      "call_count_basis": "The offline layer analysis uses local forward passes in its runtime. There were no serving requests and the number of forward passes is unrecorded.",
+      "sampling": {
+        "temperature": null,
+        "top_p": null,
+        "top_k": null,
+        "repetition_penalty": null,
+        "max_tokens": null,
+        "seed": null,
+        "min_p": null,
+        "presence_penalty": null,
+        "frequency_penalty": null,
+        "penalty_source": "not_applicable",
+        "basis": "This attempt did not dispatch sampling requests."
+      },
+      "qwen_phase": "unknown",
+      "status": "failed",
+      "execution_outcome": "failed",
+      "status_details": "Non-finite FP16 values caused this attempt to fail. The run status places the failure artifacts off-root. Individual artifact paths and attempt order are undocumented.",
+      "evidence": [
+        {
+          "root": "repository",
+          "path": "phase18/RUN_STATUS.md"
+        },
+        {
+          "root": "repository",
+          "path": "phase18/docs/SCOPE_MECHANISM_PLAN.md"
+        }
+      ]
+    },
+    {
+      "id": "layer_scope_v1_failed_oom_1",
+      "folder": null,
+      "folder_state": "off_root",
+      "date": null,
+      "purpose": "Attempt the offline scope layer analysis.",
+      "model": {
+        "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "revision": null
+      },
+      "serving": {
+        "engine": "Hugging Face Transformers",
+        "version": null,
+        "alias": null,
+        "image": null
+      },
+      "configs": [],
+      "config_note": "A run-specific config or manifest is undocumented.",
+      "call_count": 0,
+      "call_count_basis": "The offline layer analysis uses local forward passes in its runtime. There were no serving requests and the number of forward passes is unrecorded.",
+      "sampling": {
+        "temperature": null,
+        "top_p": null,
+        "top_k": null,
+        "repetition_penalty": null,
+        "max_tokens": null,
+        "seed": null,
+        "min_p": null,
+        "presence_penalty": null,
+        "frequency_penalty": null,
+        "penalty_source": "not_applicable",
+        "basis": "This attempt did not dispatch sampling requests."
+      },
+      "qwen_phase": "unknown",
+      "status": "failed",
+      "execution_outcome": "failed",
+      "status_details": "One of two attempts that failed with an out-of-memory error. The run status places the failure artifacts off-root. Individual artifact paths and attempt order are undocumented.",
+      "evidence": [
+        {
+          "root": "repository",
+          "path": "phase18/RUN_STATUS.md"
+        },
+        {
+          "root": "repository",
+          "path": "phase18/docs/SCOPE_MECHANISM_PLAN.md"
+        }
+      ]
+    },
+    {
+      "id": "layer_scope_v1_failed_oom_2",
+      "folder": null,
+      "folder_state": "off_root",
+      "date": null,
+      "purpose": "Attempt the offline scope layer analysis.",
+      "model": {
+        "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "revision": null
+      },
+      "serving": {
+        "engine": "Hugging Face Transformers",
+        "version": null,
+        "alias": null,
+        "image": null
+      },
+      "configs": [],
+      "config_note": "A run-specific config or manifest is undocumented.",
+      "call_count": 0,
+      "call_count_basis": "The offline layer analysis uses local forward passes in its runtime. There were no serving requests and the number of forward passes is unrecorded.",
+      "sampling": {
+        "temperature": null,
+        "top_p": null,
+        "top_k": null,
+        "repetition_penalty": null,
+        "max_tokens": null,
+        "seed": null,
+        "min_p": null,
+        "presence_penalty": null,
+        "frequency_penalty": null,
+        "penalty_source": "not_applicable",
+        "basis": "This attempt did not dispatch sampling requests."
+      },
+      "qwen_phase": "unknown",
+      "status": "failed",
+      "execution_outcome": "failed",
+      "status_details": "The other reported out-of-memory attempt. The run status places the failure artifacts off-root. Individual artifact paths and attempt order are undocumented.",
+      "evidence": [
+        {
+          "root": "repository",
+          "path": "phase18/RUN_STATUS.md"
+        },
+        {
+          "root": "repository",
+          "path": "phase18/docs/SCOPE_MECHANISM_PLAN.md"
+        }
+      ]
+    },
+    {
+      "id": "axes_v2_run_local_scoring_quarantine",
+      "folder": "axes_v2_run/quarantine_infra_timeout",
+      "folder_state": "pending_source",
+      "date": null,
+      "purpose": "Preserve the local axes v2 scoring attempts affected by Docker infrastructure timeouts.",
+      "model": {
+        "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+      },
+      "serving": {
+        "engine": null,
+        "version": null,
+        "alias": null,
+        "image": null
+      },
+      "configs": [],
+      "config_note": "A run-specific config or manifest is undocumented.",
+      "call_count": 0,
+      "call_count_basis": "CPU scoring of saved completions made zero model requests.",
+      "sampling": {
+        "temperature": null,
+        "top_p": null,
+        "top_k": null,
+        "repetition_penalty": null,
+        "max_tokens": null,
+        "seed": null,
+        "min_p": null,
+        "presence_penalty": null,
+        "frequency_penalty": null,
+        "penalty_source": "not_applicable",
+        "basis": "The CPU scorer consumes saved model outputs."
+      },
+      "qwen_phase": "unknown",
+      "status": "quarantined",
+      "execution_outcome": "quarantined",
+      "status_details": "Seven local timeout rows written near a daemon crash were quarantined. The corresponding VPS assessments completed normally. This scoring subset comes from superseded axes v2 generations.",
+      "evidence": [
+        {
+          "root": "repository",
+          "path": "phase18/RUN_STATUS.md"
+        },
+        {
+          "root": "run_root",
+          "path": "axes_v2_run/scoring_provenance.json"
         }
       ]
     }
@@ -1105,9 +1405,40 @@
           "path": "phase18/docs/reports/scope_layer_trace.html"
         }
       ]
+    },
+    {
+      "folder": "axes_v2_run/raw",
+      "folder_state": "pending_source",
+      "purpose": "Request records and run manifests belonging to the axes v2 generation.",
+      "evidence": [
+        {
+          "root": "repository",
+          "path": "phase18/RUN_STATUS.md"
+        },
+        {
+          "root": "repository",
+          "path": "phase18/scripts/axes_v2_vps.py"
+        }
+      ]
+    },
+    {
+      "folder": "axes_v2_run/assessments",
+      "folder_state": "pending_source",
+      "purpose": "Assessment files produced from the same axes v2 generation.",
+      "evidence": [
+        {
+          "root": "repository",
+          "path": "phase18/RUN_STATUS.md"
+        },
+        {
+          "root": "repository",
+          "path": "phase18/scripts/score_axes_v2.py"
+        }
+      ]
     }
   ],
   "scan_children": [
-    "scope_temp_v1"
+    "scope_temp_v1",
+    "axes_v2_run"
   ]
 }
