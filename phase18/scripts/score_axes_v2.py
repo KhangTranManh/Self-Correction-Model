@@ -6,12 +6,16 @@ import json
 from pathlib import Path
 import random
 
-from axes_sandbox import IMAGE, evaluate, extract, typed_equal
+from axes_sandbox import EXTRACTOR_VERSION, IMAGE, evaluate, extract, typed_equal
 from prepare_axes_v2 import dataset, digest
 
 ROOT = Path(__file__).resolve().parents[2]
 PREPARED = ROOT / 'outputs/phase18/axes_v2'
 RUN = ROOT / 'outputs/phase18/axes_v2_run'
+
+
+class ArtifactError(ValueError):
+    """An unreadable or inconsistent run artifact, with a content-free diagnostic."""
 
 
 def read(path):
@@ -20,6 +24,56 @@ def read(path):
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+SCORER_PROVENANCE = {
+    'evaluator_sha256': sha(Path(__file__)),
+    'sandbox_sha256': sha(Path(__file__).with_name('axes_sandbox.py')),
+    'extractor_version': EXTRACTOR_VERSION,
+}
+
+
+def read_record(path, label):
+    def unique(pairs):
+        value = dict(pairs)
+        if len(value) != len(pairs):
+            raise ValueError('duplicate record key')
+        return value
+
+    try:
+        payload = path.read_bytes()
+        value = json.loads(payload.decode('utf-8'), object_pairs_hook=unique)
+        if not isinstance(value, dict):
+            raise ValueError('expected object')
+    except FileNotFoundError:
+        raise ArtifactError(f'missing {label}') from None
+    except (OSError, ValueError, RecursionError):
+        raise ArtifactError(f'unreadable {label}') from None
+    return value, hashlib.sha256(payload).hexdigest()
+
+
+def frozen_preparation(prepared):
+    plan, plan_sha = read_record(prepared / 'axes_plan_v2.json', 'frozen plan')
+    contracts, _ = read_record(prepared / 'coordinator/contracts_v2.json', 'frozen contracts')
+    data, source_plan = dataset()
+    if digest(contracts) != digest(data) or digest(plan) != digest(source_plan):
+        raise ArtifactError('frozen v2 preparation differs from source dataset')
+    return data, plan, plan_sha
+
+
+def read_cached_assessments(out, items, manifest_sha):
+    cached = {}
+    for item in items:
+        key = item['key']
+        path = out / (key + '.json')
+        if path.exists():
+            row, _ = read_record(path, f'assessment {key}')
+            expected = dict(SCORER_PROVENANCE, manifest_sha256=manifest_sha, key=key,
+                            arm=item['arm'], stage=item['stage'])
+            if any(row.get(field) != value for field, value in expected.items()) or 'recovery' not in row:
+                raise ArtifactError(f'{key}: stale assessment; use a separate assessment directory')
+            cached[key] = row
+    return cached
 
 
 def write_new(path, value):
@@ -32,26 +86,45 @@ def write_new(path, value):
 def expected_messages(item, plan_items, raw):
     if 'depends_on' not in item:
         return item['messages']
-    a = read(raw / (item['depends_on'] + '.json'))['response']['choices'][0]['message']['content']
+    depends_on = item['depends_on']
+    previous, _ = read_record(raw / (depends_on + '.json'), f'dependency response {depends_on}')
+    try:
+        a = previous['response']['choices'][0]['message']['content']
+    except (KeyError, TypeError, IndexError):
+        raise ArtifactError(f'invalid dependency response {depends_on}') from None
     return plan_items[item['depends_on']]['messages'] + [
         {'role': 'assistant', 'content': a}, {'role': 'user', 'content': item['b_user']}]
 
 
 def verify(item, plan, plan_items, raw):
-    saved, attempt_path = read(raw / (item['key'] + '.json')), raw / (item['key'] + '.attempt.json')
-    attempt = read(attempt_path)
-    if saved['attempt_sha256'] != sha(attempt_path):
-        raise ValueError('attempt provenance changed: ' + item['key'])
-    if attempt['run_manifest_sha256'] != sha(raw / 'run_manifest.json'):
-        raise ValueError('run manifest changed')
-    request = attempt['request']
+    key = item['key']
+    saved, _ = read_record(raw / (key + '.json'), 'raw response')
+    attempt, attempt_sha = read_record(raw / (key + '.attempt.json'), 'raw attempt')
+    _, manifest_sha = read_record(raw / 'run_manifest.json', 'raw run manifest')
+    if saved.get('key') != key:
+        raise ArtifactError('raw response key differs from plan')
+    if saved.get('attempt_sha256') != attempt_sha or type(attempt.get('maximum_dispatches')) is not int or (
+            attempt['maximum_dispatches'] != 1):
+        raise ArtifactError('attempt provenance differs from response')
+    if attempt.get('run_manifest_sha256') != manifest_sha:
+        raise ArtifactError('attempt refers to a different run manifest')
     wanted = dict(plan['sampling'], model=plan['model'], seed=item['seed'], stream=False, n=1,
                   messages=expected_messages(item, plan_items, raw))
-    if request != wanted:
-        raise ValueError('request differs from frozen plan: ' + item['key'])
-    response = saved['response']
-    if response['model'] != plan['model'] or len(response['choices']) != 1:
-        raise ValueError('unexpected completion')
+    if digest(attempt.get('request')) != digest(wanted):
+        raise ArtifactError('request differs from frozen plan')
+    try:
+        response = saved['response']
+        choices = response['choices']
+        if response['model'] != plan['model'] or not isinstance(choices, list) or len(choices) != 1:
+            raise ValueError('unexpected model or choice count')
+        choice = choices[0]
+        if not isinstance(choice['finish_reason'], str) or not choice['finish_reason']:
+            raise ValueError('missing finish reason')
+        if choice['finish_reason'] == 'stop' and (
+                not isinstance(choice['message'], dict) or 'content' not in choice['message']):
+            raise ValueError('missing stopped content')
+    except (KeyError, TypeError, ValueError):
+        raise ArtifactError('invalid model response envelope') from None
     return response
 
 
@@ -67,12 +140,12 @@ def score_item(item, plan, plan_items, raw, tasks, groups):
     response = verify(item, plan, plan_items, raw)
     task, cases, stage = cases_for(item, tasks, groups)
     choice = response['choices'][0]
-    status, error, files, observations = 'not_executed', None, {}, []
+    status, error, recovery, files, observations = 'not_executed', None, None, {}, []
     if choice['finish_reason'] != 'stop':
         status = 'generation_incomplete'
     else:
         try:
-            files, _ = extract(choice['message']['content'], task['required_files'])
+            files, recovery = extract(choice['message']['content'], task['required_files'])
         except (ValueError, TypeError) as failure:
             status, error = 'output_format_error', str(failure)
         else:
@@ -88,10 +161,10 @@ def score_item(item, plan, plan_items, raw, tasks, groups):
                      'witness_rules': [r for r, a in case['B_rule_ablations'].items() if a['distinguishes_rule']]
                      if stage == 'B' else [],
                      'exception': value.get('exception')})
-    return {'key': item['key'], 'arm': item['arm'], 'stage': stage, 'sample': item['sample'],
+    return {**SCORER_PROVENANCE, 'key': item['key'], 'arm': item['arm'], 'stage': stage, 'sample': item['sample'],
             'task_id': item.get('task_id'), 'baseline_group_id': task['baseline_group_id'],
             'axis': task['axis'], 'level': task['level'], 'configuration': task['configuration'],
-            'status': status, 'format_error': error, 'finish_reason': choice['finish_reason'],
+            'status': status, 'format_error': error, 'finish_reason': choice['finish_reason'], 'recovery': recovery,
             'usage': response.get('usage'), 'files': files,
             'case_count': len(rows), 'pass_count': sum(r['passed'] for r in rows), 'cases': rows}
 
@@ -152,12 +225,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workers', type=int, default=4)
     args = parser.parse_args()
-    data, plan = dataset()
-    if read(PREPARED / 'coordinator/contracts_v2.json') != data or read(PREPARED / 'axes_plan_v2.json') != plan:
-        raise ValueError('frozen v2 preparation differs from source')
+    data, plan, plan_sha = frozen_preparation(PREPARED)
     raw = RUN / 'raw'
-    if read(raw / 'run_manifest.json')['plan_sha256'] != sha(PREPARED / 'axes_plan_v2.json'):
+    if read(raw / 'run_manifest.json')['plan_sha256'] != plan_sha:
         raise ValueError('run used a different plan file')
+    out = RUN / 'assessments'
+    cached = read_cached_assessments(out, plan['items'], data['manifest_sha256'])
     from cpu_sandbox import preflight
     if not preflight(IMAGE)['passed']:
         raise ValueError('sandbox preflight failed')
@@ -167,16 +240,14 @@ def main():
         groups.setdefault(t['baseline_group_id'], t)
     plan_items = {i['key']: i for i in plan['items']}
     present = [i for i in plan['items'] if (raw / (i['key'] + '.json')).exists()]
-    out = RUN / 'assessments'
 
     def one(item):
-        path = out / (item['key'] + '.json')
-        if path.exists():
-            return read(path)
+        key = item['key']
+        if key in cached:
+            return cached[key]
         result = score_item(item, plan, plan_items, raw, tasks, groups)
         result['manifest_sha256'] = data['manifest_sha256']
-        result['evaluator_sha256'] = sha(Path(__file__))
-        write_new(path, result)
+        write_new(out / (key + '.json'), result)
         return result
 
     with ThreadPoolExecutor(args.workers) as pool:

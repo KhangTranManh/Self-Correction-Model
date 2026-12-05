@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from analyze_scope_v2 import classify
-from score_axes_v2 import IMAGE, cluster_interval, rate, read, score_item, sha, write_new
+from score_axes_v2 import IMAGE, cluster_interval, rate, read, read_cached_assessments, score_item, sha, write_new
 from prepare_axes_v2 import dataset
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,16 +39,18 @@ def main():
         plan_items = {i['key']: i for i in plan['items']}
         present = [i for i in plan['items'] if (raw / (i['key'] + '.json')).exists()]
         out = RUN / 'assessments' / name
+        cached = read_cached_assessments(out, plan['items'], data['manifest_sha256'])
 
         def one(item):
-            path = out / (item['key'] + '.json')
-            if path.exists():
-                return read(path)
+            key = item['key']
+            if key in cached:
+                return cached[key]
             result = score_item(item, plan, plan_items, raw, tasks, groups)
+            result['manifest_sha256'] = data['manifest_sha256']
             result['temperature_label'] = name
             label, detail = classify(result, raw)
             result['failure_class'], result['refund_precedence_bug'] = label, detail.get('refund_precedence_bug')
-            write_new(path, result)
+            write_new(out / (key + '.json'), result)
             return result
 
         with ThreadPoolExecutor(args.workers) as pool:

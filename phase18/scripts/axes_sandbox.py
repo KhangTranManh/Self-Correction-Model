@@ -1,16 +1,20 @@
 """Evaluate multiple Python modules only inside the pinned CPU container."""
+import ast
+import io
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
+import tokenize
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'phase17/scripts'))
 from cpu_sandbox import command
 
 IMAGE = 'sha256:ecc56b2fc3d60f568616d658c95125ec793a9ee6a9a2d5e20a87085e35cbed58'
+EXTRACTOR_VERSION = 'axes_fences_v1'
 CHILD = r'''
 import copy, importlib, json, resource, sys
 resource.setrlimit(resource.RLIMIT_CPU, (4,4))
@@ -80,12 +84,17 @@ def typed_equal(a, b):
     return a == b
 
 
-def extract(text, required_files):
+def extract_json_files(text, required_files):
+    """The original axes extractor, also used for baseline replay."""
     stripped = text.strip()
     recovery = 'none'
     if stripped.startswith('```json\n') and stripped.endswith('\n```'):
         stripped = stripped[8:-4]
         recovery = 'single_json_fence_removed'
+    return parse_file_map(stripped, required_files), recovery
+
+
+def parse_file_map(payload, required_files):
     def unique(items):
         result = {}
         for key, value in items:
@@ -93,9 +102,56 @@ def extract(text, required_files):
                 raise ValueError('duplicate filename')
             result[key] = value
         return result
-    value = json.loads(stripped, object_pairs_hook=unique)
+    value = json.loads(payload, object_pairs_hook=unique)
     if type(value) is not dict or set(value) != set(required_files) or any(type(v) is not str for v in value.values()):
         raise ValueError('completion must include exactly the required source files')
     if any(not re.fullmatch(r'[a-z][a-z0-9_]*\.py', name) for name in value):
         raise ValueError('unsafe source path')
-    return value, recovery
+    return value
+
+
+def reject_inner_fences(source, python=False):
+    positions = [(line_number, match.end()) for line_number, line in enumerate(source.split('\n'), 1)
+                 if (match := re.match(r'[ \t]*(?=`{3})', line))]
+    if not positions:
+        return
+    if python:
+        try:
+            strings = [(token.start, token.end) for token in tokenize.generate_tokens(io.StringIO(source).readline)
+                       if tokenize.tok_name[token.type] in ('STRING', 'FSTRING_MIDDLE', 'TSTRING_MIDDLE')]
+        except (SyntaxError, tokenize.TokenError, RecursionError):
+            strings = []
+        if all(any(start <= position < end for start, end in strings) for position in positions):
+            return
+    raise ValueError('multiple completion fences')
+
+
+def extract(text, required_files):
+    """Accept the original format or one unambiguous, complete Markdown fence."""
+    if not isinstance(text, str):
+        raise TypeError('completion content must be text')
+    try:
+        return extract_json_files(text, required_files)
+    except ValueError:
+        fence = re.fullmatch(r'```(json|python|py)?[ \t]*\r?\n(.*?)\r?\n```',
+                             text.strip(), re.IGNORECASE | re.DOTALL)
+        if not fence:
+            raise
+        language, source = fence.groups()
+        if language is None or language.lower() == 'json':
+            reject_inner_fences(source)
+            return parse_file_map(source, required_files), 'standalone_json_fence_removed'
+        if not isinstance(required_files, dict) or len(required_files) != 1:
+            raise
+        filename, entrypoints = next(iter(required_files.items()))
+        if not re.fullmatch(r'[a-z][a-z0-9_]*\.py', filename):
+            raise
+        reject_inner_fences(source, python=True)
+        try:
+            module = ast.parse(source, filename=filename)
+        except (SyntaxError, ValueError, RecursionError):
+            raise ValueError('invalid Python in completion fence') from None
+        functions = {node.name for node in module.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        if not functions.issuperset(entrypoints):
+            raise ValueError('Python fence lacks the required top-level functions')
+        return {filename: source}, 'single_python_fence_removed'
