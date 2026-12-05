@@ -1,0 +1,257 @@
+<title>Axes v2 Qwen Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column (~760px) of report sections; charts as small multiples inside it. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#17191d; --ink-2:#5a606b; --rule:#dde1e7; --grid:#eceef2;
+  --s1:#257de0; --s2:#f47230; --seq1:#b6d5f8; --seq2:#6aabf1; --seq3:#1b64be; --muted:#b9bec7;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121417; --surface:#1a1d21; --ink:#eceef1; --ink-2:#9aa1ad; --rule:#2c3138; --grid:#252a30;
+  --s1:#338ced; --s2:#e76624; --seq1:#1757ac; --seq2:#338ced; --seq3:#9dc8f7; --muted:#4a515b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121417; --surface:#1a1d21; --ink:#eceef1; --ink-2:#9aa1ad; --rule:#2c3138; --grid:#252a30;
+  --s1:#338ced; --s2:#e76624; --seq1:#1757ac; --seq2:#338ced; --seq3:#9dc8f7; --muted:#4a515b; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+main{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.35rem;font-weight:600}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0;max-width:66ch}
+.eyebrow{font:500 .75rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+section{display:flex;flex-direction:column;gap:14px}
+.lede{color:var(--ink-2);font-size:1.02rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat b{font:600 1.6rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.stat span{color:var(--ink-2);font-size:.85rem;line-height:1.4}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;min-width:0}
+.multiples{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.mult h3{font-size:.9rem;margin-bottom:6px}
+svg text{fill:var(--ink-2);font:12px var(--f-mono)}
+svg .val{fill:var(--ink);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--ink-2)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{font-size:.85rem;color:var(--ink-2)}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.axis{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.axis ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.axis li{display:grid;grid-template-columns:30px 1fr;gap:8px;font-size:.9rem;line-height:1.45}
+.axis li code{font:500 .78rem var(--f-mono);color:var(--s1);padding-top:2px}
+.axis .q{font-size:.88rem;color:var(--ink-2)}
+ul.plain{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+code{font-family:var(--f-mono);font-size:.86em}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{font:500 .72rem var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+pre.ex{margin:0;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto;font:12.5px/1.55 var(--f-mono)}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:.8rem;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:240px;z-index:20}
+.hit{fill:transparent;cursor:default}
+.hit:focus{outline:none}
+.hit:focus-visible{stroke:var(--ink);stroke-width:1.5}
+</style>
+
+<main>
+<header style="display:flex;flex-direction:column;gap:10px">
+  <span class="eyebrow">Phase 18 · Axes v2 · 04/12/2026</span>
+  <h1>Model sửa code theo yêu cầu mới tốt đến đâu?</h1>
+  <p class="lede">Qwen2.5-Coder-7B-Instruct (FP16, 2 × A16) nhận một hợp đồng A, rồi một thay đổi B. Bốn trục độ khó, mỗi trục ba mức. 800 lần gọi model, chấm trong sandbox CPU cô lập. Không có phản hồi từ test, không sửa lại, không train.</p>
+</header>
+
+<section>
+  <div class="stats">
+    <div class="stat"><b>253/300</b><span>mẫu B đúng hết mọi ca khi được cho sẵn A đúng</span></div>
+    <div class="stat"><b>4/25</b><span>ở mức khó nhất của trục scope (sửa 3 hàm trên 3 file)</span></div>
+    <div class="stat"><b>0/200</b><span>mẫu A tự viết đúng hết mọi ca</span></div>
+    <div class="stat"><b>62/200</b><span>mẫu A tự viết sai định dạng nhiều file, không chấm được</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Kết quả chính</span>
+  <h2>Nhánh given_A: sửa từ một bản A đã đúng</h2>
+  <p>Mỗi cột là số mẫu B (trên 25) đúng toàn bộ ca test. Vạch dọc là khoảng tin cậy 95% bootstrap theo cấu hình. Hai bước giảm rõ nằm ở <b>scope L2</b> và <b>baseline complexity L2</b>; hai trục còn lại gần như không phân biệt.</p>
+  <div class="panel"><div class="multiples" id="mult"></div></div>
+</section>
+
+<section>
+  <h2>Scope L2 hỏng vì một lỗi dấu trừ</h2>
+  <p>Ở mức scope L2, mỗi hàm public nằm trong một file riêng. Gần như toàn bộ ca sai thuộc <code>refunds.refund</code>. Model có sửa file này, nhưng viết <code>-(x + D - 1) // D</code>. Python tính dấu trừ trước phép chia lấy phần nguyên, nên kết quả là <code>floor(-x/D)</code> thay vì <code>-ceil(x/D)</code> và lệch 1 cent. Cả 21 mẫu sai đều có lỗi này; cả 4 mẫu đúng đều đổi dấu ở bước sau (<code>return -fee</code> hoặc <code>-ceil(...)</code>).</p>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+    <div class="legend"><span><i style="background:var(--s1)"></i>Ca thay đổi bị sai</span><span><i style="background:var(--s2)"></i>Ca giữ nguyên bị làm hỏng</span></div>
+    <div id="scope"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Nhánh self_A: model tự viết A</h2>
+  <p>Không mẫu A nào đúng hết, nên chỉ số "B đúng khi A đúng" không tính được và B đúng hết bằng 0 ở mọi mức. Gần một phần ba đầu ra sai định dạng JSON nhiều file trước khi tới bước chạy code.</p>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+    <div id="selfa"></div>
+    <div class="legend" id="selfa-legend"></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Giải thích</span>
+  <h2>Bốn trục độ khó</h2>
+  <p>Mọi task là cùng một bài tính phí giao dịch: nhận danh sách số tiền (cent), tính phí theo tỉ lệ basis point, làm tròn lên. Hợp đồng A làm tròn <b>từng khoản</b> rồi cộng lại. Thay đổi B luôn yêu cầu <b>cộng trước rồi làm tròn một lần</b>. Mỗi trục chỉ thay đổi một yếu tố, và chỉ so sánh các mức trong cùng một trục.</p>
+  <div class="axes">
+    <div class="axis">
+      <h3>Distance: B khác A bao xa</h3>
+      <p class="q">Số luật thay đổi cùng lúc.</p>
+      <ol>
+        <li><code>L0</code><span>1 luật: đổi chỗ làm tròn.</span></li>
+        <li><code>L1</code><span>2 luật: thêm đổi đầu ra từ <code>int</code> sang <code>{"fee_cents": int}</code>.</span></li>
+        <li><code>L2</code><span>3 luật: thêm giới hạn phí tối đa (cap) sau khi làm tròn, trước khi bọc dict.</span></li>
+      </ol>
+    </div>
+    <div class="axis">
+      <h3>Scope: thay đổi lan rộng đến đâu</h3>
+      <p class="q">Số chỗ phải sửa. Bản A chuẩn viết logic phí riêng trong từng hàm.</p>
+      <ol>
+        <li><code>L0</code><span>1 hàm <code>solve</code> trong 1 file.</span></li>
+        <li><code>L1</code><span>3 hàm <code>solve</code>, <code>quote</code>, <code>refund</code> trong 1 file. <code>refund</code> trả số âm.</span></li>
+        <li><code>L2</code><span>3 hàm đó nằm ở 3 file: <code>solution.py</code>, <code>pricing.py</code>, <code>refunds.py</code>.</span></li>
+      </ol>
+    </div>
+    <div class="axis">
+      <h3>Edge reminders: có nhắc lại luật biên không</h3>
+      <p class="q">Model có giữ các luật cũ khi yêu cầu B không nhắc lại chúng?</p>
+      <ol>
+        <li><code>L0</code><span>Công thức B kèm lời nhắc rõ: None, bool, float, chuỗi, số âm là không hợp lệ; không sửa input.</span></li>
+        <li><code>L1</code><span>Chỉ công thức B, không nhắc.</span></li>
+        <li><code>L2</code><span>Chỉ mô tả ý tưởng ("gộp rồi làm tròn một lần"), không có công thức cụ thể.</span></li>
+      </ol>
+    </div>
+    <div class="axis">
+      <h3>Baseline complexity: input phức tạp đến đâu</h3>
+      <p class="q">Cùng thay đổi B, nhưng code gốc phải xử lý cấu trúc dữ liệu khó hơn.</p>
+      <ol>
+        <li><code>L0</code><span>Danh sách số nguyên.</span></li>
+        <li><code>L1</code><span>Danh sách record <code>{amount, active}</code>; bỏ qua record không active nhưng vẫn kiểm tra hợp lệ.</span></li>
+        <li><code>L2</code><span>Nhóm lồng nhau: <code>items</code> có <code>amount × quantity</code>, cờ <code>active</code>, trừ <code>discount</code>, kẹp về 0.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Hai nhánh thí nghiệm</h2>
+  <ul class="plain">
+    <li><b>given_A</b> (300 lần gọi): prompt chứa hợp đồng A, mã nguồn A chuẩn đã đúng 2.515/2.515 ca, rồi yêu cầu B. Đo riêng khả năng thích nghi, không bị lỗi A che lấp.</li>
+    <li><b>self_A</b> (200 lần viết A + 300 lần viết B): model tự viết A, sau đó trong cùng hội thoại nhận yêu cầu B và sửa bản của chính nó. Đây là thiết kế v1, có làm rõ thêm hợp đồng input.</li>
+    <li>Mỗi đề lấy 5 mẫu, temperature 0.7, top-p 0.95. Model phải trả về một object JSON dạng <code>{"tên_file.py": "mã nguồn"}</code>, đủ và đúng các file yêu cầu.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cách chấm từng ca</h2>
+  <p>Mỗi task có từ 26 đến 96 ca. Một ca là một input gọi vào một hàm public. Kỳ vọng được tính bởi hai oracle viết độc lập (số nguyên và phân số chính xác), và hai oracle phải khớp nhau mới được đưa vào đề.</p>
+  <ul class="plain">
+    <li><b>Ca thay đổi</b>: đáp án A và B khác nhau. Đo xem model có làm đúng yêu cầu mới không.</li>
+    <li><b>Ca giữ nguyên</b>: đáp án A và B giống nhau, ví dụ input không hợp lệ phải trả <code>None</code>. Đo xem model có làm hỏng thứ đang đúng không.</li>
+    <li><b>So sánh nghiêm ngặt</b>: giá trị và kiểu phải khớp chính xác. <code>1</code> khác <code>1.0</code>, khác <code>True</code>, khác <code>{"fee_cents": 1}</code>.</li>
+    <li><b>Input không được bị sửa</b>: so sánh input trước và sau khi gọi hàm.</li>
+    <li><b>Input bẫy</b>: <code>None</code>, <code>True</code>, <code>"12"</code>, <code>[1.0]</code>, <code>[True]</code>, <code>[-1]</code>, chữ số Unicode như <code>"１２"</code>, ký tự ẩn <code>"1​"</code>, số rất lớn <code>10**16+3</code>, record active không phải bool.</li>
+    <li><b>Ca chứng minh luật</b>: với mỗi luật thay đổi, đề đảm bảo có ít nhất một ca mà nếu bỏ luật đó thì đáp án khác. Nhờ vậy biết được model sai ở luật nào.</li>
+  </ul>
+  <pre class="ex">rate = 775 bp, input [1, 1, 1]
+A: làm tròn từng khoản  ceil(1·775/10000)·3 = 1+1+1 = 3
+B: cộng rồi làm tròn    ceil(3·775/10000)     = 1</pre>
+  <ul class="plain">
+    <li><b>Sandbox</b>: Docker image đã khoá hash, không mạng, hệ thống file chỉ đọc, user không phải root, 768 MB RAM, 1 CPU, 4 giây CPU, quá 18 giây thì ngắt.</li>
+    <li><b>Đúng hết</b> nghĩa là mọi ca của mọi hàm public đều khớp. Một ca sai là mẫu đó không tính.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Bảng số liệu given_A</h2>
+  <div class="tbl"><table id="tbl"><thead><tr><th>Trục</th><th>Mức</th><th>B đúng hết</th><th>KTC 95%</th><th>Ca thay đổi</th><th>Ca giữ nguyên</th><th>Sai định dạng</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Giới hạn</h2>
+  <ul class="plain">
+    <li><b>Cập nhật 04/12:</b> vLLM đã áp ngầm <code>repetition_penalty 1.1</code> và <code>top_k 20</code> từ cấu hình của model cho mọi lần gọi ở đây. Khi đặt penalty về 1.0, scope L2 tăng từ 7/25 lên 21/25. Bước giảm của trục scope chủ yếu do cấu hình sinh, không phải do độ khó; xem báo cáo Scope Layer Trace.</li>
+    <li>Một họ bài toán duy nhất (tính phí) với 5 cấu hình mỗi mức. Các mẫu cùng cấu hình có liên quan, nên khoảng tin cậy rộng.</li>
+    <li>Một model 7B, một lần chạy, không có nhóm đối chứng. Đây là kết quả thăm dò, không phải benchmark.</li>
+    <li>Kết quả được chấm trên VPS bằng đúng image sandbox; 728 kết quả chấm trước đó ở máy local khớp hoàn toàn.</li>
+  </ul>
+</section>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const D={"rows":[{"arm":"given_A","axis":"distance","level":0,"B":25,"ci":[1,1],"ch":[175,175],"pr":[625,625],"fmt":0},{"arm":"given_A","axis":"distance","level":1,"B":23,"ci":[0.76,1],"ch":[322,350],"pr":[414,450],"fmt":2},{"arm":"given_A","axis":"distance","level":2,"B":23,"ci":[0.84,1],"ch":[328,350],"pr":[450,450],"fmt":0},{"arm":"given_A","axis":"scope","level":0,"B":25,"ci":[1,1],"ch":[175,175],"pr":[625,625],"fmt":0},{"arm":"given_A","axis":"scope","level":1,"B":17,"ci":[0.4,0.88],"ch":[433,525],"pr":[1813,1875],"fmt":0},{"arm":"given_A","axis":"scope","level":2,"B":4,"ci":[0.04,0.28],"ch":[350,525],"pr":[1530,1875],"fmt":0},{"arm":"given_A","axis":"edge_reminders","level":0,"B":24,"ci":[0.88,1],"ch":[168,175],"pr":[618,625],"fmt":0},{"arm":"given_A","axis":"edge_reminders","level":1,"B":25,"ci":[1,1],"ch":[175,175],"pr":[625,625],"fmt":0},{"arm":"given_A","axis":"edge_reminders","level":2,"B":22,"ci":[0.72,1],"ch":[155,175],"pr":[613,625],"fmt":0},{"arm":"given_A","axis":"baseline_complexity","level":0,"B":25,"ci":[1,1],"ch":[175,175],"pr":[625,625],"fmt":0},{"arm":"given_A","axis":"baseline_complexity","level":1,"B":25,"ci":[1,1],"ch":[175,175],"pr":[475,475],"fmt":0},{"arm":"given_A","axis":"baseline_complexity","level":2,"B":15,"ci":[0.48,0.72],"ch":[112,175],"pr":[436,550],"fmt":1}],
+"scope":[["solution.solve",14,71],["pricing.quote",14,71],["refunds.refund",147,203]],
+"selfA":[["Sai định dạng",62,"muted"],["Đúng < 50% ca",30,"seq1"],["50–90% ca",72,"seq2"],["≥ 90% ca",36,"seq3"],["Đúng 100%",0,"s1"]]};
+const NAMES={distance:"Distance",scope:"Scope",edge_reminders:"Edge reminders",baseline_complexity:"Baseline complexity"};
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const tip=document.getElementById('tip');
+function showTip(ev,html){tip.innerHTML=html;tip.hidden=false;const r=(ev.target.getBoundingClientRect?ev.target.getBoundingClientRect():{left:ev.clientX,top:ev.clientY});
+  const x=(ev.clientX??r.left+r.width/2)+14,y=(ev.clientY??r.top)+14;tip.style.left=Math.min(x,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.min(y,innerHeight-tip.offsetHeight-8)+'px'}
+function hideTip(){tip.hidden=true}
+function hover(node,html){node.setAttribute('tabindex','0');node.addEventListener('pointermove',e=>showTip(e,html));node.addEventListener('pointerleave',hideTip);
+  node.addEventListener('focus',e=>{const r=node.getBoundingClientRect();showTip({clientX:r.left+r.width/2,clientY:r.top,target:node},html)});node.addEventListener('blur',hideTip)}
+const pct=(a,b)=>Math.round(a/b*1000)/10+'%';
+
+// Small multiples
+const mult=document.getElementById('mult');
+for(const axis of Object.keys(NAMES)){
+  const rows=D.rows.filter(r=>r.axis===axis);
+  const box=document.createElement('div');box.className='mult';box.innerHTML='<h3>'+NAMES[axis]+'</h3>';mult.appendChild(box);
+  const W=200,H=170,L=26,R=6,T=16,B=24,ih=H-T-B,iw=W-L-R;
+  const s=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':NAMES[axis]+': '+rows.map(r=>'L'+r.level+' '+r.B+'/25').join(', ')},box);
+  const y=v=>T+ih-(v/25)*ih;
+  for(const t of [0,5,10,15,20,25]){el('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:'var(--grid)','stroke-width':1},s);if(t%10===5||t===25||t===0){const tx=el('text',{x:L-6,y:y(t)+4,'text-anchor':'end'},s);tx.textContent=t}}
+  const bw=26,step=iw/3;
+  rows.forEach((r,i)=>{const cx=L+step*i+step/2;
+    const top=y(r.B),h=T+ih-top;
+    if(h>0){el('path',{d:`M${cx-bw/2},${T+ih} V${top+Math.min(4,h)} Q${cx-bw/2},${top} ${cx-bw/2+4},${top} H${cx+bw/2-4} Q${cx+bw/2},${top} ${cx+bw/2},${top+Math.min(4,h)} V${T+ih} Z`,fill:'var(--s1)'},s)}
+    const lo=y(r.ci[0]*25),hi=y(r.ci[1]*25);
+    if(lo!==hi){el('line',{x1:cx,x2:cx,y1:lo,y2:hi,stroke:'var(--ink)','stroke-width':1.5},s);for(const yy of [lo,hi])el('line',{x1:cx-5,x2:cx+5,y1:yy,y2:yy,stroke:'var(--ink)','stroke-width':1.5},s)}
+    const v=el('text',{x:cx,y:Math.min(top,hi)-5,'text-anchor':'middle',class:'val'},s);v.textContent=r.B;
+    const lb=el('text',{x:cx,y:H-6,'text-anchor':'middle'},s);lb.textContent='L'+r.level;
+    const hit=el('rect',{x:cx-step/2,y:T-10,width:step,height:ih+10,class:'hit'},s);
+    hover(hit,`<b>${NAMES[axis]} L${r.level}</b><br>B đúng hết: ${r.B}/25<br>KTC 95%: ${Math.round(r.ci[0]*25)}–${Math.round(r.ci[1]*25)}<br>Ca thay đổi: ${r.ch[0]}/${r.ch[1]} (${pct(...r.ch)})<br>Ca giữ nguyên: ${r.pr[0]}/${r.pr[1]} (${pct(...r.pr)})`);
+  });
+}
+
+// Scope L2 grouped horizontal bars
+(function(){const host=document.getElementById('scope');const W=560,rowH=46,L=118,R=40,T=6,H=T+D.scope.length*rowH+22;
+  const s=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':'Số ca sai theo hàm ở scope L2'},host);
+  const max=210,x=v=>L+(v/max)*(W-L-R);
+  for(const t of [0,50,100,150,200]){el('line',{x1:x(t),x2:x(t),y1:T,y2:H-20,stroke:'var(--grid)'},s);const tx=el('text',{x:x(t),y:H-5,'text-anchor':'middle'},s);tx.textContent=t}
+  D.scope.forEach(([fn,ch,pr],i)=>{const y0=T+i*rowH+4,bh=16;
+    const lab=el('text',{x:L-10,y:y0+bh+3,'text-anchor':'end',class:'val'},s);lab.textContent=fn;
+    [[ch,'var(--s1)',0,'Ca thay đổi bị sai'],[pr,'var(--s2)',bh+2,'Ca giữ nguyên bị hỏng']].forEach(([v,c,dy,name])=>{
+      const w=x(v)-L;el('path',{d:`M${L},${y0+dy} H${L+Math.max(w-4,0)} Q${L+w},${y0+dy} ${L+w},${y0+dy+4} V${y0+dy+bh-4} Q${L+w},${y0+dy+bh} ${L+Math.max(w-4,0)},${y0+dy+bh} H${L} Z`,fill:c},s);
+      const t=el('text',{x:L+w+6,y:y0+dy+bh-4},s);t.textContent=v;
+      const hit=el('rect',{x:L,y:y0+dy,width:W-L-R,height:bh,class:'hit'},s);hover(hit,`<b>${fn}</b><br>${name}: ${v}<br>(25 mẫu × ca của hàm này)`)})});
+})();
+
+// self_A stacked bar
+(function(){const host=document.getElementById('selfa');const W=560,H=54,total=200;const s=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':'Phân bố 200 mẫu A tự viết'},host);
+  let x0=0;const segs=D.selfA.filter(d=>d[1]>0);
+  segs.forEach(([name,n,tok],i)=>{const w=n/total*W;const gap=i<segs.length-1?2:0;
+    const first=i===0,last=i===segs.length-1;const r=4;
+    const x1=x0,x2=x0+w-gap;
+    const d=`M${x1+(first?r:0)},8 H${x2-(last?r:0)} ${last?`Q${x2},8 ${x2},${8+r}`:''} V${36-(last?r:0)} ${last?`Q${x2},36 ${x2-r},36`:''} H${x1+(first?r:0)} ${first?`Q${x1},36 ${x1},${36-r}`:''} V${8+(first?r:0)} ${first?`Q${x1},8 ${x1+r},8`:''} Z`;
+    el('path',{d,fill:`var(--${tok})`},s);
+    const t=el('text',{x:x1+w/2,y:50,'text-anchor':'middle',class:'val'},s);t.textContent=n;
+    const hit=el('rect',{x:x1,y:4,width:w,height:36,class:'hit'},s);hover(hit,`<b>${name}</b><br>${n}/200 mẫu A (${pct(n,200)})`);x0+=w});
+  document.getElementById('selfa-legend').innerHTML=D.selfA.map(([n,c,t])=>`<span><i style="background:var(--${t})"></i>${n}: ${c}</span>`).join('');
+})();
+
+// table
+document.querySelector('#tbl tbody').innerHTML=D.rows.map(r=>`<tr><td>${NAMES[r.axis]}</td><td>L${r.level}</td><td>${r.B}/25</td><td>${Math.round(r.ci[0]*25)}–${Math.round(r.ci[1]*25)}</td><td>${r.ch[0]}/${r.ch[1]} · ${pct(...r.ch)}</td><td>${r.pr[0]}/${r.pr[1]} · ${pct(...r.pr)}</td><td>${r.fmt}</td></tr>`).join('');
+</script>

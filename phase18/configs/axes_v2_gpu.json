@@ -1,0 +1,75 @@
+{
+  "schema_version": "p18_axes_v2_gpu_v1",
+  "created": "2026-12-02",
+  "status": "defined_not_deployed",
+  "execution_gate": "Definition only. Deployment and generation require a separate explicit owner request with VPS access supplied at run time.",
+  "hardware": {
+    "gpu_model_substring": "A16",
+    "gpu_count": 2,
+    "min_memory_mib_per_gpu": 15000,
+    "require_idle_gpus": true,
+    "host_note": "Owner-supplied GPU VPS. Address, password and host fingerprint are entered at run time and never written to disk."
+  },
+  "runtime": {
+    "engine": "vLLM OpenAI-compatible server",
+    "image": "vllm/vllm-openai@sha256:6cf9808ca8810fc6c3fd0451c2e7784fb224590d81f7db338e7eaf3c02a33d33",
+    "container_name": "p18-axes-qwen-tp2-v2",
+    "remote_root": "/opt/p18-axes-v2",
+    "environment": [
+      "HF_HOME=/tmp/hf",
+      "XDG_CACHE_HOME=/tmp/cache",
+      "VLLM_CACHE_ROOT=/tmp/vllm",
+      "VLLM_USE_V1=0",
+      "VLLM_NO_USAGE_STATS=1",
+      "DO_NOT_TRACK=1",
+      "TRITON_CACHE_DIR=/tmp/triton",
+      "TORCHINDUCTOR_CACHE_DIR=/tmp/torchinductor",
+      "CUDA_CACHE_PATH=/tmp/cuda"
+    ]
+  },
+  "model": {
+    "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "served_model_name": "p18-qwen-coder7b",
+    "expected_file_sha256": {
+      "config.json": "c0242402ad6a13b331ea320feea8c7e3776ffb7a4eff0757b9cd667e116d9a28",
+      "generation_config.json": "1a628a5775bc69cde01c6749a531150ca4d3189652c618a174f7077923acf3b1",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "model-00001-of-00004.safetensors": "0b6f069918b07c064cbba8ae4f00f529aa9bbf84b7cdfcb7fc2694a40f6aa8ef",
+      "model-00002-of-00004.safetensors": "c3d46733e7aa054ea7b063fbccd0a5a08446e7bd1814bef26936c5aa1331da62",
+      "model-00003-of-00004.safetensors": "9fe45dacee087385b3d2d6dd27a7413a8a56d95f145772facc148fa86fc73446",
+      "model-00004-of-00004.safetensors": "5aa6e5cbe642377fd441fb4e60e83cca96b2bcd9820e245b9ea06d94653f17f2",
+      "model.safetensors.index.json": "998a078123ffc97763690de7f2a677eb89168af5eaf8a5e12e6bc24d18e25bdb",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "serving": {
+    "tensor_parallel_size": 2,
+    "dtype": "half",
+    "max_model_len": 8192,
+    "max_num_seqs": 4,
+    "gpu_memory_utilization": 0.85,
+    "enforce_eager": true,
+    "host": "127.0.0.1",
+    "port": 18018,
+    "health_deadline_seconds": 600
+  },
+  "generation": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_tokens": 2048,
+    "samples_per_item": 5,
+    "client_concurrency": 4,
+    "request_timeout_seconds": 240,
+    "max_response_bytes": 2097152
+  },
+  "budget": {
+    "max_model_calls": 800,
+    "max_wall_seconds": 7200,
+    "repairs": 0,
+    "automatic_retries": 0,
+    "training": false
+  }
+}

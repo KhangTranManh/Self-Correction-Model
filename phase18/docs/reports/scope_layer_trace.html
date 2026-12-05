@@ -1,0 +1,294 @@
+<title>Scope Layer Trace</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column (~820px); the layer trace is one wide figure on a shared 1–28 layer axis. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#16181c; --ink-2:#596070; --rule:#dce0e6; --grid:#eceef2; --band:#eef2f8;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111316; --surface:#191c20; --ink:#eceef1; --ink-2:#9aa1ad; --rule:#2b3037; --grid:#23282e; --band:#1f252d;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111316; --surface:#191c20; --ink:#eceef1; --ink-2:#9aa1ad; --rule:#2b3037; --grid:#23282e; --band:#1f252d;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+main{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600} h2{font-size:1.35rem;font-weight:600} h3{font-size:1rem;font-weight:600}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font:500 .74rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.lede{color:var(--ink-2);font-size:1.02rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat b{font:600 1.55rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.stat span{color:var(--ink-2);font-size:.85rem;line-height:1.4}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+svg text{fill:var(--ink-2);font:11.5px var(--f-mono)}
+svg .ink{fill:var(--ink)} svg .lab{font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--ink-2)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.line{height:3px;border-radius:2px;vertical-align:3px;width:16px}
+.note{font-size:.85rem;color:var(--ink-2)}
+code{font-family:var(--f-mono);font-size:.86em}
+pre{margin:0;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto;font:12.5px/1.55 var(--f-mono)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.flow .st{flex:1 1 130px;min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.flow .st b{font:600 .78rem var(--f-mono);color:var(--ink-2);letter-spacing:.04em}
+.flow .st span{font-size:.86rem;line-height:1.4}
+.flow .st.hot{border-color:var(--s2)}
+.flow .arrow{align-self:center;color:var(--ink-2);font:500 1rem var(--f-mono)}
+ul.plain{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px;max-width:68ch}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font:500 .7rem var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:.8rem;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:250px;z-index:20}
+.hit{fill:transparent}
+.hit:focus{outline:none}
+.hit:focus-visible{stroke:var(--ink);stroke-width:1.5}
+</style>
+
+<main>
+<header style="display:flex;flex-direction:column;gap:10px">
+  <span class="eyebrow">Phase 18 · Trục scope · Qwen2.5-Coder-7B · 04/12/2026</span>
+  <h1>Lỗi dấu trừ đi qua 28 layer như thế nào</h1>
+  <p class="lede">Lỗi ở trục scope gần như chỉ là một token: model viết <code>-(x + D - 1) // D</code> thay vì đổi dấu sau khi làm tròn. Trang này theo dõi token đó từ layer đầu đến bước chọn token cuối cùng, và cho thấy nguyên nhân chính nằm ở cấu hình sinh mà vLLM áp ngầm.</p>
+</header>
+
+<section>
+  <div class="stats">
+    <div class="stat"><b>0/10</b><span>cấu hình scope L1–L2 đúng khi chạy greedy với cấu hình mặc định ngầm</span></div>
+    <div class="stat"><b>10/10</b><span>cấu hình đúng khi chỉ đặt <code>repetition_penalty = 1.0</code></span></div>
+    <div class="stat"><b>29/50</b><span>điểm quyết định đổi từ token đúng sang <code>-(</code> chỉ vì penalty</span></div>
+    <div class="stat"><b>Layer 23</b><span>quyết định bắt đầu nằm ở vị trí cuối (patching khôi phục 54%)</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Phát hiện chính</span>
+  <h2>vLLM đã áp repetition penalty 1.1 mà không ai đặt</h2>
+  <p>vLLM 0.8.5 lấy mặc định từ <code>generation_config.json</code> của model cho mọi tham số request không ghi rõ: <code>repetition_penalty = 1.1</code> và <code>top_k = 20</code>. Mọi lượt chạy trước đều bị áp như vậy. Penalty phạt token <code>' ('</code> vì model vừa dùng nó nhiều lần trong <code>pricing.py</code>, còn <code>' -('</code> chưa xuất hiện nên không bị phạt.</p>
+  <div class="two">
+    <div class="panel">
+      <h3>Penalty 1.1 (mặc định ngầm)</h3>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Temperature 0</span><span><i style="background:var(--s2)"></i>0.7</span><span><i style="background:var(--s3)"></i>1.0</span></div>
+      <div id="tempA"></div>
+    </div>
+    <div class="panel">
+      <h3>Penalty 1.0 (đối chứng)</h3>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Temperature 0</span><span><i style="background:var(--s2)"></i>0.7</span></div>
+      <div id="tempB"></div>
+    </div>
+  </div>
+  <p class="note">Tỉ lệ mẫu B đúng toàn bộ ca test, nhánh given_A. Temperature 0 với penalty 1.0 có 1 mẫu mỗi cấu hình (greedy cho kết quả giống nhau giữa các seed); các cột khác có 25 mẫu.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Pipeline</span>
+  <h2>Từ token đầu vào đến token được chọn</h2>
+  <div class="flow">
+    <div class="st"><b>INPUT</b><span>Prompt (hợp đồng A, mã A, yêu cầu B) và phần code đã sinh tới <code>fee =</code> trong <code>refund</code>.</span></div>
+    <div class="arrow">→</div>
+    <div class="st"><b>LAYER 1–20</b><span>Xây biểu diễn ngữ cảnh. Logit lens chỉ ra token rác, chưa đọc được ý định.</span></div>
+    <div class="arrow">→</div>
+    <div class="st"><b>LAYER 18–24</b><span>Attention gom công thức dương vừa viết; mẫu lỗi nhìn vào đó gấp đôi mẫu đúng.</span></div>
+    <div class="arrow">→</div>
+    <div class="st hot"><b>LAYER 21–26</b><span>Đề xuất "đổi dấu ngay": <code>' -('</code> lên tới 93%.</span></div>
+    <div class="arrow">→</div>
+    <div class="st"><b>LAYER 27–28</b><span>Sửa muộn: chuyển sang <code>' ('</code> 43%, <code>' -('</code> còn 19%.</span></div>
+    <div class="arrow">→</div>
+    <div class="st hot"><b>SAMPLER</b><span>Penalty 1.1 phạt <code>' ('</code>: <code>' -('</code> 19% → 45%, <code>' ('</code> 43% → 20%.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Dấu vết theo từng layer</h2>
+  <p>Ba biểu đồ dùng chung trục layer 1–28, đo tại đúng vị trí quyết định của 50 mẫu scope L1–L2 (v2, temperature 0.7). Di chuột lên từng layer để xem số.</p>
+  <div class="panel">
+    <div class="legend"><span><i class="line" style="background:var(--s2)"></i><code>' -('</code> lỗi</span><span><i class="line" style="background:var(--s1)"></i><code>' ('</code> đổi dấu sau</span><span><i class="line" style="background:var(--s3)"></i><code>' -'</code> trước hàm</span><span><i class="line" style="background:var(--s4)"></i><code>' ceil'</code></span></div>
+    <div class="scroll"><div id="trace" style="min-width:600px"></div></div>
+  </div>
+  <ul class="plain">
+    <li><b>Logit lens</b>: chiếu trạng thái của từng layer qua norm cuối và lớp unembedding, xem layer đó "muốn" in token gì. Trước layer 20, top-1 là token vô nghĩa ở 100% mẫu.</li>
+    <li><b>Attention</b>: tổng trọng số attention (trung bình 28 head) từ vị trí quyết định vào dòng công thức dương vừa viết ở <code>quote</code>/<code>solve</code>.</li>
+    <li><b>Patching</b>: chép trạng thái vị trí cuối ở một layer từ mẫu đúng sang mẫu lỗi cùng cấu hình. 1.0 nghĩa là khôi phục hoàn toàn xác suất của mẫu đúng. Trung bình 4 cặp có token đúng khác hẳn (<code>' -'</code> hoặc <code>' ceil'</code>).</li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">Dò layer 10–20</span>
+  <h2>Chặn việc đọc công thức dương, từng layer một</h2>
+  <p>Ở mỗi layer 10–20, chặn attention từ vị trí quyết định tới dòng công thức dương vừa viết (mọi head), rồi đo độ chênh <code>logit(' -(') − logit(' (')</code> ở layer cuối, không có penalty. Giá trị âm nghĩa là model nghiêng về cách đúng hơn. 30 mẫu v2 dùng kiểu <code>(x + D - 1) // D</code>; đối chứng chặn một đoạn khác cùng độ dài.</p>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--s2)"></i>Đẩy về phía lỗi khi được đọc</span><span><i style="background:var(--s1)"></i>Đẩy về phía đúng khi được đọc</span></div>
+    <div class="scroll"><div id="ko" style="min-width:560px"></div></div>
+  </div>
+  <ul class="plain">
+    <li>Chặn cả layer 10–20: độ chênh giảm 1,27 ở 30/30 mẫu; <code>' -('</code> từ 21% xuống 7%, <code>' (' </code> từ 71% lên 90%. Chặn đoạn đối chứng: không đổi (+0,01).</li>
+    <li>Hai layer đóng góp nhiều nhất là <b>16</b> (−0,40, cả 30 mẫu) và <b>20</b> (−0,54, cả 30 mẫu). Layer 10 và 17 đóng góp nhỏ hơn.</li>
+    <li>Layer 18–19 đi ngược chiều: đọc công thức ở đó lại giúp chọn đúng một chút.</li>
+    <li>Linear probe đoán được lựa chọn cuối từ layer 1 trở đi, nhưng chủ yếu vì ngữ cảnh đã lộ kiểu viết (<code>ceil</code> hay <code>//</code>); nên probe ở đây chỉ cho thấy thông tin có sẵn, không cho thấy layer nào dùng nó.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">Từng head trong layer 16 và 20</span>
+  <h2>Head 19 làm phần lớn việc chép công thức</h2>
+  <p>Chặn attention tới công thức dương ở đúng một head mỗi lần (28 head mỗi layer), cùng 30 mẫu như trên. Màu cam đậm là head mà khi được đọc công thức sẽ đẩy model về phía lỗi; xanh là ngược lại. Di chuột lên từng ô để xem số.</p>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--s2)"></i>Đẩy về phía lỗi</span><span><i style="background:var(--s1)"></i>Đẩy về phía đúng</span><span>Độ đậm theo độ lớn tác động</span></div>
+    <div class="scroll"><div id="heads" style="min-width:600px"></div></div>
+  </div>
+  <ul class="plain">
+    <li><b>Layer 20, head 19</b> một mình tạo ra −0,37, tức khoảng 68% tác động của cả layer (−0,54). Nó đọc công thức với 45% trọng số attention.</li>
+    <li><b>Layer 16</b> chia đều hơn: head 19 (−0,13), head 24 (−0,13), head 14 (−0,08), head 20 (−0,07). Tổng tác động từng head (−0,38) gần bằng tác động khi chặn cả layer (−0,40), nên các head cộng dồn gần như tuyến tính.</li>
+    <li>Nhìn nhiều chưa chắc đã có tác động: layer 20 head 14 dành 53% attention cho công thức nhưng chỉ đóng góp −0,04; layer 16 head 7 dành 30% nhưng gần như không đóng góp gì.</li>
+    <li>Chặn cùng lúc 6 head mạnh nhất (layer 16: 19, 24, 14; layer 20: 19, 4, 11): <code>' -('</code> từ 21% xuống 11%, <code>' ('</code> từ 71% lên 85%, ở cả 30/30 mẫu. Các head này được chọn trên chính 30 mẫu đó, nên con số có thiên lệch do chọn mẫu.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Một mẫu cụ thể: <code>scope_04 L2</code></h2>
+  <p>Top-3 token theo logit lens ở các layer cuối. Mẫu này sinh ra lỗi dù layer cuối xếp <code>' ('</code> cao hơn; penalty đã đảo thứ tự.</p>
+  <div class="tbl"><table id="ex"><thead><tr><th>Layer</th><th>Top 1</th><th>Top 2</th><th>Top 3</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Thí nghiệm temperature</h2>
+  <div class="tbl"><table><thead><tr><th>Cấu hình</th><th>L0</th><th>L1</th><th>L2</th><th>Ghi chú</th></tr></thead><tbody>
+    <tr><td>T=0, penalty 1.1</td><td class="num">25/25</td><td class="num">0/25</td><td class="num">0/25</td><td>5 seed cho cùng một kết quả; cả 50 mẫu L1–L2 có lỗi dấu trừ</td></tr>
+    <tr><td>T=0.7, penalty 1.1</td><td class="num">24/25</td><td class="num">17/25</td><td class="num">7/25</td><td>lặp lại v2 (17 và 4)</td></tr>
+    <tr><td>T=1.0, penalty 1.1</td><td class="num">23/25</td><td class="num">13/25</td><td class="num">7/25</td><td>thêm lỗi viết lại hàm kiểm tra input</td></tr>
+    <tr><td>T=0, penalty 1.0</td><td class="num">5/5</td><td class="num">5/5</td><td class="num">5/5</td><td>greedy luôn viết <code>return -fee</code> hoặc tương đương</td></tr>
+    <tr><td>T=0.7, penalty 1.0</td><td class="num">25/25</td><td class="num">23/25</td><td class="num">21/25</td><td>còn 4 mẫu L2 có lỗi dấu trừ</td></tr>
+  </tbody></table></div>
+</section>
+
+<section>
+  <h2>Kết luận</h2>
+  <ul class="plain">
+    <li>Bên trong model, layer 21–26 đề xuất rất mạnh "đổi dấu ngay tại đây". Layer 27–28 sửa lại phần lớn, nhưng đề xuất sai vẫn giữ khoảng 19%.</li>
+    <li>Repetition penalty 1.1 đẩy đề xuất đó lên thành lựa chọn số một. Đây là nguyên nhân chính khiến scope L2 trông "rất khó".</li>
+    <li>Khi tắt penalty, model 7B làm đúng scope L2 ở 21/25 mẫu. Trục scope vẫn khó hơn một chút, nhưng không phải bước giảm lớn như v2 báo cáo.</li>
+    <li>Các kết quả Qwen trước đây (pilot TP2, axes v1, v2) đều chạy với penalty ngầm và cần chạy lại với tham số sinh ghi rõ trước khi so sánh.</li>
+  </ul>
+  <pre>fee = -(total_units * RATE + D - 1) // D   # floor(-x/D): lỗi
+fee = (total_units * RATE + D - 1) // D    # rồi return -fee: đúng</pre>
+</section>
+
+<section>
+  <h2>Giới hạn</h2>
+  <ul class="plain">
+    <li>Logit lens không đáng tin ở các layer đầu; chỉ dùng để định vị. Kết luận nhân quả dựa vào patching, và patching chỉ có 4 cặp đủ khác biệt.</li>
+    <li>Phân tích dùng Hugging Face với attention tính bằng FP32 và trọng số FP16; phần code đã sinh được token hoá lại. Xác suất cuối khớp với vLLM (0,191 và 0,427 ở cả hai cách đo).</li>
+    <li>Một họ bài toán, 5 cấu hình, một model 7B. Không có huấn luyện hay chỉnh trọng số.</li>
+  </ul>
+</section>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const L={"m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.013,0.5,0.93,0.834,0.766,0.73,0.699,0.326,0.191],
+"p":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.33,0.427],
+"d":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.006,0.144,0.199,0.293,0.3,0.273],
+"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.006,0.066]};
+const ATT={"bug":[0.021,0.019,0.028,0.014,0.039,0.083,0.014,0.035,0.064,0.068,0.027,0.066,0.096,0.078,0.109,0.099,0.169,0.22,0.08,0.165,0.183,0.134,0.297,0.139,0.096,0.087,0.162,0.14],
+"ok":[0.029,0.025,0.032,0.016,0.029,0.031,0.014,0.027,0.045,0.048,0.028,0.052,0.07,0.059,0.063,0.074,0.085,0.124,0.06,0.078,0.093,0.072,0.149,0.079,0.053,0.053,0.088,0.071]};
+const PATCH=[0,0,-0.002,-0.002,0,0.009,0.01,0.004,0.003,-0.045,-0.043,-0.045,-0.053,-0.055,-0.048,-0.064,-0.066,-0.121,-0.147,-0.17,-0.166,-0.158,0.535,0.746,0.786,0.784,0.924,1.0];
+const EX=[[17,["tó",-1.271],["这个职业",-2.748],["▿",-3.357]],[18,["tó",-2.123],[" enthusi",-2.357],[" todav",-3.537]],[19,["这个职业",-2.322],["<![",-2.564],["▿",-3.017]],[20,["这个职业",-1.769],[" enthusi",-3.308],[" -(",-3.441]],[21,[" -(",-0.504],["这个职业",-1.489],[" enthusi",-4.348]],[22,[" -(",-0.006],["这个职业",-5.764],[" (-",-7.045]],[23,[" -(",-0.006],["-(",-5.147],[" (-",-7.866]],[24,[" -(",-0.008],["-(",-4.883],[" (-",-9.883]],[25,[" -(",-0.002],["-(",-6.658],[" -",-8.064]],[26,[" -(",-0.026],[" -",-3.698],["-(",-6.761]],[27,[" -(",-0.682],[" (",-0.822],[" -",-2.932]],[28,[" (",-0.455],[" -(",-1.377],[" -",-2.205]]];
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const txt=(p,x,y,s,a={})=>{const t=el('text',Object.assign({x,y},a),p);t.textContent=s;return t};
+const tip=document.getElementById('tip');
+function show(x,y,h){tip.innerHTML=h;tip.hidden=false;tip.style.left=Math.min(x+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.min(y+14,innerHeight-tip.offsetHeight-8)+'px'}
+function hover(n,h){n.setAttribute('tabindex','0');n.addEventListener('pointermove',e=>show(e.clientX,e.clientY,h));n.addEventListener('pointerleave',()=>tip.hidden=true);
+  n.addEventListener('focus',()=>{const r=n.getBoundingClientRect();show(r.left+r.width/2,r.top,h)});n.addEventListener('blur',()=>tip.hidden=true)}
+const pc=v=>Math.round(v*100)+'%';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+// Temperature grouped bars
+function grouped(id,series,levels){const host=document.getElementById(id);const W=340,H=200,Lm=36,R=8,T=18,B=26,ih=H-T-B,iw=W-Lm-R;
+  const s=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':series.map(x=>x.name+': '+x.v.map(pc).join(', ')).join('; ')},host);
+  const y=v=>T+ih-v*ih;
+  for(const t of [0,.5,1]){el('line',{x1:Lm,x2:W-R,y1:y(t),y2:y(t),stroke:'var(--grid)'},s);txt(s,Lm-6,y(t)+4,pc(t),{'text-anchor':'end'})}
+  const gw=iw/levels.length,bw=Math.min(22,(gw-14)/series.length-2);
+  levels.forEach((lv,i)=>{const gx=Lm+gw*i+gw/2;txt(s,gx,H-8,lv,{'text-anchor':'middle'});
+    series.forEach((sr,j)=>{const x=gx-(series.length*(bw+2))/2+j*(bw+2);const v=sr.v[i];const top=y(v),h=T+ih-top;
+      if(h>0){const r=Math.min(4,h);el('path',{d:`M${x},${T+ih} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${T+ih} Z`,fill:sr.c},s)}
+      else el('line',{x1:x,x2:x+bw,y1:T+ih-.5,y2:T+ih-.5,stroke:sr.c,'stroke-width':2},s);
+      const hit=el('rect',{x,y:T,width:bw,height:ih,class:'hit'},s);hover(hit,`<b>${lv} · ${sr.name}</b><br>${sr.raw[i]} mẫu đúng hết (${pc(v)})`)})});
+}
+grouped('tempA',[{name:'T=0',c:'var(--s1)',v:[1,0,0],raw:['25/25','0/25','0/25']},{name:'T=0.7',c:'var(--s2)',v:[.96,.68,.28],raw:['24/25','17/25','7/25']},{name:'T=1.0',c:'var(--s3)',v:[.92,.52,.28],raw:['23/25','13/25','7/25']}],['L0','L1','L2']);
+grouped('tempB',[{name:'T=0',c:'var(--s1)',v:[1,1,1],raw:['5/5','5/5','5/5']},{name:'T=0.7',c:'var(--s2)',v:[1,.92,.84],raw:['25/25','23/25','21/25']}],['L0','L1','L2']);
+
+// Layer trace: stage band + 3 aligned panels
+(function(){const host=document.getElementById('trace');const W=760,Lm=96,R=70,iw=W-Lm-R;
+  const rows=[{h:46},{h:150,name:'Logit lens'},{h:110,name:'Attention'},{h:120,name:'Patching'}];const gap=22;
+  const H=rows.reduce((a,r)=>a+r.h,0)+gap*rows.length+24;
+  const s=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':'Dấu vết quyết định qua 28 layer'},host);
+  const x=l=>Lm+(l-0.5)/28*iw, cw=iw/28;
+  let y0=4;
+  // stage band
+  const stages=[[1,20,'Ngữ cảnh, chưa đọc được ý định'],[21,26,'Đề xuất " -("'],[27,28,'Sửa muộn']];
+  stages.forEach(([a,b,lab],i)=>{el('rect',{x:x(a)-cw/2+1,y:y0,width:(b-a+1)*cw-2,height:34,rx:5,fill:i===1?'var(--s2)':'var(--band)','fill-opacity':i===1?0.18:1},s);
+    txt(s,(x(a)+x(b))/2,y0+21,lab,{'text-anchor':'middle',class:'ink lab'})});
+  txt(s,Lm-10,y0+21,'Giai đoạn',{'text-anchor':'end'});
+  y0+=rows[0].h+gap;
+  function panel(r,yMin,yMax,ticks,fmt,lines,zero){const top=y0,h=r.h,yy=v=>top+h-(v-yMin)/(yMax-yMin)*h;
+    txt(s,Lm-10,top+12,r.name,{'text-anchor':'end',class:'ink lab'});
+    ticks.forEach(t=>{el('line',{x1:Lm,x2:W-R,y1:yy(t),y2:yy(t),stroke:'var(--grid)'},s);txt(s,Lm-10,yy(t)+4,fmt(t),{'text-anchor':'end'})});
+    if(zero!==undefined)el('line',{x1:Lm,x2:W-R,y1:yy(zero),y2:yy(zero),stroke:'var(--ink-2)','stroke-opacity':.5},s);
+    lines.forEach(ln=>{const d=ln.v.map((v,i)=>(i?'L':'M')+x(i+1)+','+yy(v)).join(' ');el('path',{d,fill:'none',stroke:ln.c,'stroke-width':2,'stroke-linejoin':'round'},s);
+      const last=ln.v.length;el('circle',{cx:x(last),cy:yy(ln.v[last-1]),r:4,fill:ln.c,stroke:'var(--surface)','stroke-width':2},s);
+      if(ln.label)txt(s,x(last)+8,yy(ln.v[last-1])+4+(ln.dy||0),ln.label,{class:'ink'})});
+    const out=top+h;y0=out+gap;return {top,h}}
+  const p1=panel(rows[1],0,1,[0,.5,1],pc,[{v:L.p,c:'var(--s1)',label:'" ("',dy:-2},{v:L.m,c:'var(--s2)',label:'" -("',dy:6},{v:L.d,c:'var(--s3)',label:'" -"',dy:-8},{v:L.c,c:'var(--s4)',label:'ceil',dy:8}]);
+  const p2=panel(rows[2],0,0.3,[0,.1,.2,.3],v=>v.toFixed(1),[{v:ATT.bug,c:'var(--s2)',label:'mẫu lỗi'},{v:ATT.ok,c:'var(--s1)',label:'mẫu đúng'}]);
+  const p3=panel(rows[3],-0.25,1,[0,.5,1],pc,[{v:PATCH,c:'var(--s2)',label:'khôi phục'}],0);
+  for(let l=1;l<=28;l++){if(l%3===1||l===28)txt(s,x(l),H-6,l,{'text-anchor':'middle'})}
+  txt(s,Lm-10,H-6,'Layer',{'text-anchor':'end'});
+  for(let l=1;l<=28;l++){const hit=el('rect',{x:x(l)-cw/2,y:p1.top,width:cw,height:H-p1.top-20,class:'hit'},s);
+    hover(hit,`<b>Layer ${l}</b><br>" -(": ${pc(L.m[l-1])} · " (": ${pc(L.p[l-1])} · " -": ${pc(L.d[l-1])}<br>Attention vào công thức dương: lỗi ${ATT.bug[l-1]}, đúng ${ATT.ok[l-1]}<br>Patching khôi phục: ${pc(PATCH[l-1])}`)}
+})();
+
+(function(){const KO=[['10',-0.128],['11',-0.022],['12',0.004],['13',0.011],['14',-0.018],['15',-0.044],['16',-0.401],['17',-0.095],['18',0.12],['19',0.13],['20',-0.54],['10–20',-1.271],['Đối chứng',0.007]];
+  const host=document.getElementById('ko');const W=700,H=230,Lm=46,R=10,T=14,B=34,iw=W-Lm-R,ih=H-T-B;
+  const s=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':'Thay đổi độ chênh logit khi chặn attention theo layer'},host);
+  const lo=-1.4,hi=0.3,y=v=>T+(hi-v)/(hi-lo)*ih;
+  for(const t of [-1.2,-0.8,-0.4,0,0.2]){el('line',{x1:Lm,x2:W-R,y1:y(t),y2:y(t),stroke:'var(--grid)'},s);txt(s,Lm-6,y(t)+4,t.toFixed(1),{'text-anchor':'end'})}
+  el('line',{x1:Lm,x2:W-R,y1:y(0),y2:y(0),stroke:'var(--ink-2)','stroke-opacity':.6},s);
+  const step=iw/KO.length,bw=Math.min(30,step-8);
+  KO.forEach(([lab,v],i)=>{const cx=Lm+step*i+step/2,x=cx-bw/2;const a=y(Math.max(v,0)),b=y(Math.min(v,0));const h=Math.max(b-a,1.5);
+    const c=v<0?'var(--s2)':'var(--s1)';
+    el('rect',{x,y:a,width:bw,height:h,rx:Math.min(3,h/2),fill:c,'fill-opacity':lab==='Đối chứng'?0.45:1},s);
+    txt(s,cx,H-18,lab,{'text-anchor':'middle'});if(i===0)txt(s,Lm-6,H-18,'Layer',{'text-anchor':'end'});
+    if(Math.abs(v)>0.09)txt(s,cx,v<0?b+13:a-5,(v>0?'+':'')+v.toFixed(2),{'text-anchor':'middle',class:'ink'});
+    const hit=el('rect',{x:cx-step/2,y:T,width:step,height:ih,class:'hit'},s);
+    hover(hit,`<b>${lab==='Đối chứng'?'Đối chứng (layer 10–20)':'Layer '+lab}</b><br>Độ chênh thay đổi ${(v>0?'+':'')+v.toFixed(3)}<br>${v<0?'Đọc công thức ở đây đẩy về phía lỗi':'Đọc công thức ở đây đẩy về phía đúng hoặc không tác dụng'}`)});
+})();
+(function(){const HD={"16":{"e":[0.015,-0.001,-0.003,-0.011,0.003,-0.002,0.006,0.007,-0.003,0.004,0.002,0.003,-0.002,-0.007,-0.077,-0.004,-0.021,0.017,0.001,-0.13,-0.066,-0.003,0.013,-0.018,-0.129,-0.03,-0.005,0.063],"a":[0.087,0.066,0.052,0.046,0.088,0.006,0.006,0.3,0.005,0.003,0.025,0.002,0.017,0.066,0.167,0.037,0.105,0.05,0.033,0.438,0.443,0.054,0.077,0.04,0.191,0.127,0.032,0.082]},
+  "20":{"e":[0,-0.001,-0.008,-0.004,-0.048,-0.036,-0.009,0.001,-0.001,-0.001,-0.033,-0.048,0.057,0.002,-0.039,-0.041,-0.005,-0.021,0.073,-0.368,0,-0.031,0.005,0,-0.007,0.022,-0.004,-0.021],"a":[0,0.045,0.027,0.016,0.354,0.2,0.051,0.008,0.001,0.011,0.201,0.241,0.192,0.002,0.531,0.028,0.153,0.043,0.102,0.448,0.101,0.241,0.056,0.002,0.079,0.138,0.085,0.058]}};
+  const host=document.getElementById('heads');const W=720,Lm=70,R=6,T=20,cell=(W-Lm-R)/28,ch=34,gapr=10,H=T+2*ch+gapr+40;
+  const s=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':'Tác động khi chặn từng head ở layer 16 và 20'},host);
+  for(let h=0;h<28;h++){if(h%7===0)txt(s,Lm+h*cell+cell*3.5,T-6,'Nhóm KV '+(h/7),{'text-anchor':'middle'});}
+  ['16','20'].forEach((L,r)=>{const y=T+r*(ch+gapr);txt(s,Lm-8,y+ch/2+4,'Layer '+L,{'text-anchor':'end',class:'ink lab'});
+    HD[L].e.forEach((v,h)=>{const x=Lm+h*cell;const op=Math.min(1,Math.abs(v)/0.2);
+      el('rect',{x:x+1,y,width:cell-2,height:ch,rx:3,fill:'var(--band)'},s);
+      if(op>0.02)el('rect',{x:x+1,y,width:cell-2,height:ch,rx:3,fill:v<0?'var(--s2)':'var(--s1)','fill-opacity':op},s);
+      if(Math.abs(v)>=0.06)txt(s,x+cell/2,y+ch/2+4,(v>0?'+':'')+v.toFixed(2).replace('0.','.'),{'text-anchor':'middle',class:'ink','font-size':'9.5'});
+      const hit=el('rect',{x,y,width:cell,height:ch,class:'hit'},s);
+      hover(hit,`<b>Layer ${L}, head ${h}</b> (nhóm KV ${Math.floor(h/7)})<br>Tác động khi chặn: ${(v>0?'+':'')+v.toFixed(3)}<br>Attention vào công thức: ${Math.round(HD[L].a[h]*100)}%`)})});
+  for(let h=0;h<28;h+=3)txt(s,Lm+h*cell+cell/2,H-12,h,{'text-anchor':'middle'});
+  txt(s,Lm-8,H-12,'Head',{'text-anchor':'end'});
+})();
+document.querySelector('#ex tbody').innerHTML=EX.map(([l,...t])=>`<tr><td>${l}</td>${t.map(([k,v])=>`<td><code>${esc(JSON.stringify(k))}</code> ${Math.round(Math.exp(v)*100)}%</td>`).join('')}</tr>`).join('');
+</script>

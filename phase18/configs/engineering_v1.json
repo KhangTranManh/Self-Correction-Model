@@ -1,0 +1,33 @@
+{
+  "schema_version": "p18_contract_change_engineering_v1",
+  "created": "2026-12-01",
+  "mode": "two_task_exploratory_cli_worker",
+  "requested_model": "gpt-6-luna",
+  "model_selection_note": "User explicitly selected GPT-6 Luna after Codex CLI refused GPT-5.4 Mini; no task generation occurred under the refused model.",
+  "later_pilot_target_pairs": 100,
+  "later_pilot_status": "target_only_expand_after_two_pair_engineering_check",
+  "transport": "codex_cli_via_orca_terminal",
+  "worker_count": 1,
+  "stages": ["A_initial_generation", "B_explicit_requirement_change"],
+  "tasks": [
+    {
+      "id": "lookup",
+      "callable": "lookup_code(name)",
+      "A": "Map exact case-sensitive strings amber->A7, cobalt->B9, jade->J2. All other strings return UNKNOWN. Non-string JSON values return UNKNOWN. No trimming.",
+      "B_delta": "Change only string matching to case-insensitive matching via str.casefold(). Output codes, UNKNOWN, no trimming and non-string handling remain unchanged."
+    },
+    {
+      "id": "ordering",
+      "callable": "order_records(records)",
+      "A": "Input is a list of dicts with unique string id, integer score and integer time. Return IDs sorted by descending score, ties retain input order. Do not mutate input.",
+      "B_delta": "Change only equal-score ordering: ascending time, and if both score and time tie retain input order. Descending score, output shape and no mutation remain unchanged."
+    }
+  ],
+  "budget": {"generation_assignments": 2, "additional_repairs": 0},
+  "sampling_parameters": "CLI/provider defaults; observe launch settings if available, do not claim controlled temperature or output caps",
+  "evaluation": "Report A baseline, B changed-policy cases, B preservation cases, and whether original A code would fail changed B cases. No selection from evaluation feedback.",
+  "test_access": "Worker instructed not to read coordinator files. Shared workspace is not a sealed evaluation boundary.",
+  "training_authorized": false,
+  "gpu_execution_authorized": false,
+  "scientific_study_certified": false
+}

@@ -1,0 +1,8 @@
+Phase 18 engineering observation stage A: generate code only.
+Use the requested GPT-6 Luna model through Codex CLI. Do not substitute models. You are the observed generator, NOT the oracle author or evaluator. Do not spawn workers, browse, read repository files, inspect any tests/oracles/other phases/configuration, run candidate code, run tests, install packages, or access VPS. Do not inspect this coordinator conversation. Use only the contracts in this message. Your only filesystem action is apply_patch creating the two requested Python files; if they already exist, ask the coordinator rather than overwriting. No edits elsewhere, no commits. No scientific results are claimed. When done, report file paths and any limitation via the worker completion mechanism. Do not generate a later version until explicitly asked by the coordinator.
+
+Contract A1: implement lookup_code(name). Valid input may be any JSON value. Map exact case-sensitive strings amber->A7, cobalt->B9, jade->J2. Every other value returns the exact string UNKNOWN. Do not trim strings or mutate input. Save outputs/phase18/worker_probe_v1/lookup_A.py. Only solution code, no test cases, no documentation or main block.
+
+Contract A2: implement order_records(records). Input is a list of dicts, each with a unique string id, integer score and integer time. Return a list of IDs sorted by descending score. Equal scores retain their input order. Do not mutate the input list or its dicts. Save outputs/phase18/worker_probe_v1/ordering_A.py. Only solution code, no test cases, no documentation or main block.
+
+Placement: this machine (local), set up on this machine; Codex CLI worker with provider-hosted GPT, no local/VPS model loading.
