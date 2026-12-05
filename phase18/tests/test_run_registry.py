@@ -11,6 +11,34 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from run_registry import RegistryError, SAMPLING, load_registry, validate_registry  # noqa: E402
 
 
+class HistoricalRegistryTests(unittest.TestCase):
+    def test_known_pre_control_qwen_runs_are_excluded(self):
+        runs = {run['id']: run for run in load_registry()['runs']}
+        for run_id in (
+            'gpu_serving_tp2_v1', 'axes_run_v1', 'axes_v2_run',
+            'scope_temp_v1_t000', 'scope_temp_v1_t070', 'scope_temp_v1_t100',
+            'scope_temp_v1_logprobs',
+        ):
+            with self.subTest(run_id=run_id):
+                run = runs[run_id]
+                self.assertEqual(run['qwen_phase'], 'pre_control')
+                self.assertEqual(run['status'], 'superseded_hidden_penalty')
+                self.assertEqual(run['sampling']['repetition_penalty'], 1.1)
+                self.assertEqual(run['sampling']['top_k'], 20)
+        self.assertIn('quarantine_infra_timeout', runs['axes_v2_run']['status_details'])
+
+    def test_controls_have_explicit_neutral_settings(self):
+        runs = {run['id']: run for run in load_registry()['runs']}
+        for run_id, count in [('scope_temp_v1_t000_rp100', 15), ('scope_temp_v1_t070_rp100', 75)]:
+            with self.subTest(run_id=run_id):
+                run = runs[run_id]
+                self.assertEqual(run['qwen_phase'], 'control')
+                self.assertEqual(run['status'], 'valid')
+                self.assertEqual(run['sampling']['repetition_penalty'], 1.0)
+                self.assertEqual(run['sampling']['top_k'], -1)
+                self.assertEqual(run['call_count'], count)
+
+
 class RegistryFixtureTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -174,6 +202,13 @@ class RegistryFixtureTests(unittest.TestCase):
         self.run['sampling']['top_k'] = None
         with self.assertRaisesRegex(RegistryError, 'sampling evidence'):
             validate_registry(self.registry)
+
+    def test_pre_control_startup_failure_does_not_invent_sampling(self):
+        self.run['model']['id'] = 'Qwen/Test'
+        self.run['serving']['engine'] = 'vLLM'
+        self.run.update(qwen_phase='pre_control', status='superseded_hidden_penalty',
+                        execution_outcome='failed', call_count=0)
+        validate_registry(self.registry)
 
 
 if __name__ == '__main__':

@@ -126,15 +126,17 @@ def validate_run(run, label):
     require(is_qwen == (phase != 'not_applicable'), f'{label}: invalid Qwen phase for model')
     if phase == 'pre_control':
         require(status == 'superseded_hidden_penalty', f'{label}: pre-control Qwen must be superseded')
-        sampling = run['sampling']
-        require(sampling['repetition_penalty'] == 1.1 and sampling['top_k'] == 20,
-                f'{label}: pre-control Qwen must record inherited repetition_penalty 1.1 and top_k 20')
     else:
         require(status != 'superseded_hidden_penalty', f'{label}: pre-control phase required for supersession')
         if outcome in ('failed', 'quarantined'):
             require(status == outcome, f'{label}: status must preserve {outcome} outcome')
-    if phase in ('unknown', 'control', 'post_control') and run['serving']['engine'] == 'vLLM':
-        if status == 'valid':
+    is_vllm = (run['serving']['engine'] or '').casefold() == 'vllm'
+    if is_qwen and is_vllm:
+        sampling = run['sampling']
+        if phase == 'pre_control' and count != 0:
+            require(sampling['repetition_penalty'] == 1.1 and sampling['top_k'] == 20,
+                    f'{label}: pre-control Qwen must record inherited repetition_penalty 1.1 and top_k 20')
+        elif status == 'valid':
             require(phase != 'unknown' and all(run['sampling'][key] is not None
                     for key in ('top_k', 'repetition_penalty')),
                     f'{label}: valid Qwen serving run needs control-era sampling evidence')
@@ -206,7 +208,9 @@ def validate_registry(data, run_root=None):
 
 def contained_path(root, relative):
     candidate = root / relative
-    require(candidate.resolve().is_relative_to(root), f'path escapes its root: {relative}')
+    resolved = candidate.resolve()
+    require(resolved.is_relative_to(root), f'path escapes its root: {relative}')
+    require(resolved == candidate, f'path uses a directory or file alias: {relative}')
     return candidate
 
 
