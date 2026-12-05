@@ -11,6 +11,7 @@ import paramiko
 
 from deploy_gpu_vps import PinnedKey
 from prepare_pilot100 import dataset
+from qwen_run_support import DEPLOYMENT, check_vllm_generation_config, tp2_prompt_plan, upload_qwen_files
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -32,8 +33,7 @@ def main():
     frozen = json.loads(frozen_path.read_text(encoding='utf-8'))
     if frozen != dataset():
         raise ValueError('frozen pilot source changed')
-    plan = {'source_manifest_sha256': sha(frozen_path), 'tasks': [
-        {key: task[key] for key in ('task_id', 'contract_A', 'contract_B_delta')} for task in frozen['tasks']]}
+    plan = tp2_prompt_plan(frozen, sha(frozen_path))
     args.output.mkdir(parents=True, exist_ok=True)
     plan_path = args.output / 'pilot_prompts.json'
     with plan_path.open('x', encoding='utf-8', newline='\n') as stream:
@@ -47,7 +47,10 @@ def main():
                        look_for_keys=False, allow_agent=False)
         del password
         sftp = client.open_sftp()
-        for name in ('run_tp2_pilot.py', 'pilot_prompts.json'):
+        with sftp.open(args.remote_root + '/deployment_active.json') as stream:
+            deployment = json.load(stream)
+        check_vllm_generation_config(client, deployment['container_id'])
+        for name in ('run_tp2_pilot.py', 'sampling_guard.py', 'pilot_prompts.json'):
             path = args.remote_root + '/' + name
             try:
                 sftp.stat(path)
@@ -55,8 +58,8 @@ def main():
                 pass
             else:
                 raise ValueError('remote pilot source already exists; inspect before repeat')
-        source = ROOT / 'phase18/deployment/run_tp2_pilot.py'
-        sftp.put(str(source), args.remote_root + '/run_tp2_pilot.py')
+        source = DEPLOYMENT / 'run_tp2_pilot.py'
+        upload_qwen_files(sftp, args.remote_root, source.name)
         sftp.put(str(plan_path), args.remote_root + '/pilot_prompts.json')
         with (args.output / 'pilot_start_intent.json').open('x', encoding='utf-8') as stream:
             json.dump({'prompt_plan_sha256': sha(plan_path), 'runner_sha256': sha(source),

@@ -8,6 +8,7 @@ import time
 
 from axes_sandbox import IMAGE, evaluate, extract, typed_equal
 from prepare_difficulty_axes import dataset, digest
+from qwen_run_support import guard, verify_record
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -27,7 +28,7 @@ def write(path, value):
         stream.write('\n')
 
 
-def prepare(directory):
+def prepare(directory, *, for_generation=False):
     frozen = ROOT / 'outputs/phase18/difficulty_axes_v1/coordinator/contracts_v1.json'
     data = read(frozen)
     if data != dataset():
@@ -36,10 +37,17 @@ def prepare(directory):
         ('task_id', 'baseline_group_id', 'contract_A', 'contract_B_delta', 'required_files', 'proposed_seed')}
         for t in data['tasks']]}
     target = directory / 'axes_plan.json'
+    if for_generation:
+        plan['sampling'] = guard.profile('axes_v1')
     if target.exists():
-        if read(target) != plan:
+        existing = read(target)
+        if not for_generation and 'sampling' in existing:
+            plan['sampling'] = guard.plan_sampling(existing['sampling'])
+        if existing != plan:
             raise ValueError('existing plan differs')
     else:
+        if not for_generation:
+            raise ValueError('frozen run plan is missing')
         write(target, plan)
     return data
 
@@ -54,9 +62,14 @@ def verify_response(directory, task, stage):
     if run['plan_sha256'] != sha(directory / 'axes_plan.json') or run['deployment_sha256'] != sha(directory / 'deployment.json'):
         raise ValueError('run binding differs')
     request = attempt['request']
-    if any(request[k] != v for k, v in {'model': 'p18-qwen-coder7b', 'temperature': 0,
-            'top_p': 1, 'max_tokens': 4096, 'seed': task['proposed_seed'], 'stream': False}.items()):
+    if 'sampling_guard_sha256' in run:
+        plan = read(directory / 'axes_plan.json')
+        sampling = guard.item_sampling(guard.plan_sampling(plan.get('sampling')), task, 'proposed_seed')
+    else:
+        sampling = {'temperature': 0, 'top_p': 1, 'max_tokens': 4096, 'seed': task['proposed_seed']}
+    if any(request[k] != v for k, v in dict(sampling, model='p18-qwen-coder7b', stream=False).items()):
         raise ValueError('decoding settings differ')
+    verify_record(run, saved, request)
     messages = [{'role': 'system', 'content': run['system']}, {'role': 'user', 'content': task['contract_A']}]
     if stage == 'B':
         original = read(raw / (task['baseline_group_id'] + '_A.json'))['response']['choices'][0]['message']['content']
@@ -123,7 +136,7 @@ def main():
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--prepare-only', action='store_true')
     args = parser.parse_args()
-    data = prepare(args.directory)
+    data = prepare(args.directory, for_generation=args.prepare_only)
     if args.prepare_only:
         print(json.dumps({'tasks': len(data['tasks']), 'future_calls': 100, 'new_model_calls': 0}))
         return

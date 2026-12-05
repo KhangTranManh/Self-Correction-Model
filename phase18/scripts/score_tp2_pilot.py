@@ -10,6 +10,7 @@ import sys
 from score_pilot_batch import IMAGE, score_task
 from prepare_pilot100 import dataset, canonical
 from cpu_sandbox import preflight
+from qwen_run_support import guard, verify_record
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -87,10 +88,17 @@ def main():
             if attempt['request']['messages'][1]['content'] != task['contract_A']:
                 raise ValueError('original task changed')
             request = attempt['request']
-            if (request['model'] != 'p18-qwen-coder7b' or request['temperature'] != 0
-                    or request['top_p'] != 1 or request['max_tokens'] != 2048
-                    or request['seed'] != 180000 + index or request['stream'] is not False):
+            if 'sampling_guard_sha256' in run:
+                plan_task = plan['tasks'][index]
+                if plan_task['task_id'] != task['task_id']:
+                    raise ValueError('prompt plan order changed')
+                sampling = guard.item_sampling(guard.plan_sampling(plan.get('sampling')), plan_task)
+            else:
+                sampling = {'temperature': 0, 'top_p': 1, 'max_tokens': 2048, 'seed': 180000 + index}
+            if (request['model'] != 'p18-qwen-coder7b' or request['stream'] is not False
+                    or any(request[k] != v for k, v in sampling.items())):
                 raise ValueError('generation settings changed')
+            verify_record(run, saved, request)
             if stage == 'A' and len(request['messages']) != 2:
                 raise ValueError('unexpected baseline context')
             if stage == 'B':

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import paramiko
 from deploy_gpu_vps import PinnedKey
+from qwen_run_support import check_vllm_generation_config, upload_qwen_files
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / 'outputs/phase18/scope_temp_v1'
@@ -23,7 +24,8 @@ for i in $(seq 1 120); do curl -sf http://127.0.0.1:18018/health > /dev/null && 
 curl -sf http://127.0.0.1:18018/health > /dev/null || {{ echo unhealthy > DRIVER_DONE; exit 1; }}
 docker run --rm --network host -e HF_HUB_OFFLINE=1 --mount type=bind,src={v2}/model,dst=/model,readonly \\
   --mount type=bind,src={v2},dst=/v2,readonly --mount type=bind,src={r},dst=/work --entrypoint python3 {img} \\
-  /work/penalty_probe.py --plan /v2/axes_plan_v2.json --raw /v2/raw --out /work/penalty_probe.json > probe.log 2>&1
+  /work/penalty_probe.py --plan /v2/axes_plan_v2.json --raw /v2/raw --sampling-config /work/qwen_sampling.json \\
+  --out /work/penalty_probe.json > probe.log 2>&1
 for t in {plans}; do python3 -u {r}/run_axes_v2.py --root {r}/$t > {r}/$t/run.log 2>&1 < /dev/null; done
 echo done > DRIVER_DONE
 '''
@@ -56,14 +58,13 @@ def main():
                 raise ValueError('remote root exists; never relaunch')
             if run(client, 'docker ps -q | wc -l')[1].strip() != '0':
                 raise RuntimeError('another container is running')
+            check_vllm_generation_config(client, CONTAINER)
             sftp.mkdir(REMOTE, mode=0o700)
             for name in PLANS:
                 sftp.mkdir(REMOTE + '/' + name)
                 sftp.put(str(LOCAL / 'plans' / name / 'axes_plan_v2.json'), '%s/%s/axes_plan_v2.json' % (REMOTE, name))
                 run(client, 'cp %s/deployment.json %s/%s/deployment.json' % (V2, REMOTE, name))
-            for path in ('phase18/deployment/run_axes_v2.py', 'phase18/deployment/penalty_probe.py',
-                         'phase18/deployment/layer_scope_v1.py'):
-                sftp.put(str(ROOT / path), REMOTE + '/' + Path(path).name)
+            upload_qwen_files(sftp, REMOTE, 'run_axes_v2.py', 'penalty_probe.py', 'layer_scope_v1.py', profiles=True)
             with sftp.open(REMOTE + '/driver.sh', 'w') as stream:
                 stream.write(DRIVER.format(r=REMOTE, v2=V2, c=CONTAINER, img=image, plans=' '.join(PLANS)))
             print(run(client, 'nohup bash %s/driver.sh > %s/driver.log 2>&1 < /dev/null & echo started' % (REMOTE, REMOTE))[1])

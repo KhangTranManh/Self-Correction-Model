@@ -2,6 +2,7 @@
 
 import json
 import math
+from pathlib import Path
 import urllib.request
 
 
@@ -9,6 +10,7 @@ REQUIRED = ('temperature', 'top_p', 'top_k', 'repetition_penalty', 'max_tokens',
 OPTIONAL = ('min_p', 'presence_penalty', 'frequency_penalty')
 REPORTED = ('sampling_params', 'sampling_parameters', 'effective_sampling_params',
             'effective_sampling', 'sampling')
+PROFILES = Path(__file__).resolve().parent.parent / 'configs/qwen_sampling.json'
 
 
 def finite_number(value):
@@ -61,6 +63,13 @@ def plan_sampling(values):
     if sampling.keys() != values.keys():
         raise ValueError('unrecognized sampling fields: ' + ', '.join(sorted(values.keys() - sampling.keys())))
     return sampling
+
+
+def profile(name, config=PROFILES, *, variant=None):
+    values = json.loads(config.read_text(encoding='utf-8'))[name]
+    if variant is not None:
+        values = values[variant]
+    return plan_sampling(values)
 
 
 def item_sampling(shared, item, seed_key='seed'):

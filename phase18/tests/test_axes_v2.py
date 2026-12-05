@@ -2,15 +2,15 @@
 
 The sandbox test needs the local pinned Docker CPU image; it is skipped when Docker is absent.
 """
-import http.server
+import io
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
-import threading
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / 'scripts'))
@@ -99,56 +99,41 @@ class CanonicalSandboxTests(unittest.TestCase):
                     self.assertFalse(score_axes_v2.typed_equal(row['value'], case['B']))
 
 
-class FakeModel(http.server.BaseHTTPRequestHandler):
-    requests = []
-
-    def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-        FakeModel.requests.append(body)
-        reply = json.dumps({'id': 'x', 'model': 'm', 'choices': [{'finish_reason': 'stop',
-                            'message': {'role': 'assistant', 'content': '{"solution.py":"x=%d"}' % body['seed']}}]})
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json')
-        self.end_headers()
-        self.wfile.write(reply.encode())
-
-    def log_message(self, *args):
-        pass
-
-
 class RunnerTests(unittest.TestCase):
     def test_dispatch_once_dependency_and_abandoned_attempts(self):
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), FakeModel)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        def reply(request, timeout):
+            body = json.loads(request.data)
+            response = {'id': 'x', 'model': 'm', 'choices': [{'finish_reason': 'stop',
+                        'message': {'role': 'assistant', 'content': '{"solution.py":"x=%d"}' % body['seed']}}]}
+            return io.BytesIO(json.dumps(response).encode())
+
         base = [{'role': 'system', 'content': 's'}, {'role': 'user', 'content': 'A'}]
-        plan = {'model': 'm', 'sampling': {'temperature': 0.7, 'top_p': 0.95, 'max_tokens': 64},
+        plan = {'model': 'm', 'sampling': {'temperature': 0.7, 'top_p': 0.95, 'max_tokens': 64,
+                                         'top_k': -1, 'repetition_penalty': 1.0},
                 'budget': {'max_model_calls': 10, 'max_wall_seconds': 600}, 'concurrency': 2,
                 'request_timeout_seconds': 10, 'max_response_bytes': 4096,
-                'endpoint': 'http://127.0.0.1:%d/v1/chat/completions' % server.server_port,
+                'endpoint': 'http://model.invalid/v1/chat/completions',
                 'items': [{'key': 'a0', 'seed': 1, 'messages': base},
                           {'key': 'g0', 'seed': 2, 'messages': base},
                           {'key': 'lost', 'seed': 3, 'messages': base},
                           {'key': 'b0', 'seed': 4, 'depends_on': 'a0', 'b_user': 'B'}]}
-        try:
-            with tempfile.TemporaryDirectory() as temporary:
-                root = Path(temporary)
-                (root / 'axes_plan_v2.json').write_text(json.dumps(plan))
-                (root / 'deployment.json').write_text('{}')
-                (root / 'raw').mkdir()
-                (root / 'raw/lost.attempt.json').write_text('{}')  # dispatched earlier, result lost
-                run_axes_v2.Runner(root).run()
-                self.assertFalse((root / 'raw/completed.json').exists())
-                self.assertFalse((root / 'raw/lost.json').exists())
-                b = json.loads((root / 'raw/b0.attempt.json').read_text())['request']
-                self.assertEqual(b['messages'][2], {'role': 'assistant', 'content': '{"solution.py":"x=1"}'})
-                self.assertEqual(b['messages'][3], {'role': 'user', 'content': 'B'})
-                self.assertEqual(len(FakeModel.requests), 3)
-                session = json.loads(next((root / 'raw').glob('session_*.json')).read_text())
-                self.assertEqual(session['outcomes'], {'done': 3, 'abandoned': 1})
-                run_axes_v2.Runner(root).run()  # a rerun never re-sends anything
-                self.assertEqual(len(FakeModel.requests), 3)
-        finally:
-            server.shutdown()
+        with tempfile.TemporaryDirectory() as temporary, patch('urllib.request.urlopen', side_effect=reply) as http:
+            root = Path(temporary)
+            (root / 'axes_plan_v2.json').write_text(json.dumps(plan))
+            (root / 'deployment.json').write_text('{}')
+            run_axes_v2.Runner(root)
+            (root / 'raw/lost.attempt.json').write_text('{}')  # dispatched earlier, result lost
+            run_axes_v2.Runner(root).run()
+            self.assertFalse((root / 'raw/completed.json').exists())
+            self.assertFalse((root / 'raw/lost.json').exists())
+            b = json.loads((root / 'raw/b0.attempt.json').read_text())['request']
+            self.assertEqual(b['messages'][2], {'role': 'assistant', 'content': '{"solution.py":"x=1"}'})
+            self.assertEqual(b['messages'][3], {'role': 'user', 'content': 'B'})
+            self.assertEqual(http.call_count, 3)
+            session = json.loads(next((root / 'raw').glob('session_*.json')).read_text())
+            self.assertEqual(session['outcomes'], {'done': 3, 'abandoned': 1})
+            run_axes_v2.Runner(root).run()  # a rerun never re-sends anything
+            self.assertEqual(http.call_count, 3)
 
 
 class AggregateTests(unittest.TestCase):

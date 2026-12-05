@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import threading
 import time
-import urllib.request
+import sampling_guard as guard
 
 
 def sha(path):
@@ -28,6 +28,9 @@ class Runner:
     def __init__(self, root):
         self.root = root
         self.plan = json.loads((root / 'axes_plan_v2.json').read_text(encoding='utf-8'))
+        self.sampling = guard.plan_sampling(self.plan.get('sampling'))
+        for item in self.plan['items']:
+            guard.item_sampling(self.sampling, item)
         self.out = root / 'raw'
         self.out.mkdir(exist_ok=True)
         self.lock = threading.Lock()
@@ -35,10 +38,17 @@ class Runner:
         self.stop = None
         self.started = time.monotonic()
         manifest = self.out / 'run_manifest.json'
-        if not manifest.exists():
-            write(manifest, {'schema_version': 'p18_axes_v2_run', 'plan_sha256': sha(root / 'axes_plan_v2.json'),
-                'runner_sha256': sha(Path(__file__)), 'deployment_sha256': sha(root / 'deployment.json'),
-                'test_feedback_visible': False, 'training_performed': False})
+        expected = {'schema_version': 'p18_axes_v2_run', 'plan_sha256': sha(root / 'axes_plan_v2.json'),
+                    'runner_sha256': sha(Path(__file__)), 'deployment_sha256': sha(root / 'deployment.json'),
+                    'sampling_guard_sha256': sha(Path(guard.__file__)),
+                    'test_feedback_visible': False, 'training_performed': False}
+        if manifest.exists():
+            if json.loads(manifest.read_text(encoding='utf-8')) != expected:
+                raise ValueError('existing run manifest differs; use a fresh run directory')
+        else:
+            if any(self.out.iterdir()):
+                raise ValueError('raw directory contains records without a run manifest')
+            write(manifest, expected)
         self.manifest_sha = sha(manifest)
         self.previous = len(list(self.out.glob('*.attempt.json')))
 
@@ -58,6 +68,7 @@ class Runner:
             return 'done'
         if attempt.exists():
             return 'abandoned'
+        sampling = guard.item_sampling(self.sampling, item)
         with self.lock:
             if self.stop:
                 return 'skipped'
@@ -69,18 +80,12 @@ class Runner:
                 self.stop = 'wall budget exhausted'
                 return 'skipped'
             self.calls += 1
-        payload = dict(self.plan['sampling'], model=self.plan['model'], messages=self.messages(item),
-                       seed=item['seed'], stream=False, n=1)
+        payload = dict(sampling, model=self.plan['model'], messages=self.messages(item), stream=False, n=1)
+        request, sent = guard.completion_request(self.plan['endpoint'], payload)
         write(attempt, {'request': payload, 'maximum_dispatches': 1, 'run_manifest_sha256': self.manifest_sha})
-        request = urllib.request.Request(self.plan['endpoint'], data=json.dumps(payload).encode(),
-                                         headers={'Content-Type': 'application/json'})
         t0 = time.monotonic()
         try:
-            with urllib.request.urlopen(request, timeout=self.plan['request_timeout_seconds']) as response:
-                raw = response.read(self.plan['max_response_bytes'] + 1)
-            if len(raw) > self.plan['max_response_bytes']:
-                raise ValueError('completion byte limit')
-            body = json.loads(raw)
+            body = guard.read_completion(request, self.plan['request_timeout_seconds'], self.plan['max_response_bytes'])
             if body.get('model') != self.plan['model'] or len(body.get('choices', [])) != 1:
                 raise ValueError('unexpected model response')
         except Exception as error:
@@ -88,7 +93,7 @@ class Runner:
                 self.stop = self.stop or '%s: %s (%s)' % (key, type(error).__name__, error)
             return 'failed'
         write(result, {'key': key, 'attempt_sha256': sha(attempt), 'wall_seconds': time.monotonic() - t0,
-                       'response': body})
+                       'response': body, **guard.sampling_record(sent, body)})
         print(json.dumps({'key': key, 'session_calls': self.calls,
                           'finish_reason': body['choices'][0]['finish_reason']}), flush=True)
         return 'done'

@@ -8,6 +8,7 @@ import random
 
 from axes_sandbox import IMAGE, evaluate, extract, typed_equal
 from prepare_axes_v2 import dataset, digest
+from qwen_run_support import guard, verify_record
 
 ROOT = Path(__file__).resolve().parents[2]
 PREPARED = ROOT / 'outputs/phase18/axes_v2'
@@ -42,13 +43,20 @@ def verify(item, plan, plan_items, raw):
     attempt = read(attempt_path)
     if saved['attempt_sha256'] != sha(attempt_path):
         raise ValueError('attempt provenance changed: ' + item['key'])
-    if attempt['run_manifest_sha256'] != sha(raw / 'run_manifest.json'):
+    manifest = raw / 'run_manifest.json'
+    if attempt['run_manifest_sha256'] != sha(manifest):
         raise ValueError('run manifest changed')
+    run = read(manifest)
     request = attempt['request']
-    wanted = dict(plan['sampling'], model=plan['model'], seed=item['seed'], stream=False, n=1,
+    if 'sampling_guard_sha256' in run:
+        sampling = guard.item_sampling(guard.plan_sampling(plan.get('sampling')), item)
+    else:
+        sampling = dict(plan['sampling'], seed=item['seed'])
+    wanted = dict(sampling, model=plan['model'], stream=False, n=1,
                   messages=expected_messages(item, plan_items, raw))
     if request != wanted:
         raise ValueError('request differs from frozen plan: ' + item['key'])
+    verify_record(run, saved, request)
     response = saved['response']
     if response['model'] != plan['model'] or len(response['choices']) != 1:
         raise ValueError('unexpected completion')
@@ -151,12 +159,15 @@ def aggregate(assessments):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--prepared', type=Path, default=PREPARED)
+    parser.add_argument('--run', type=Path, default=RUN)
     args = parser.parse_args()
-    data, plan = dataset()
-    if read(PREPARED / 'coordinator/contracts_v2.json') != data or read(PREPARED / 'axes_plan_v2.json') != plan:
+    raw = args.run / 'raw'
+    run = read(raw / 'run_manifest.json')
+    data, plan = dataset(legacy='sampling_guard_sha256' not in run)
+    if read(args.prepared / 'coordinator/contracts_v2.json') != data or read(args.prepared / 'axes_plan_v2.json') != plan:
         raise ValueError('frozen v2 preparation differs from source')
-    raw = RUN / 'raw'
-    if read(raw / 'run_manifest.json')['plan_sha256'] != sha(PREPARED / 'axes_plan_v2.json'):
+    if run['plan_sha256'] != sha(args.prepared / 'axes_plan_v2.json'):
         raise ValueError('run used a different plan file')
     from cpu_sandbox import preflight
     if not preflight(IMAGE)['passed']:
@@ -167,7 +178,7 @@ def main():
         groups.setdefault(t['baseline_group_id'], t)
     plan_items = {i['key']: i for i in plan['items']}
     present = [i for i in plan['items'] if (raw / (i['key'] + '.json')).exists()]
-    out = RUN / 'assessments'
+    out = args.run / 'assessments'
 
     def one(item):
         path = out / (item['key'] + '.json')
@@ -184,7 +195,7 @@ def main():
     summary = {'schema_version': 'p18_axes_v2_summary', 'planned_items': len(plan['items']),
                'scored_items': len(assessments), 'missing_items': len(plan['items']) - len(assessments),
                'rows': aggregate(assessments), 'new_model_calls': 0, 'gpu_used': False}
-    target = RUN / 'summary_v2.json'
+    target = args.run / 'summary_v2.json'
     if target.exists():
         raise ValueError('summary exists; inspect before replacing')
     write_new(target, summary)

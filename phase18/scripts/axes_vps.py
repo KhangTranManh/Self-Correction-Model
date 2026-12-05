@@ -7,6 +7,7 @@ import shlex
 import time
 import paramiko
 from deploy_gpu_vps import PinnedKey
+from qwen_run_support import check_vllm_generation_config, upload_qwen_files
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -59,7 +60,10 @@ def main():
             print(stderr.read().decode())
         else:
             if args.action == 'run':
-                for name in ('axes_plan.json', 'run_axes.py'):
+                with sftp.open(remote + '/deployment.json') as stream:
+                    deployment = json.load(stream)
+                check_vllm_generation_config(client, deployment['container_id'])
+                for name in ('axes_plan.json', 'run_axes.py', 'sampling_guard.py'):
                     try:
                         sftp.stat(remote + '/' + name)
                     except FileNotFoundError:
@@ -67,7 +71,7 @@ def main():
                     else:
                         raise ValueError('run exists; use recover')
                 sftp.put(str(out / 'axes_plan.json'), remote + '/axes_plan.json')
-                sftp.put(str(ROOT / 'phase18/deployment/run_axes.py'), remote + '/run_axes.py')
+                upload_qwen_files(sftp, remote, 'run_axes.py')
                 # Detached, one bounded runner; connection loss never triggers new model calls.
                 launch = 'nohup python3 -u ' + remote + '/run_axes.py --root ' + remote + ' > ' + remote + '/run.log 2>&1 < /dev/null & echo $!'
                 _, stdout, stderr = client.exec_command(launch, timeout=20)

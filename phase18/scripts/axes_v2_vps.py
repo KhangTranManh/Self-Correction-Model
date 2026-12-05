@@ -11,6 +11,7 @@ import time
 
 import paramiko
 from deploy_gpu_vps import PinnedKey
+from qwen_run_support import check_vllm_generation_config, upload_qwen_files
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'phase18/configs/axes_v2_gpu.json'
@@ -35,8 +36,8 @@ def exists(sftp, path):
         return False
 
 
-def monitor(sftp, remote, deadline_seconds):
-    results = OUT / 'raw'
+def monitor(sftp, remote, output, deadline_seconds):
+    results = output / 'raw'
     results.mkdir(parents=True, exist_ok=True)
     deadline = time.monotonic() + deadline_seconds
     while time.monotonic() < deadline:
@@ -62,10 +63,13 @@ def main():
     parser.add_argument('--host', required=True)
     parser.add_argument('--fingerprint', required=True)
     parser.add_argument('--action', choices=['bootstrap', 'run', 'monitor', 'status', 'stop'], required=True)
+    parser.add_argument('--prepared', type=Path, default=PREPARED)
+    parser.add_argument('--output', type=Path, default=OUT)
     args = parser.parse_args()
     config = json.loads(CONFIG.read_text(encoding='utf-8'))
     remote = config['runtime']['remote_root']
-    OUT.mkdir(parents=True, exist_ok=True)
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(PinnedKey(args.fingerprint))
     password = getpass.getpass('GPU VPS password: ')
@@ -82,8 +86,8 @@ def main():
             sftp.put(str(ROOT / 'phase18/deployment/bootstrap_axes_v2.py'), remote + '/bootstrap_axes_v2.py')
             code, errors = stream(client, 'python3 -u %s/bootstrap_axes_v2.py --root %s' % (remote, remote), 3900)
             for name in ('intent.json', 'deployment.json', 'model_files.json', 'image_pull.log', 'model_download.log'):
-                if exists(sftp, remote + '/' + name) and not (OUT / name).exists():
-                    sftp.get(remote + '/' + name, str(OUT / name))
+                if exists(sftp, remote + '/' + name) and not (output / name).exists():
+                    sftp.get(remote + '/' + name, str(output / name))
             if errors:
                 print(errors[-4000:], flush=True)
             if code:
@@ -91,21 +95,24 @@ def main():
         elif args.action == 'run':
             if exists(sftp, remote + '/axes_plan_v2.json') or exists(sftp, remote + '/raw'):
                 raise ValueError('run already started; use --action monitor')
-            sftp.put(str(PREPARED / 'axes_plan_v2.json'), remote + '/axes_plan_v2.json')
-            sftp.put(str(ROOT / 'phase18/deployment/run_axes_v2.py'), remote + '/run_axes_v2.py')
+            with sftp.open(remote + '/deployment.json') as stream:
+                deployment = json.load(stream)
+            check_vllm_generation_config(client, deployment['container_id'])
+            sftp.put(str(args.prepared / 'axes_plan_v2.json'), remote + '/axes_plan_v2.json')
+            upload_qwen_files(sftp, remote, 'run_axes_v2.py')
             launch = ('nohup python3 -u {r}/run_axes_v2.py --root {r} > {r}/run.log 2>&1 < /dev/null & echo $!'
                       .format(r=remote))
             _, stdout, _ = client.exec_command(launch, timeout=20)
             pid = stdout.read().decode().strip()
             if not pid.isdigit():
                 raise ValueError('runner PID unavailable')
-            with (OUT / 'start_receipt.json').open('x', encoding='utf-8') as handle:
+            with (output / 'start_receipt.json').open('x', encoding='utf-8') as handle:
                 json.dump({'remote_pid': int(pid), 'max_model_calls': config['budget']['max_model_calls'],
                            'automatic_retry': False}, handle)
             print('Bounded run started', flush=True)
-            monitor(sftp, remote, config['budget']['max_wall_seconds'] + 600)
+            monitor(sftp, remote, output, config['budget']['max_wall_seconds'] + 600)
         elif args.action == 'monitor':
-            monitor(sftp, remote, config['budget']['max_wall_seconds'] + 600)
+            monitor(sftp, remote, output, config['budget']['max_wall_seconds'] + 600)
         elif args.action == 'status':
             command = ("nvidia-smi --query-gpu=index,name,memory.used,memory.free --format=csv,noheader; "
                        "docker ps -a --format '{{.Names}} {{.Status}}'; tail -n 5 %s/run.log 2>/dev/null" % remote)
