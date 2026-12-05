@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import time
 
-from axes_sandbox import IMAGE, evaluate, extract, typed_equal
+from axes_sandbox import EXTRACTOR_VERSION, IMAGE, evaluate, extract, typed_equal
 from prepare_difficulty_axes import dataset, digest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -132,6 +132,9 @@ def main():
     if not isolation['passed']:
         raise ValueError('sandbox preflight failed')
     end = time.monotonic() + 4200
+    provenance = {'evaluator_sha256': sha(Path(__file__)),
+                  'sandbox_sha256': sha(Path(__file__).with_name('axes_sandbox.py')),
+                  'extractor_version': EXTRACTOR_VERSION}
     for index, task in enumerate(data['tasks']):
         path = args.directory / 'assessments' / (task['task_id'] + '.json')
         if path.exists():
@@ -140,6 +143,8 @@ def main():
             checksum = body.pop('assessment_sha256')
             if digest(body) != checksum or saved['task_sha256'] != task['task_sha256']:
                 raise ValueError('invalid checkpoint')
+            if any(saved.get(field) != value for field, value in provenance.items()):
+                raise ValueError(task['task_id'] + ': stale assessment; use a separate assessment directory')
             continue
         required = [args.directory / 'raw' / (task['baseline_group_id'] + '_A.json'),
                     args.directory / 'raw' / (task['task_id'] + '_B.json')]
@@ -149,8 +154,7 @@ def main():
             time.sleep(3)
         result = {'task_id': task['task_id'], 'axis': task['axis'], 'level': task['level'],
             'baseline_group_id': task['baseline_group_id'], 'task_sha256': task['task_sha256'],
-            'manifest_sha256': data['manifest_sha256'], 'evaluator_sha256': sha(Path(__file__)),
-            'sandbox_sha256': sha(Path(__file__).with_name('axes_sandbox.py')), 'isolation': isolation,
+            'manifest_sha256': data['manifest_sha256'], **provenance, 'isolation': isolation,
             'A': score(args.directory, task, 'A'), 'B': score(args.directory, task, 'B'),
             'new_model_calls': 0, 'gpu_used': False}
         result['assessment_sha256'] = digest(result)

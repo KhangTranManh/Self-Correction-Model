@@ -1,17 +1,20 @@
 """Evaluate multiple Python modules only inside the pinned CPU container."""
 import ast
+import io
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
+import tokenize
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'phase17/scripts'))
 from cpu_sandbox import command
 
 IMAGE = 'sha256:ecc56b2fc3d60f568616d658c95125ec793a9ee6a9a2d5e20a87085e35cbed58'
+EXTRACTOR_VERSION = 'axes_fences_v1'
 CHILD = r'''
 import copy, importlib, json, resource, sys
 resource.setrlimit(resource.RLIMIT_CPU, (4,4))
@@ -107,6 +110,22 @@ def parse_file_map(payload, required_files):
     return value
 
 
+def reject_inner_fences(source, python=False):
+    positions = [(line_number, match.end()) for line_number, line in enumerate(source.split('\n'), 1)
+                 if (match := re.match(r'[ \t]*(?=`{3})', line))]
+    if not positions:
+        return
+    if python:
+        try:
+            strings = [(token.start, token.end) for token in tokenize.generate_tokens(io.StringIO(source).readline)
+                       if tokenize.tok_name[token.type] in ('STRING', 'FSTRING_MIDDLE', 'TSTRING_MIDDLE')]
+        except (SyntaxError, tokenize.TokenError, RecursionError):
+            strings = []
+        if all(any(start <= position < end for start, end in strings) for position in positions):
+            return
+    raise ValueError('multiple completion fences')
+
+
 def extract(text, required_files):
     """Accept the original format or one unambiguous, complete Markdown fence."""
     if not isinstance(text, str):
@@ -120,12 +139,14 @@ def extract(text, required_files):
             raise
         language, source = fence.groups()
         if language is None or language.lower() == 'json':
-            return parse_file_map(source, required_files), 'single_json_fence_removed'
+            reject_inner_fences(source)
+            return parse_file_map(source, required_files), 'standalone_json_fence_removed'
         if not isinstance(required_files, dict) or len(required_files) != 1:
             raise
         filename, entrypoints = next(iter(required_files.items()))
         if not re.fullmatch(r'[a-z][a-z0-9_]*\.py', filename):
             raise
+        reject_inner_fences(source, python=True)
         try:
             module = ast.parse(source, filename=filename)
         except (SyntaxError, ValueError, RecursionError):
