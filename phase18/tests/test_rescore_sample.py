@@ -136,6 +136,17 @@ class MainTests(unittest.TestCase):
             self.assertFalse(written['passed'])
             self.assertIn('sandbox not ready', written['error'])
 
+    def test_any_exception_still_writes_report(self):
+        for failure in (FileNotFoundError('raw/run_manifest.json'), KeyError('plan_sha256')):
+            with tempfile.TemporaryDirectory() as temporary:
+                fixture = self.fixture(temporary, ['i1', 'i2', 'i3'])
+                report = Path(temporary) / 'report.json'
+                with mock.patch.object(rescore, 'run_check', side_effect=failure):
+                    self.assertEqual(fixture.main(report), 1)
+                written = json.loads(report.read_text(encoding='utf-8'))
+                self.assertFalse(written['passed'])
+                self.assertTrue(written['error'].startswith(type(failure).__name__ + ': '))
+
     def test_report_inside_run_dir_is_refused_and_nothing_written(self):
         with tempfile.TemporaryDirectory() as temporary:
             fixture = self.fixture(temporary, ['i1', 'i2', 'i3'])

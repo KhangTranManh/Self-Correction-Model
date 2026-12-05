@@ -155,8 +155,8 @@ def main(argv=None):
               'new_model_calls': 0, 'gpu_used': False}
     try:
         report.update(run_check(args))
-    except ValueError as failure:
-        report.update({'passed': False, 'error': str(failure)})
+    except Exception as failure:  # noqa: BLE001 - any failure must still leave a report
+        report.update({'passed': False, 'error': type(failure).__name__ + ': ' + str(failure)})
     write_report(args.report, report)
     print(json.dumps({k: report.get(k) for k in ('n', 'seed', 'passed', 'matched', 'mismatched',
                                                  'missing_assessments', 'error')}))

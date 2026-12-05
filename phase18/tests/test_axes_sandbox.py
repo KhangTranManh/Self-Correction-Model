@@ -5,28 +5,19 @@ Docker, or with no sandbox image at all, the three Docker tests are skipped with
 set P18_REQUIRE_SANDBOX=1 to make that a failure (use it when collecting acceptance evidence).
 A sandbox image whose ID differs from the pin is always a failure, never a skip.
 """
-import os
 import subprocess
 import sys
 from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from axes_sandbox import IMAGE, evaluate, extract, sandbox_status, typed_equal
-
-REQUIRE = os.environ.get('P18_REQUIRE_SANDBOX') == '1'
+from axes_sandbox import IMAGE, evaluate, extract, require_sandbox_for_tests, sandbox_status, typed_equal
 
 
 class AxesSandboxTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        status = sandbox_status()
-        if status['state'] == 'wrong_image':
-            raise RuntimeError(status['reason'])
-        if not status['ready']:
-            if REQUIRE:
-                raise RuntimeError('P18_REQUIRE_SANDBOX=1 but sandbox not ready: ' + status['reason'])
-            raise unittest.SkipTest(status['reason'])
+        require_sandbox_for_tests()
 
     def test_cross_file_import_and_mutation_detection(self):
         files = {'solution.py': 'from pricing import quote\ndef solve(v):\n return quote(v)\n',
@@ -127,6 +118,27 @@ class SandboxStatusTests(unittest.TestCase):
         self.assertEqual(status['state'], 'unavailable')
         self.assertIn('not loaded', status['reason'])
         self.assertEqual([c[1] for c in run.calls], ['version', 'image', 'images'])
+
+
+class SandboxGateTests(unittest.TestCase):
+    def status(self, state):
+        return {'state': state, 'ready': state == 'ready', 'reason': 'r-' + state}
+
+    def test_ready_returns(self):
+        self.assertEqual(require_sandbox_for_tests(self.status('ready'), {})['state'], 'ready')
+
+    def test_unavailable_skips(self):
+        with self.assertRaises(unittest.SkipTest):
+            require_sandbox_for_tests(self.status('unavailable'), {})
+
+    def test_unavailable_fails_when_required(self):
+        with self.assertRaises(RuntimeError):
+            require_sandbox_for_tests(self.status('unavailable'), {'P18_REQUIRE_SANDBOX': '1'})
+
+    def test_wrong_image_fails_even_without_require(self):
+        with self.assertRaisesRegex(RuntimeError, 'r-wrong_image'):
+            require_sandbox_for_tests(self.status('wrong_image'), {})
+
 
 if __name__ == '__main__':
     unittest.main()

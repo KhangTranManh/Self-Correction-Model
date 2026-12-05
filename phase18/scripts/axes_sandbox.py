@@ -85,6 +85,24 @@ def sandbox_status(image=IMAGE, run=subprocess.run):
                   'see phase18/docs/SANDBOX.md (docker load the saved image tar; do not rebuild)')
 
 
+def require_sandbox_for_tests(status=None, environ=None):
+    """Gate for Docker-backed tests: return on ready, skip on unavailable, fail on wrong_image.
+
+    unavailable becomes a failure too when P18_REQUIRE_SANDBOX=1 (acceptance evidence runs).
+    """
+    import os
+    import unittest
+    status = sandbox_status() if status is None else status
+    environ = os.environ if environ is None else environ
+    if status['state'] == 'ready':
+        return status
+    if status['state'] == 'wrong_image':
+        raise RuntimeError(status['reason'])
+    if environ.get('P18_REQUIRE_SANDBOX') == '1':
+        raise RuntimeError('P18_REQUIRE_SANDBOX=1 but sandbox not ready: ' + status['reason'])
+    raise unittest.SkipTest(status['reason'])
+
+
 def evaluate(files, cases):
     if not files or any(not re.fullmatch(r'[a-z][a-z0-9_]*\.py', name) for name in files):
         raise ValueError('unsafe module filename')
