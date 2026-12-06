@@ -65,8 +65,9 @@ def main():
     parser.add_argument('--action', choices=['bootstrap', 'run', 'monitor', 'status', 'stop'], required=True)
     parser.add_argument('--prepared', type=Path, default=PREPARED)
     parser.add_argument('--output', type=Path, default=OUT)
+    parser.add_argument('--config', type=Path, default=CONFIG, help='GPU config (e.g. configs/rerun_neutral_gpu.json)')
     args = parser.parse_args()
-    config = json.loads(CONFIG.read_text(encoding='utf-8'))
+    config = json.loads(args.config.read_text(encoding='utf-8'))
     remote = config['runtime']['remote_root']
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
@@ -82,7 +83,7 @@ def main():
             if exists(sftp, remote):
                 raise ValueError('remote root exists; inspect before repeating')
             sftp.mkdir(remote, mode=0o700)
-            sftp.put(str(CONFIG), remote + '/gpu_config.json')
+            sftp.put(str(args.config), remote + '/gpu_config.json')
             sftp.put(str(ROOT / 'phase18/deployment/bootstrap_axes_v2.py'), remote + '/bootstrap_axes_v2.py')
             code, errors = stream(client, 'python3 -u %s/bootstrap_axes_v2.py --root %s' % (remote, remote), 3900)
             for name in ('intent.json', 'deployment.json', 'model_files.json', 'image_pull.log', 'model_download.log'):
