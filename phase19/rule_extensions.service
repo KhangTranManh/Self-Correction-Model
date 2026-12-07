@@ -1,0 +1,18 @@
+[Unit]
+Description=Phase 19 rule experiments and report
+After=local-fs.target
+
+[Service]
+Type=simple
+RemainAfterExit=yes
+WorkingDirectory=/root/phase19-v4
+EnvironmentFile=-/root/phase19-v4/phase19-autopilot.env
+ExecStart=/bin/bash /root/phase19-v4/phase19/run_rule_extensions.sh $PHASE19_EXISTING_PID
+Restart=on-failure
+RestartSec=60
+RestartPreventExitStatus=2
+StandardOutput=append:/root/phase19-v4/phase19-autopilot.log
+StandardError=append:/root/phase19-v4/phase19-autopilot.log
+
+[Install]
+WantedBy=multi-user.target

@@ -112,6 +112,12 @@ are under `outputs/phase18/pilot100_v1/`. See [Phase 18](phase18/README.md) and
 [pilot results and limitations](phase18/docs/PILOT100_REPORT.md). No training
 or independent-family generalization result is claimed.
 
+## Phase 19 — Rule following and rule changes during pretraining
+
+Frozen Pythia and OLMo-2 checkpoints were tested on rules that agree with familiar knowledge, conflict with it, or describe neutral situations. On a reserve set, the zero-shot neutral-to-conflict gap was 19.3 points for Pythia 6.9B and 19.1 points for 12B. Both models followed neutral rules above 70% at later checkpoints.
+
+In the separate rule-switching test, an expired rule lowered final-checkpoint neutral accuracy by 33.6 points for 6.9B and 42.2 points for 12B relative to a prompt with the same token count and an unrelated note. The position and example controls show how the result depends on the presentation of the history. The results establish behavioral effects on the tested tasks. The training mechanism and its relationship to self-correction remain open. [Phase 19 README](phase19/README.md) · [Standalone results summary](phase19/results/phase19-summary.html)
+
 ## Data rules
 
 1. Correctness comes from a deterministic verifier, not an LLM judge.
@@ -132,6 +138,7 @@ AGI/
 ├── phase15/        # Closed development study of correction-driven updates
 ├── phase16/        # Closed discovery/verification study; transfer and update threshold unresolved
 ├── phase17/        # Verifier feedback versus blind retry; definition and remote setup
+├── phase19/        # Pretraining checkpoints, rule conflict, and contextual rule changes
 ├── instructionAI/  # Cross-phase architecture and data rules
 ├── serving/        # vLLM serving profiles and strategy client
 └── outputs/        # Generated outputs and adapters (gitignored; Phase 14 hidden states on F:\AGI_data)
