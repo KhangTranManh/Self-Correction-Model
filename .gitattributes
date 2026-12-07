@@ -14,3 +14,7 @@ phase1/data/problems/code.jsonl -text
 # Phase 17 manifests bind exact artifact bytes across Windows/Linux checkouts.
 phase17/** -text
 phase18/** -text
+
+# Phase 19 binds the locked protocol bytes across Windows and Linux.
+phase19/rule_extension_protocol.md text eol=lf
+phase19/switch_control_protocol.md text eol=lf

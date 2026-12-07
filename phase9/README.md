@@ -19,6 +19,10 @@ to check itself using only its own independent attempts.
   the time: the model knows *that* it may be wrong, not *which* answer is
   right.
 
+## Related follow-up in Phase 19
+
+Phase 9 separates a signal that an answer may be wrong from the ability to pick the right answer on GSM8K. Phase 19 studies a related question with frozen base checkpoints and explicit rules. It measures rule competence in a fresh context and the cost of following a change when an earlier rule is still visible. [Phase 19 README](../phase19/README.md) · [Phase 19 results summary](../phase19/results/phase19-summary.html)
+
 ## Documents and code
 
 - [Preregistration](docs/PREREGISTRATION.md) · [Run record](RUN_STATUS.md)
