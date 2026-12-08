@@ -64,6 +64,14 @@ The run used an A16 with the Phase 19 weight hash. Its protocol hash `18fa4dc9�
 
 Gate N is the literature check on memory and context heads, binding IDs and proactive interference. It must be finished before Round 3.
 
+## Interference tracing follow-up
+
+The v1.2 spec starts by testing what the old context contributes when rule execution is already strong. The I1 pilot scored 5,120 prompts on Colab. The initial matched conflict cost was 11.88 points, and the second neutral control gave 9.84 points, both below the 15-point G0 threshold. The separate I2 discovery run scored 4,096 prompts and measured an accuracy drop from 100% to 53.12% on tune under conflict. I2 held-out testing, inhibition (I8), and concept observations (I9) are pending. [Interference tracing plan](interference_tracing/README.md) · [Decision log](interference_tracing/decision_log.md)
+
+## Multi-Signal Conflict
+
+This separate v1.1 track starts with an audit of the saved I2 scores and a behavioral pilot crossing familiar expectations with old-rule conflict. The R0 single-rule probe reached 96.09% balanced accuracy on tune. The interrupted A4 pilot has 3,430 verified scores across seven of eight groups. The final group and the complete interaction estimate are pending. [Multi-Signal Conflict](multi_signal_conflict/README.md) · [Partial A4 records](multi_signal_conflict/results/a4-t4/partial-records.tar.gz)
+
 ## Round 1
 
 The analysis was locked before any Phase 20 score. [Round 1 protocol](protocol.md)
