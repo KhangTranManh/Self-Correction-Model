@@ -1,0 +1,156 @@
+
+[2026-12-08T14:01:30.697661+00:00] i1_filler
+
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]
+Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:03,  1.97it/s]
+Fetching 7 files:  29%|██▊       | 2/7 [00:41<02:00, 24.16s/it]
+Fetching 7 files: 100%|██████████| 7/7 [00:41<00:00,  5.89s/it]
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796738586.521826    1815 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796738586.592081    1815 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796738589.891300    1815 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796738589.891880    1815 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+Loading checkpoint shards:  50%|█████     | 1/2 [00:03<00:03,  3.08s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  1.99s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.15s/it]
+Scored 8/80 distinct prompts
+Scored 16/80 distinct prompts
+Scored 24/80 distinct prompts
+Scored 32/80 distinct prompts
+Scored 40/80 distinct prompts
+Scored 48/80 distinct prompts
+Scored 56/80 distinct prompts
+Scored 64/80 distinct prompts
+Scored 72/80 distinct prompts
+Scored 80/80 distinct prompts
+Saved out/i1/scores-i1-pair-01.json
+Scored 8/80 distinct prompts
+Scored 16/80 distinct prompts
+Scored 24/80 distinct prompts
+Scored 32/80 distinct prompts
+Scored 40/80 distinct prompts
+Scored 48/80 distinct prompts
+Scored 56/80 distinct prompts
+Scored 64/80 distinct prompts
+Scored 72/80 distinct prompts
+Scored 80/80 distinct prompts
+Saved out/i1/scores-i1-pair-02.json
+Scored 8/80 distinct prompts
+Scored 16/80 distinct prompts
+Scored 24/80 distinct prompts
+Scored 32/80 distinct prompts
+Scored 40/80 distinct prompts
+Scored 48/80 distinct prompts
+Scored 56/80 distinct prompts
+Scored 64/80 distinct prompts
+Scored 72/80 distinct prompts
+Scored 80/80 distinct prompts
+Saved out/i1/scores-i1-pair-03.json
+Scored 8/80 distinct prompts
+Scored 16/80 distinct prompts
+Scored 24/80 distinct prompts
+Scored 32/80 distinct prompts
+Scored 40/80 distinct prompts
+Scored 48/80 distinct prompts
+Scored 56/80 distinct prompts
+Scored 64/80 distinct prompts
+Scored 72/80 distinct prompts
+Scored 80/80 distinct prompts
+Saved out/i1/scores-i1-pair-04.json
+Scored 8/80 distinct prompts
+Scored 16/80 distinct prompts
+Scored 24/80 distinct prompts
+Scored 32/80 distinct prompts
+Scored 40/80 distinct prompts
+Scored 48/80 distinct prompts
+Scored 56/80 distinct prompts
+Scored 64/80 distinct prompts
+Scored 72/80 distinct prompts
+Scored 80/80 distinct prompts
+Saved out/i1/scores-i1-pair-05.json
+Scored 8/80 distinct prompts
+Scored 16/80 distinct prompts
+Scored 24/80 distinct prompts
+Scored 32/80 distinct prompts
+Scored 40/80 distinct prompts
+Scored 48/80 distinct prompts
+Scored 56/80 distinct prompts
+Scored 64/80 distinct prompts
+Scored 72/80 distinct prompts
+Scored 80/80 distinct prompts
+Saved out/i1/scores-i1-pair-06.json
+Scored 8/80 distinct prompts
+Scored 16/80 distinct prompts
+Scored 24/80 distinct prompts
+Scored 32/80 distinct prompts
+Scored 40/80 distinct prompts
+Scored 48/80 distinct prompts
+Scored 56/80 distinct prompts
+Scored 64/80 distinct prompts
+Scored 72/80 distinct prompts
+Scored 80/80 distinct prompts
+Saved out/i1/scores-i1-pair-07.json
+Scored 8/80 distinct prompts
+Scored 16/80 distinct prompts
+Scored 24/80 distinct prompts
+Scored 32/80 distinct prompts
+Scored 40/80 distinct prompts
+Scored 48/80 distinct prompts
+Scored 56/80 distinct prompts
+Scored 64/80 distinct prompts
+Scored 72/80 distinct prompts
+Scored 80/80 distinct prompts
+Saved out/i1/scores-i1-pair-08.json
+
+[2026-12-08T14:04:17.438540+00:00] i2_discovery
+
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 78085.45it/s]
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796738703.843034    2798 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796738703.912278    2798 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796738707.263038    2798 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796738707.263569    2798 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+Loading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.72s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.76s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.90s/it]
+Saved i2-1-1 with 128 rows and parity delta 0.00781
+Saved i2-1-2 with 128 rows and parity delta 0.01562
+Saved i2-1-3 with 128 rows and parity delta 0.01562
+Saved i2-1-4 with 128 rows and parity delta 0.01562
+Saved i2-1-5 with 128 rows and parity delta 0.01562
+Saved i2-1-6 with 128 rows and parity delta 0.01562
+Saved i2-1-7 with 128 rows and parity delta 0.01562
+Saved i2-1-8 with 128 rows and parity delta 0.01562
+Saved i2-4-1 with 128 rows and parity delta 0.01562
+Saved i2-4-2 with 128 rows and parity delta 0.01562
+Saved i2-4-3 with 128 rows and parity delta 0.01562
+Saved i2-4-4 with 128 rows and parity delta 0.00781
+Saved i2-4-5 with 128 rows and parity delta 0.01562
+Saved i2-4-6 with 128 rows and parity delta 0.01562
+Saved i2-4-7 with 128 rows and parity delta 0.01562
+Saved i2-4-8 with 128 rows and parity delta 0.01562
+Saved i2-5-1 with 128 rows and parity delta 0.00781
+Saved i2-5-2 with 128 rows and parity delta 0.01562
+Saved i2-5-3 with 128 rows and parity delta 0.01562
+Saved i2-5-4 with 128 rows and parity delta 0.01562
+Saved i2-5-5 with 128 rows and parity delta 0.01562
+Saved i2-5-6 with 128 rows and parity delta 0.01562
+Saved i2-5-7 with 128 rows and parity delta 0.01562
+Saved i2-5-8 with 128 rows and parity delta 0.01562
+Saved i2-7-1 with 128 rows and parity delta 0.01562
+Saved i2-7-2 with 128 rows and parity delta 0.01562
+Saved i2-7-3 with 128 rows and parity delta 0.01562
+Saved i2-7-4 with 128 rows and parity delta 0.01562
+Saved i2-7-5 with 128 rows and parity delta 0.01562
+Saved i2-7-6 with 128 rows and parity delta 0.01562
+Saved i2-7-7 with 128 rows and parity delta 0.00781
+Saved i2-7-8 with 128 rows and parity delta 0.01562

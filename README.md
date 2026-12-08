@@ -118,6 +118,20 @@ Frozen Pythia and OLMo-2 checkpoints were tested on rules that agree with famili
 
 In the separate rule-switching test, an expired rule lowered final-checkpoint neutral accuracy by 33.6 points for 6.9B and 42.2 points for 12B relative to a prompt with the same token count and an unrelated note. The position and example controls show how the result depends on the presentation of the history. The results establish behavioral effects on the tested tasks. The training mechanism and its relationship to self-correction remain open. [Phase 19 README](phase19/README.md) · [Standalone results summary](phase19/results/phase19-summary.html)
 
+## Phase 20 — Mechanisms of rule conflict (Pythia 6.9B, step 143k)
+
+Phase 20 moved from behavior to layer readouts and activation patching, using locked gates.
+
+**Two kinds of conflict.** An expired rule in context costs 33.1 points relative to an agreeing second rule (+30.9 to +35.2), and the agreeing rule itself costs nothing. A rule that contradicts stored knowledge costs 28.1 points, and 40.9 with a strong prior.
+
+**Rule selection.** The model does not use an explicit validity cue to choose between two rules. Accuracy is 50.0% when the rule in force comes first, and the behavioral gate of the conflict map failed. Under conflict it often cannot state the current mapping (55.5% versus 96.5%).
+
+**Patching.** The expired rule’s answer token (layers 6–9) and subject and condition tokens (layers 8–12) were sensitive to disruption. Leak-free noise controls gave similar recovery. The Round 1 gate passed at its threshold for parametric conflict. [Round 1 evidence](phase20/results/evidence-summary.md)
+
+**Interference tracing.** I1 measured conflict costs of 11.88 and 9.84 percentage points with two length-matched neutral controls, below the 15-point G0 threshold. In a separate I2 design, tune accuracy was 53.12% under conflict and 100% with matched neutral text. Held-out probe evaluation is pending. [Interference tracing](phase20/interference_tracing/README.md)
+
+**Multi-Signal Conflict.** The R0 audit recovered the single-rule answer with 96.09% balanced accuracy on tune. The first A4 pilot crosses a familiar or reversed current rule with earlier-rule conflict. Seven of eight score groups were saved and verified before Colab was shut down. The interaction estimate awaits the final group. [Multi-Signal Conflict](phase20/multi_signal_conflict/README.md) · [Phase 20 README](phase20/README.md)
+
 ## Data rules
 
 1. Correctness comes from a deterministic verifier, not an LLM judge.
@@ -139,6 +153,7 @@ AGI/
 ├── phase16/        # Closed discovery/verification study; transfer and update threshold unresolved
 ├── phase17/        # Verifier feedback versus blind retry; definition and remote setup
 ├── phase19/        # Pretraining checkpoints, rule conflict, and contextual rule changes
+├── phase20/        # Mechanisms of rule conflict: logit lens, activation patching, C0–C6 conflict map
 ├── instructionAI/  # Cross-phase architecture and data rules
 ├── serving/        # vLLM serving profiles and strategy client
 └── outputs/        # Generated outputs and adapters (gitignored; Phase 14 hidden states on F:\AGI_data)

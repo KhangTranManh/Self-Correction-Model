@@ -1,0 +1,19 @@
+# Multi-Signal Conflict v1.1 — A4 discovery lock
+
+Source DOCX SHA-256 `ed2529a716d6c793e2cea0886631b07365a4ff17f4bb5f924a2c95a5879986cc`. This behavioral pilot operationalizes MSC A1, A2, and A4. Its 40 familiar originals come from the Phase 19 discovery set. Confirmation requires new originals. The independence of I1 confirmation and the scope of I2, I4, I8, and I9 follow their own protocols.
+
+## Design and run
+
+Use frozen Pythia 6.9B step 143000, the pinned checkpoint and tokenizer, an NVIDIA L4, FP16, Transformers 4.57.1, and SDPA math. Score in scalar batches and audit the scorer against its independent scalar reference calls. Save both candidate logits, the decision, and the audit in a file per answer pair. Preserve all attempts and store the full run record locally before releasing Colab.
+
+Each original crosses two observations, two clause orders, two templates, and two current mappings. The familiar current mapping defines P=0 and its reverse defines P=1. Archive filler (S=0) and a conflicting old rule (S=1) give the 1,280 core prompts. Agreement, museum filler, fresh, and an oracle cue add 2,560 pair-matched prompts. Another 80 no-rule prompts estimate each original's prior under both observations. Retain all eight answer pairs and every measured prior, including values opposed to the familiar answer. Report prior probabilities per observation and mean prior by original in the fixed bands below 0.50, 0.50 to below 0.80, and at least 0.80. Bands are descriptive and never drive selection or weighting.
+
+Keep the current text and observation identical across arms at fixed P. Match both earlier lines across archive, museum, conflict, and agreement at the tokenizer level with independent padding, and check matching candidate positions in the two old-rule arms. Audit earlier candidate counts, all answer IDs and prompt lengths. For oracle, name the applicable current clause by displayed order. Include first and last current-clause, familiar expectation, and constant-candidate shortcuts. Different current mappings inherently change the gold answer within a situation. Report the association with a contextual mapping reversal, and estimate it across the balanced original clusters.
+
+## Estimates and gates
+
+Use the gold-minus-other logit margin. The sole primary contrast is `m11 − m10 − m01 + m00`, where the first index is P and the second is S. Use 10,000 cluster bootstrap draws, seed 20, stratified by answer pair, keeping all variants within each original. Use the percentile 95% interval. Report all cells, all answer pairs, and exclusions. A 95% interval across zero leaves additivity unresolved.
+
+The secondary family is A1 archive P0 − P1, A2 archive − conflict, agreement − conflict, and museum − fresh. Report paired 95% intervals and Holm-adjusted two-sided bootstrap sign probabilities. G-M0 requires fresh and oracle accuracy ≥80%, each with a lower 95% limit >50%, with tokenizer checks and balanced shortcuts. Report familiar-choice accuracy by P as well as pooled. A discovery interaction of at least 0.5 logit in absolute value with an interval excluding zero is a pilot signal when G-M0 passes. G-M1 also requires independent confirmation. G-M2 requires a valid positive-control probe and a held-out evaluation. Causality and preservation gates are outside this run.
+
+For planning, 40 balanced original clusters give an approximate normal 95% half-width of 0.31 logit at assumed original-level SD 1.0 (0.16 at SD 0.5, 0.46 at SD 1.5). At SD 1.0, approximate two-sided power to exclude zero is 89% for a true 0.5-logit effect. This is interval power. The point-estimate cutoff separately limits the chance of declaring an effect at the exact 0.5 boundary. Check observed between-original variability and power a fresh confirmation before opening it. Treat this pilot as discovery.

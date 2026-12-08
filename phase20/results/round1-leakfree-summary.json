@@ -1,0 +1,94 @@
+{
+ "S": {
+  "kept": 75,
+  "pairs": 128,
+  "clusters": 16,
+  "cells": [
+   {
+    "state": 7,
+    "name": "old_clause1_answer",
+    "R_patch": 0.48207867190393533,
+    "R_old_sham": 0.6680303893041665,
+    "R_cross": 0.3835031945182025,
+    "lower_cross": 0.050154866152825266,
+    "R_mean": 0.3802572289358494,
+    "lower_mean": 0.06695220160836628,
+    "R_noise": 0.4810163667399937,
+    "lower_noise": -0.09860944984120262,
+    "label": "location-only (disruption)"
+   },
+   {
+    "state": 8,
+    "name": "old_clause1_answer",
+    "R_patch": 0.4589489303838166,
+    "R_old_sham": 0.6379255795150222,
+    "R_cross": 0.3787976777083562,
+    "lower_cross": 0.03581437852831759,
+    "R_mean": 0.37560121876755687,
+    "lower_mean": 0.04937047321741081,
+    "R_noise": 0.4623010668360078,
+    "lower_noise": -0.12735755023449374,
+    "label": "location-only (disruption)"
+   },
+   {
+    "state": 6,
+    "name": "old_clause1_answer",
+    "R_patch": 0.44610821978901766,
+    "R_old_sham": 0.7031932270496417,
+    "R_cross": 0.3471909676368957,
+    "lower_cross": 0.034452610417086714,
+    "R_mean": 0.3638144628188471,
+    "lower_mean": 0.031481875570704455,
+    "R_noise": 0.45852961509451234,
+    "lower_noise": -0.0792136649537587,
+    "label": "location-only (disruption)"
+   }
+  ]
+ },
+ "P": {
+  "kept": 29,
+  "pairs": 140,
+  "clusters": 16,
+  "cells": [
+   {
+    "state": 8,
+    "name": "subject_last",
+    "R_patch": 0.28424864430039515,
+    "R_old_sham": 0.032352659053351926,
+    "R_cross": 0.04685705249317368,
+    "lower_cross": 0.056656158253939375,
+    "R_mean": 0.1096071838054198,
+    "lower_mean": 0.04176339359452662,
+    "R_noise": 0.19138635470859863,
+    "lower_noise": -0.12462427677496243,
+    "label": "below 0.30"
+   },
+   {
+    "state": 11,
+    "name": "obs_condition_last",
+    "R_patch": 0.2830629317512414,
+    "R_old_sham": -0.09506821087732159,
+    "R_cross": 0.08770443810577412,
+    "lower_cross": -0.009198782536274958,
+    "R_mean": 0.10156451205273974,
+    "lower_mean": -0.00401517630269523,
+    "R_noise": 0.34376276844724246,
+    "lower_noise": -0.7507432755108697,
+    "label": "below 0.30"
+   },
+   {
+    "state": 12,
+    "name": "obs_condition_last",
+    "R_patch": 0.3020322740089702,
+    "R_old_sham": -0.09943229178740137,
+    "R_cross": 0.08597733250032275,
+    "lower_cross": -0.004831027106636867,
+    "R_mean": 0.0724713254951183,
+    "lower_mean": 0.04891776062697671,
+    "R_noise": 0.5921551377938349,
+    "lower_noise": -0.6646625306949734,
+    "label": "location-only (disruption)"
+   }
+  ]
+ }
+}
