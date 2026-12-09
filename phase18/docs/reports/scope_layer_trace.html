@@ -159,6 +159,7 @@ td.num{text-align:right}
 <section>
   <h2>Một mẫu cụ thể: <code>scope_04 L2</code></h2>
   <p>Top-3 token theo logit lens ở các layer cuối. Mẫu này sinh ra lỗi dù layer cuối xếp <code>' ('</code> cao hơn; penalty đã đảo thứ tự.</p>
+  <p class="note">Các token như <code>"tó"</code>, <code>"这个职业"</code>, <code>" enthusi"</code> ở layer 17–20 không phải model "bịa" hay định viết ra. Logit lens chiếu trạng thái giữa chừng qua lớp output vốn chỉ được huấn luyện cho layer cuối, nên ở các layer giữa nó trả về vài token cố định. Cùng một token đứng đầu ở gần như mọi mẫu, bất kể ngữ cảnh: <code>"osos"</code> ở 41/50 mẫu tại layer 10, <code>"tó"</code> ở 37/50 tại layer 17, <code>"这个职业"</code> ở 40/50 tại layer 20. Phần trăm ở các layer này cũng không phải xác suất thật. Chỉ từ khoảng layer 21, lens mới đọc ra token có nghĩa.</p>
   <div class="tbl"><table id="ex"><thead><tr><th>Layer</th><th>Top 1</th><th>Top 2</th><th>Top 3</th></tr></thead><tbody></tbody></table></div>
 </section>
 

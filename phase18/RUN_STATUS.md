@@ -248,3 +248,40 @@ about the whole-layer effect. Attention mass does
 not imply effect (layer 20 head 14: 53% attention, -0.04). Knocking out the six top heads
 together lowers `' -('` from 21% to 11% and raises `' ('` from 71% to 85% in 30/30 samples;
 these heads were selected on the same samples, so this figure is in-sample.
+
+## Neutral-default rerun of the Qwen results (step 1 of docs/RERUN_NEUTRAL_PLAN.md)
+
+On 2026-12-06 the owner supplied another reinstalled Tokyo VPS (host key
+`gkiIv+wzBWQHOwxUH+Z6ARSxMgfGaE5Hr0M1YdT646U`). The pinned image and weights were deployed
+with `configs/rerun_neutral_gpu.json` (identical serving plus `--generation-config vllm`;
+all weight hashes matched). Step 0 passed: at the known decision prefix the server-default
+greedy token equals the explicit-1.0 token (`' ('`) and differs from 1.1 (`' -('`).
+The unchanged runners then made 800 (axes v2), 100 (axes v1) and 200 (TP2) calls; all
+completed, no retry. Scoring used the pinned sandbox on the VPS; one TP2 scoring attempt
+stopped on a sandbox `docker rm` timeout and was rerun from scratch (log kept).
+Results: `outputs/phase18/rerun_neutral_v1/`, `comparison_v1.json` (`scripts/compare_rerun_neutral.py`).
+
+| Set | Metric | Hidden penalty 1.1 | Neutral |
+|---|---|---|---|
+| Axes v2 given_A | B all-pass | 253/300 | 275/300 |
+| | changed / preserved cases | 2,743/3,150 · 8,849/9,425 | 2,916/3,150 · 9,152/9,425 |
+| | scope L1 / L2 all-pass | 17/25 · 4/25 | 24/25 · 17/25 |
+| | baseline complexity L2 all-pass | 15/25 | 11/25 |
+| Axes v2 self_A | A all-pass | 0/200 | 12/200 |
+| | A / B output-format failures | 62/200 · 92/300 | 8/200 · 12/300 |
+| Axes v1 (greedy) | B case passes, changed passes | 1,620/2,515 · 347/630 | 2,048/2,515 · 560/630 |
+| | A or B all-pass | 0 | 0 |
+| TP2 pilot (greedy) | A all-pass, B all-pass | 72 · 83 | 72 · 75 |
+| | B cases, lost previous passes | 1,190 · 0 | 1,178 · 4 |
+
+The hidden penalty mainly hurt multi-file JSON outputs (scope, self_A formatting) and greedy
+axes v1. It did not hurt everything: baseline complexity L2 and the single-function TP2
+pilot are somewhat better with it. Earlier conclusions should cite the neutral numbers.
+
+## Phase 18 closed
+
+On 2026-12-06 the owner closed Phase 18 to start a different approach. The serving container
+on the temporary VPS was stopped (GPUs idle); nothing else was left running. No training was
+performed at any point. Head ablation during generation and a larger self_A arm remain
+defined but not run. Final conclusions are in README.md. The neutral rerun used the original unguarded runners
+and the server flag; it is exploratory and not the protocol's B6, which closes unexecuted.
