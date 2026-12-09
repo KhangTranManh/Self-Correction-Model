@@ -1,0 +1,9 @@
+# Independent I1 neutral-context replication
+
+This lock addresses the R1 replication request in Multi-Signal Conflict v1.1. It uses 80 newly authored neutral originals across the eight answer pairs. The discovery originals, Phase 19 familiar cases and opened reserves, and the I2 probe situations are outside this cohort. No model scores select items. Freeze the full manifest before scoring.
+
+Keep the original I1 arms A–G and O, with museum F2 added to each matched variant. Cross both observations, mappings, clause orders, and wording templates. At fixed variant, F and F2 have identical earlier line lengths. Preserve the current rule and answer query. Audit both answer IDs, scope of the earlier text, and all paired token-length and candidate-position checks from the original design. The alternative formulations in C preserve the intended binary states for these synthetic contexts.
+
+The primary endpoint is the F2 − G gold-minus-alternative logit margin. An estimate of at least +0.5 logit with lower paired 95% limit above zero supports replication of the neutral-context advantage on new originals. F2 and G differ in both earlier context and length. Use 10,000 paired cluster bootstrap draws stratified by answer pair, seed 20, and report accuracy and logit margins. Secondary comparisons are F − G, F2 − F, F − A, F2 − A, and D − A with a correction across the five secondary comparisons for each metric. The original pilot's 15-point G0 cutoff remains fixed. Report a separate validity check on this independent sample using fresh and oracle accuracy ≥80% and F − A ≥15 points with a lower 95% limit above zero. The I1 behavior gate and the A4 factorial gate use separate data and endpoints.
+
+At 80 balanced original clusters, a normal approximation gives a 95% margin half-width of 0.22 logit at cluster SD 1.0. The exact uncertainty is estimated using the registered bootstrap. The threshold at effect size 0.5 is an additional decision criterion.

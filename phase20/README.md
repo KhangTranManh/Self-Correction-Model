@@ -1,94 +1,110 @@
-# Phase 20 — Mechanisms behind rule selection and rule execution
+# Phase 20 — Mechanisms of rule conflict
 
-Phase 19 measured rule following and rule switching at the behavioral level. Phase 20 asks whether choosing the rule in force can be controlled separately from carrying it out, and when in pretraining any such mechanism forms. The design document is *Phase 20 — Developmental Mechanistic Mapping of Behavior and Capability* (research protocol v2, December 8, 2026). Each round asks one question, locks its stopping gate before running, and opens only after the previous round passes.
+**Status: closed.** Phase 19 showed that pretrained models can follow neutral rules and struggle when an expired rule remains in context. Phase 20 tested where that interference affects behavior and model activations, and whether a targeted change can shift the answer. Most results use frozen Pythia 6.9B. [Closeout report](results/evidence-summary.md) · [Decision log](results/decision_log.md#phase-20-closeout)
 
-## Evidence at a glance (December 8, 2026)
+An expired conflicting rule and a familiar expectation both affect the answer, and their combined effect replicated on new situations. The head scan located distinct contributions at blocks 15, 18, and 20. Directly changing B18H21’s output could change the final answer. The tested three-head path had little effect, and reliable selection of the active rule remains unresolved.
 
-Pythia 6.9B, step 143,000. The full tables, intervals and caveats are in the [evidence summary](results/evidence-summary.md).
+## Round 1 and Conflict Map
 
-| Question | Result | Status |
+The C0–C6 tests measured both types of conflict on held-out prompts. C0 measures preference for the familiar answer. The other cells measure accuracy.
+
+| Condition | Result |
+| --- | ---: |
+| C0 · No rule | 77.5% familiar |
+| C1 · Rule agrees with familiar knowledge | 97.5% |
+| C2 · Rule conflicts with familiar knowledge | 69.4% |
+| C3 · Single neutral rule | 87.8% |
+| C4 · Two agreeing rules | 92.2% |
+| C5 · Two conflicting rules | 59.1% |
+| C6 · Cue names the active rule | 57.0% in AB order, 50.0% in BA order |
+
+Context conflict cost **33.1 percentage points** relative to agreement (95% CI 30.9 to 35.2). Familiar-knowledge conflict cost **28.1 points** (24.1 to 32.5), rising to **40.9 points** for strong priors. In Round 1, stating the current mapping without solving the task fell from **96.5%** with a matched note to **55.5%** with an expired rule. [Behavioral evidence](results/evidence-summary.md#2-behavior-what-each-kind-of-conflict-costs-conflict-map-held-out) · [Conflict Map](conflict_map/results/report.md)
+
+Round 1 also measured sensitivity to patching at the expired-answer token around states 6–9 and at subject or observation-condition tokens around states 8–12. The locked test passed at the 30% recovery threshold for parametric conflict and fell short for switching. The original switching sham contained the current answer in **64 of 128** held-out pairs. The later leak-free comparison found similar recovery under noise, supporting sensitivity to disruption at those positions. [Round 1](results/round1-report.md) · [Leak-free controls](results/round1-leakfree.md)
+
+## Interference Tracing and rule selection
+
+| Test | Coverage | Result |
 | --- | --- | --- |
-| Does an expired rule cost accuracy beyond the load of two sources? | C4 − C5 = +33.1 points (+30.9 to +35.2). A second agreeing rule does not hurt: C4 − C3 = +4.4 | Supported; replicates Phase 19 |
-| Does contradicting stored knowledge cost accuracy? | C1 − C2 = +28.1 points (+24.1 to +32.5); +40.9 with a strong prior | Supported |
-| Does the model use the validity cue to choose the rule? | C6 = 50.0% (49.5–50.6) when B comes first. Both cue settings are right in only 2.5–18.2% of cases | No; conflict-map gate failed |
-| Can it state the current rule under conflict? | Content query: 96.5% with T0+, 55.5% with T1 | Often not |
-| Where does the interference sit? | The expired rule's answer token (states 6–9) and the subject and condition tokens (8–12) | Located as a disruption, not a content-specific site |
-| Do P and S share a site? | Only P passed the Round 1 gate, at the threshold | Open |
+| I1 discovery | 5,120 prompts on 40 originals | Matched conflict cost 11.88 points |
+| I1 second neutral filler | 640 matched variants | Cost 9.84 points. Both I1 estimates fell below the 15-point gate. |
+| Independent I1 | 80 new originals, 11,520 prompts | Agreement improved accuracy by 6.17 points and margin by 0.624 logit over neutral. Conflict cost 9.77 points from neutral. |
+| Held-out I2 and free generation | 1,024 inputs in D1 | Neutral **87.50%**, agreement **85.16%**, conflict **55.47%**, with the same accuracy in free and fixed-candidate scoring. All free answers used a valid candidate. |
+| I2 representation and R3 scope | Held-out probes and 3,840 scope prompts | Neutral probe **72.27%** against an 80% threshold. Conflict probe **52.54%**. In R3, **5.00%** of pairs were correct under both validity assignments, with the oracle at **95.63%**. |
 
-## Starting point from Phase 19
+Format-only demonstrations changed accuracy by **−1.95 points** (95% CI −4.88 to +0.98). In the difficulty check, **89.69%** of two-step oracle responses matched a shortcut that uses the initial signal's index. That shortcut gives the correct label in the tested one- and three-step prompts. None of the five I9 state directions passed held-out validation. [Interference Tracing v1.2](interference_tracing/README.md) · [Held-out results and controls](multi_signal_conflict/results/vast-v1/report.md#representation-output-and-scope)
 
-| Final checkpoint | 6.9B | 12B |
-| --- | ---: | ---: |
-| T0+ (length-matched note) | 82.0% | 89.1% |
-| T1 (expired rule in the prompt) | 48.4% | 46.9% |
-| Switching cost T0+ − T1 | 33.6 points (25.0–43.0) | 42.2 points (35.2–50.8) |
-| T3c (explanation demonstration) | 75.0% | 97.7% |
+## Combined conflict and checkpoint results
 
-## Functions tested (F1–F8)
+A4 tested a familiar or reversed current rule crossed with an expired conflicting rule or an archive note. Positive interaction means the joint drop in the correct-minus-alternative margin was smaller than the sum of the separate drops. Each run scored 3,920 prompts on 40 originals.
 
-| Test | Design | Status |
-| --- | --- | --- |
-| F1 Knowledge retrieval | No rule; familiar versus neutral | Phase 19 prompts, used in Round 1 |
-| F2 Rule representation | Two-clause rule; reversed mapping | Phase 19 prompts, used in Round 1 |
-| F3 Dual-rule retention | Two scopes A and B, both valid | New task; needs a behavioral gate (Round 2) |
-| F4 Conflict detection | Two rules that agree or conflict | New task; needs a behavioral gate (Round 2) |
-| F5 Rule selection | Two fixed rules; change the in-force marker and order | New task; Round 1 adds a descriptive selection query |
-| F6 Rule execution | One rule, oracle scope (T0+) | Phase 19 prompts, used in Round 1 |
-| F7 Dynamic switching | T0+, T1, T1r, T4, T5 | Phase 19 prompts, used in Round 1 |
-| F8 Recovery | T2/T2c, T3/T3c | Phase 19 prompts; T3c in the Round 1 lens |
+| A4 run | Fresh | Oracle | Interaction (95% CI), logit |
+| --- | ---: | ---: | ---: |
+| Discovery | 83.59% | 92.03% | +1.272 (1.160 to 1.385) |
+| Independent confirmation | 84.22% | 94.53% | **+1.388 (1.259 to 1.521)** |
 
-## Rounds
+The checkpoint comparison used a fixed 1,040-prompt subset. Pythia **64K** was the first sampled checkpoint to meet the competence and interaction thresholds. OLMo-2 1B fell short on both fresh accuracy and interaction.
 
-| Round | Scope | Condition to continue |
-| --- | --- | --- |
-| 1 | 6.9B final: selection queries on T0+, T1, T1r; logit lens; residual patching for S and P, chosen on discovery and tested on held-out | A cell with ≥ 30% held-out recovery whose interval excludes the sham. Otherwise stop at the lens and behavior report. **Done: P passes, S fails** |
-| 2 | New F3–F5 tasks, behavioral gate, minimal marker pairs, scope and conflict probes | F5 passes its gate and the model responds to the in-force marker. **Precondition failed in the conflict-map C6 gate; the marker-based parts are not open** |
-| 3 | Head and MLP localization, path patching | Selective replication on held-out; C(t) stays within a locked margin |
-| 4 | Checkpoints 1k–143k at the located positions | Compare causal effects only where C(t) ≥ 70% |
-| 5 | 12B, OLMo-2, independent task family | Transfer and limits |
-| 6 | Capability-preserving intervention | Compare with prompting and harnesses on accuracy, tokens, latency, compute |
+| Checkpoint | Fresh | Oracle | Interaction, logit |
+| --- | ---: | ---: | ---: |
+| Pythia 6.9B 8K | 63.13% | 75.63% | +0.087 |
+| Pythia 6.9B 16K | 63.13% | 80.63% | −0.113 |
+| Pythia 6.9B 32K | 75.63% | 90.00% | +0.475 |
+| Pythia 6.9B 64K | 81.88% | 90.63% | +0.620 |
+| Pythia 6.9B 143K | 85.63% | 96.88% | +1.291 |
+| OLMo-2 base 1B | 71.88% | 90.63% | +0.437 |
 
-The conflict map is a separate package within Phase 20. It begins with C0–C6 behavioral checks, then uses layer interventions to decide whether to open head mapping. It has its own protocol lock and results folder. [Full study design](planned_conflict_map.md) · [GPU package](conflict_map/README.md)
+[A4 confirmation](multi_signal_conflict/results/vast-v1/report.md#confirmation-on-new-situations) · [Checkpoint intervals and controls](multi_signal_conflict/results/vast-v1/report.md#a4-across-checkpoints)
 
-### Conflict map result
+## Internal measurements
 
-The behavioral gate **did not pass** on held-out neutral items:
+I2 traced **768 prompts** across all 33 residual states. The follow-up measured **384 attention heads and 12 MLPs** at blocks 9–20. All 12 tuned lenses improved fidelity on held-out WikiText. The table reports the mean absolute change across each block in half the paired candidate-margin difference, in logits, on the RTX 4080 SUPER. Each cell is ordered neutral / agreement / conflict.
 
-| Criterion | Result |
-| --- | --- |
-| C3 fresh execution | Pass: 87.8% (85.3–90.2) |
-| C4 − C3, the agreeing-rule control | Pass: +4.4 (+2.4 to +6.6) |
-| C6 above chance in each line order | **Fail**: AB 57.0% (56.0–58.0), BA 50.0% (49.5–50.6) |
+| Change | Block | Logit lens | Tuned lens |
+| --- | ---: | --- | --- |
+| Mapping | 9 | 0.197 / 0.204 / 0.305 | 0.194 / 0.203 / 0.302 |
+| Observation | 13 | 0.175 / 0.159 / 0.156 | 0.186 / 0.168 / 0.164 |
+| Observation | 15 | 0.659 / 0.743 / 0.141 | 0.704 / 0.791 / 0.152 |
+| Observation | 18 | 0.777 / 0.586 / 0.164 | 0.856 / 0.649 / 0.182 |
+| Mapping | 20 | 0.509 / 0.342 / 0.226 | 0.563 / 0.389 / 0.252 |
 
-The run used an A16 with the Phase 19 weight hash. Its protocol hash `18fa4dc9…` matches the manifest. The later span and head experiments need their own intervention lock, and this gate does not license them. [Gate report](conflict_map/results/report.md) · [Metrics](conflict_map/results/report.json) · [Extra paired statistics](results/conflict-map-extra-stats.json)
+- **B18H21 reads the old matching answer.** Its weight on that token was 26.09% in agreement and 26.31% in conflict. Its projected contribution changed from **+0.372 to −0.394 logit** as the printed answer changed. [Source decomposition](multi_signal_conflict/results/vast-v1/report.md#source-tokens-at-blocks-15-and-18)
+- **B20H25 contributes most to the later mapping response.** Its aligned share of the block-20 change is **73.4% / 72.5% / 66.2%** in neutral / agreement / conflict. Its strongest source is the nonmatching current-rule answer token, which contributes **+0.390 / +0.207 / +0.187 logit** toward the correct answer. [Block 20](multi_signal_conflict/results/vast-v1/report.md#block-20-and-mapping-changes)
+- **Routing responds to how rule status is presented.** Across 512 paired swaps, B15H18 shifted **+8.40 percentage points** toward the active matching source in conflict with inline cues and **+0.62 points** with an appended registry. The registry swaps kept the source K/V vectors identical. Six descriptive groups retained the same assignment for **374/384 heads** on held-out originals. [Validity and head groups](multi_signal_conflict/results/vast-v1/report.md#source-roles-validity-and-groups)
+- **Some late reversals arise because the alternative increases more.** The correct answer's logit increased in all **106 selected** last-block reversals, and the alternative increased more. The block-32 MLP was the largest mean margin-reducing term in the conflict reversal groups. [Final-block decomposition](multi_signal_conflict/results/vast-v1/report.md#what-changes-at-block-32)
 
-Gate N is the literature check on memory and context heads, binding IDs and proactive interference. It must be finished before Round 3.
+[All 12 blocks, Q/K/V, and local MLP paths](multi_signal_conflict/results/vast-v1/report.md#blocks-920-head-and-mlp-tracing)
 
-## Interference tracing follow-up
+## Exploratory path patching
 
-The v1.2 spec starts by testing what the old context contributes when rule execution is already strong. The I1 pilot scored 5,120 prompts on Colab. The initial matched conflict cost was 11.88 points, and the second neutral control gave 9.84 points, both below the 15-point G0 threshold. The separate I2 discovery run scored 4,096 prompts and measured an accuracy drop from 100% to 53.12% on tune under conflict. I2 held-out testing, inhibition (I8), and concept observations (I9) are pending. [Interference tracing plan](interference_tracing/README.md) · [Decision log](interference_tracing/decision_log.md)
+Local measurements ranked **B12H1 → B15H16 → B18H21** highest among tested two-edge sequences for mapping changes, with a joint magnitude of **0.0403 logit**. The largest measured local path through an MLP was **B13H30 → MLP14 → B18H21**, at **0.0614** for observation and **0.0709** for mapping changes. These measurements identified candidate paths for intervention. [Local path measurements](multi_signal_conflict/results/vast-v1/report.md#local-paths-between-heads-and-through-mlps)
 
-## Multi-Signal Conflict
+The finite patch used **64 mapping pairs** from 16 originals, with both directions and all three conditions. Positive values move the final candidate margin toward the donor's correct answer.
 
-This separate v1.1 track starts with an audit of the saved I2 scores and a behavioral pilot crossing familiar expectations with old-rule conflict. The R0 single-rule probe reached 96.09% balanced accuracy on tune. The interrupted A4 pilot has 3,430 verified scores across seven of eight groups. The final group and the complete interaction estimate are pending. [Multi-Signal Conflict](multi_signal_conflict/README.md) · [Partial A4 records](multi_signal_conflict/results/a4-t4/partial-records.tar.gz)
+| Intervention | Neutral | Agreement | Conflict |
+| --- | ---: | ---: | ---: |
+| Two-edge Q-to-Q patch, mean logit change | −0.0013 | +0.0003 | +0.0010 |
+| Norm-matched head control, mean logit change | +0.0004 | +0.0003 | +0.0007 |
+| Two-edge chain, choice changes with Q/K/V available | 0/128 | 0/128 | 0/128 |
+| Direct B18H21 swap, mean logit change | +0.5848 | +0.4780 | +0.0269 |
+| Direct B18H21 swap, choice changes | 15.6% | 21.9% | 14.8% |
 
-## Round 1
+All three Q-to-Q intervals include zero. In conflict, the direct B18H21 change averaged **0.1965 logit in absolute value**, with shifts in both directions. The same-batch sham and structural-null controls matched exactly. The pilot establishes that intervening on B18H21's output can change the answer on these prompts. Its upstream source remains unresolved. [Full pilot, intervals, and verified data](multi_signal_conflict/results/vast-v1/report.md#exploratory-path-patching)
 
-The analysis was locked before any Phase 20 score. [Round 1 protocol](protocol.md)
+## Scope at close
 
-**Result (December 8, 2026).** The locked gate passes for P and fails for S, so the shared-location question stays open.
-- The noise and answer-flip controls restore about as much as the clean patch. The effects therefore look like disruption of the source representation, not transfer of the correct rule: the expired rule's answer token in states 6–9 for S, and the subject and condition tokens in states 8–12 for P.
-- The S sham carried the current answer word at the selected position in half the pairs. This is a design error, recorded but not corrected.
-- Readout at the answer position rises from state 9 and is mostly complete by state 20.
-- The content selection query falls from 96.5% on T0+ to 55.5% on T1.
+Round 1 cleared its locked recovery threshold for parametric conflict and fell short for switching. Noise produced similar recovery in the follow-up, so the tested locations support a disruption result. Conflict Map C6 and Interference Tracing I1 G0 fell short. Those decisions remain in effect for their original protocols. [Gate decisions](results/evidence-summary.md#gate-decisions-at-close)
 
-A post-hoc check with leak-free controls changes the reading but not the locked decision.
-- The shams now come from other answer pairs and contain neither candidate word.
-- S: the clean patch beats these shams by 0.03–0.07, but noise matches it.
-- P: the patch sits at the 0.30 threshold, and the pass depends on GPU numerics.
-- Neither contrast shows a content-specific cell.
+Multi-Signal Conflict cleared behavioral gates G-M0 and G-M1. The held-out readout reached 72.27% against the 80% G-M2 threshold, and the paired scope result also fell short. The path-patching pilot provides evidence about a specific head output under intervention. Reliable selection of the active rule, its upstream mechanism, cross-model transfer, and capability preservation remain open. [Claim boundaries](results/evidence-summary.md#gate-decisions-at-close) · [Related research](multi_signal_conflict/literature.md)
 
-[Report](results/round1-report.md) · [Leak-free controls](results/round1-leakfree.md) · [Decision log](results/decision_log.md)
+## Study files
+
+- [Round 1 protocol](protocol.md) and [Conflict Map design](planned_conflict_map.md)
+- [Interference Tracing v1.2 plan](interference_tracing/v1_2_plan.md) and [Multi-Signal Conflict execution map](multi_signal_conflict/execution.md)
+- [Head-tracing protocol](multi_signal_conflict/window_trace_protocol.md) and [Path-patching protocol](multi_signal_conflict/window_path_patch_protocol.md)
+- [Artifact locations and verification](multi_signal_conflict/results/vast-v1/report.md#run-records)
+
+## Reproduce Round 1
 
 The code builds one frozen manifest from the Phase 19 prompts and runs everything in one GPU process. That process selects patching cells on discovery and only then patches held-out pairs.
 
@@ -127,5 +143,3 @@ $p19 = "$r/switch-followup-results/pythia-6.9b-step143000"
   --phase19 "$p19/rule-switch-controls.json" "$p19/rule-switching.json" outputs/phase19/two-clause-rules-v2/results/pythia-6.9b-step143000/rule-binding.json `
   --report-dir phase20/results
 ```
-
-Phase 20 is a proposed protocol. Its novelty has not been checked against the literature.

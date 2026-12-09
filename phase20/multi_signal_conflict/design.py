@@ -14,22 +14,24 @@ from ..interference_tracing.i1_filler import ENDINGS, neutral_lines
 
 LOCK = Path(__file__).with_name("protocol.md")
 T4_LOCK = Path(__file__).with_name("protocol_t4.md")
+VAST_LOCK = Path(__file__).with_name("protocol_vast.md")
+CONFIRMATION_LOCK = Path(__file__).with_name("a4_confirmation_protocol.md")
 T4 = "Tesla T4"
 NAME = "phase20-msc-a4-discovery-v1"
 SEED = 20
 ARMS = ("archive", "conflict", "agreement", "museum", "fresh", "oracle")
 
 
-def build(tokenizer):
+def build(tokenizer, familiar=FAMILIAR, prefix="msc"):
     archive = ("The clerk checked the register.", "A receipt was filed with the records.")
     museum = [neutral_lines(tokenizer, text) for text in ENDINGS]
     options = old_line_options(tokenizer)
     rows, checks, examples = [], [], {}
-    for pair, originals in enumerate(FAMILIAR):
+    for pair, originals in enumerate(familiar):
         choices = PAIRS[pair]
         for number, (subject, first, second) in enumerate(originals, 1):
             item = {"subject": subject, "conditions": (first, second)}
-            identifier = f"msc-{pair + 1}-{number}"
+            identifier = f"{prefix}-{pair + 1}-{number}"
 
             def row(arm, group, seen, gold, prompt, **fields):
                 ids, candidates = checked_tokens(tokenizer, prompt, choices)
@@ -96,16 +98,26 @@ def build(tokenizer):
 
 def locked(manifest_path, audit_path):
     manifest = read(manifest_path)
-    if (manifest["design"] != NAME or manifest["model"] != MODEL or manifest["gpu"] not in (GPU, T4)
+    runtime = manifest.get("vast_runtime")
+    if runtime is None:
+        hardware_ok = manifest["gpu"] == GPU or (
+            manifest["gpu"] == T4 and manifest.get("runtime_lock_sha256") == digest(T4_LOCK))
+    else:
+        hardware_ok = (manifest.get("runtime_lock_sha256") == digest(VAST_LOCK) and runtime.get("gpu") == manifest["gpu"]
+                       and isinstance(runtime.get("torch"), str) and runtime["torch"] and runtime["gpu"])
+    if (manifest["design"] != NAME or manifest["model"] != MODEL or not hardware_ok
             or manifest["protocol_sha256"] != digest(LOCK) or manifest["audit_sha256"] != digest(audit_path)
-            or len(manifest["trials"]) != 3920
-            or (manifest["gpu"] == T4 and manifest.get("runtime_lock_sha256") != digest(T4_LOCK))):
+            or len(manifest["trials"]) != 3920):
         raise ValueError("MSC lock or audit changed")
+    if manifest.get("sample") == "confirmation" and manifest.get("confirmation_protocol_sha256") != digest(CONFIRMATION_LOCK):
+        raise ValueError("The independent A4 confirmation protocol changed")
     return manifest
 
 
 def check_runtime(runtime, manifest):
     expected = {"model": MODEL, "gpu": manifest["gpu"], "dtype": "float16", "attention": "sdpa-math", "transformers": "4.57.1"}
+    if "vast_runtime" in manifest:
+        expected["torch"] = manifest["vast_runtime"]["torch"]
     if any(runtime.get(key) != value for key, value in expected.items()):
         raise ValueError("MSC scoring used a different model or inference configuration")
 

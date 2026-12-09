@@ -1,0 +1,7 @@
+# C2 and I9 — Observational state validation
+
+Use an independently authored set of ordinary situations to test candidate directions for calm, surprise, confusion, confidence, and uncertainty on frozen Pythia 6.9B. Pair two descriptions within the same situation. Use a different set of topics and descriptive phrases in training, tuning, and held-out. Train a centered difference of means at the last token. Report residual states 0, 8, 16, 24, and 32, with state 32 as the primary state.
+
+Evaluate each direction on untouched topics. Compare with a whole-prompt lexical classifier and original-level label permutations. The validation threshold requires above-chance performance and an advantage over the lexical reference with a lower paired interval above zero after correction over the five concepts. A direction must also exceed its permutation reference before it is used on rule prompts. Keep failed candidates in the report.
+
+For validated directions, standardize projections by the training distribution. Compare the held-out I2 conflict prompt with its matched neutral prompt. Regress the within-variant projection difference on the neutral gold-answer margin and report the average at each answer pair. Pairing controls wording, candidate identity, and prompt length. Evaluate observational associations only. Control and preservation tests require separate evidence and authorization under the spec.

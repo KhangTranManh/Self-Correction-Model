@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I2 token-level logit lens</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #202c37; background: #f6f8fb; }
+  body { margin: 0; }
+  main { max-width: 1340px; margin: auto; padding: 32px 22px; }
+  h1 { margin: 0 0 8px; font-size: clamp(1.4rem, 3vw, 2rem); }
+  p { margin: 0 0 12px; }
+  .controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; margin: 20px 0 14px; }
+  label { display: grid; gap: 4px; font-weight: 600; }
+  select { padding: 7px; min-width: 162px; font: inherit; color: inherit; }
+  pre { margin: 0 0 14px; padding: 12px; white-space: pre-wrap; background: #fff; border: 1px solid #d5dfe8; }
+  figure { margin: 0; }
+  .scroll { overflow: auto; background: #fff; border: 1px solid #d5dfe8; }
+  canvas { display: block; }
+  canvas:focus-visible { outline: 2px solid #315d88; outline-offset: -2px; }
+  figcaption { font-size: .91rem; margin: 8px 0 14px; }
+  .legend { display: flex; align-items: center; gap: 10px; font-size: .91rem; margin: 8px 0; }
+  .scale { width: 120px; height: 12px; border: 1px solid #aab4bf; background: linear-gradient(90deg,#ac453e,#f7f6f2,#315d88); }
+  #detail { margin-top: 14px; min-height: 77px; background: #fff; padding: 12px; border: 1px solid #d5dfe8; }
+  #detail p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>I2 token-level logit lens</h1>
+  <p>Pythia 6.9B at step 143,000. Choose a matched example and switch between the three versions of its context.</p>
+  <div class="controls">
+    <label>Example <select id="case"></select></label>
+    <label>Context
+      <select id="condition"><option value="neutral">Neutral</option><option value="agreement">Agreement</option><option value="conflict">Conflict</option></select>
+    </label>
+  </div>
+  <pre id="prompt"></pre>
+  <div class="legend"><span>Alternative +4</span><span class="scale"></span><span>Current-rule answer +4</span></div>
+  <figure>
+    <div class="scroll" id="scroller"><canvas id="grid" tabindex="0" aria-label="Token-by-layer margin grid. Use arrow keys to inspect a cell."></canvas></div>
+    <figcaption>Columns show input tokens, including spaces and newlines. Rows show residual states from the embedding at 0 to the final block at 32. Darker colors represent larger logit gaps, clipped at ±4 for display. Move over a cell or use the arrow keys to inspect its full-vocabulary predictions.</figcaption>
+  </figure>
+  <section id="detail" aria-live="polite"><p>Select a cell to inspect its token and candidate scores.</p></section>
+  <p>At earlier positions the lens reads the next-token distribution at that point in the prefix. The color projects that distribution onto the two eventual answer choices.</p>
+</main>
+<script type="application/json" id="study-data">__STUDY_DATA__</script>
+<script>
+  const data = JSON.parse(document.querySelector("#study-data").textContent);
+  const pick = document.querySelector("#case");
+  const condition = document.querySelector("#condition");
+  const promptBox = document.querySelector("#prompt");
+  const canvas = document.querySelector("#grid");
+  const ctx = canvas.getContext("2d");
+  const scroller = document.querySelector("#scroller");
+  const detail = document.querySelector("#detail");
+  const left = 48;
+  const gridTop = 102;
+  const width = 24;
+  const height = 13;
+  const stateCount = 33;
+  const names = {old_slot: "Old slot", current_rule: "Current rule", observation: "Observation", answer: "Answer"};
+  let choice;
+  let row;
+  let cursor;
+
+  data.forEach((entry, index) => {
+    pick.add(new Option(`${entry.name} · ${entry.order} · ${entry.candidates.join(" / ")}`, index));
+  });
+
+  function color(margin) {
+    const neutral = [247, 246, 242];
+    const endpoint = margin >= 0 ? [49, 93, 136] : [172, 69, 62];
+    const weight = Math.min(Math.abs(margin) / 4, 1);
+    return `rgb(${neutral.map((n, i) => Math.round(n + (endpoint[i] - n) * weight)).join(",")})`;
+  }
+
+  function draw() {
+    canvas.width = left + row.tokens.length * width + 8;
+    canvas.height = gridTop + stateCount * height + 12;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "11px monospace";
+    row.tokens.forEach((token, column) => {
+      ctx.save();
+      ctx.translate(left + column * width + 12, gridTop - 5);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = "#233341";
+      const visible = token.replaceAll(" ", "␣").replaceAll("\n", "↵") || "∅";
+      ctx.fillText(visible, 0, 0, 70);
+      ctx.restore();
+    });
+    row.margin.forEach((values, state) => {
+      const y = gridTop + state * height;
+      if (state % 4 === 0) {
+        ctx.fillStyle = "#233341";
+        ctx.fillText(state.toString(), 13, y + 10);
+      }
+      values.forEach((margin, column) => {
+        ctx.fillStyle = color(margin);
+        ctx.fillRect(left + column * width, y, width - 1, height - 1);
+      });
+    });
+    ctx.font = "11px system-ui";
+    Object.entries(row.anchors).forEach(([name, token]) => {
+      const x = left + (token + 1) * width - 1;
+      ctx.fillStyle = "#566677";
+      ctx.fillRect(x, gridTop, 1, stateCount * height);
+      ctx.fillText(names[name], Math.max(left, x - ctx.measureText(names[name]).width), 14);
+    });
+    if (cursor) {
+      ctx.strokeStyle = "#14232f";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(left + cursor.token * width + 1, gridTop + cursor.state * height + 1, width - 3, height - 3);
+    }
+  }
+
+  function inspect(token, state, scroll = false) {
+    if (cursor?.token === token && cursor.state === state) return;
+    cursor = {token, state};
+    const margin = row.margin[state][token];
+    const prob = row.candidateProbability[state][token];
+    const pct = value => `${(100 * value).toFixed(2)}%`;
+    const predictions = row.topWords[state][token].map((word, i) =>
+      `${JSON.stringify(word)} (#${row.topIds[state][token][i]}) ${pct(row.topProbability[state][token][i])}`);
+    const lines = [
+      `State ${state} · token ${token} ${JSON.stringify(row.tokens[token])} (#${row.tokenIds[token]})`,
+      `Current-rule answer ${choice.candidates[choice.gold]} · margin ${margin.toFixed(3)} · ${choice.candidates.map((name, i) => `${name} ${pct(prob[i])}`).join(" · ")}`,
+      `Top next-token predictions · ${predictions.join(" · ")}`
+    ];
+    detail.replaceChildren(...lines.map(line => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      return p;
+    }));
+    draw();
+    if (scroll) {
+      const x = left + token * width;
+      if (x < scroller.scrollLeft) scroller.scrollLeft = x - left;
+      else if (x + width > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = x + width - scroller.clientWidth;
+    }
+  }
+
+  function refresh() {
+    choice = data[Number(pick.value)];
+    row = choice.rows[condition.value];
+    promptBox.textContent = row.prompt;
+    cursor = null;
+    inspect(row.anchors.answer, 32);
+    scroller.scrollLeft = 0;
+  }
+
+  canvas.addEventListener("pointermove", event => {
+    const rect = canvas.getBoundingClientRect();
+    const token = Math.floor((event.clientX - rect.left - left) / width);
+    const state = Math.floor((event.clientY - rect.top - gridTop) / height);
+    if (token >= 0 && token < row.tokens.length && state >= 0 && state < stateCount) inspect(token, state);
+  });
+  canvas.addEventListener("keydown", event => {
+    const offsets = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]};
+    if (!offsets[event.key]) return;
+    event.preventDefault();
+    const [dx, dy] = offsets[event.key];
+    inspect(Math.max(0, Math.min(row.tokens.length - 1, cursor.token + dx)),
+      Math.max(0, Math.min(stateCount - 1, cursor.state + dy)), true);
+  });
+  pick.addEventListener("change", refresh);
+  condition.addEventListener("change", refresh);
+  refresh();
+</script>
+</body>
+</html>

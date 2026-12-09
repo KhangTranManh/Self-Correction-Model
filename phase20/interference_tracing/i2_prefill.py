@@ -95,15 +95,25 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--audit", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--split", choices=("train", "tune", "discovery"), default="train")
+    parser.add_argument("--split", choices=("train", "tune", "discovery", "held_out", "all"), default="train")
+    parser.add_argument("--runtime-lock", type=Path)
     parser.add_argument("--role-states", type=int, nargs="+", default=list(range(33)))
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
-    if not torch.cuda.is_available() or torch.cuda.get_device_name(0) != GPU or transformers.__version__ != "4.57.1":
-        parser.error(f"Use {GPU} and Transformers 4.57.1")
+    hardware = None
+    gpu = GPU
+    if args.runtime_lock is not None:
+        from ..multi_signal_conflict.design import locked
+
+        hardware = locked(args.runtime_lock / "manifest.json", args.runtime_lock / "audit.json")
+        gpu = hardware["gpu"]
+    if args.split in ("held_out", "all") and hardware is None:
+        parser.error("Held-out collection requires an explicit runtime lock")
+    if not torch.cuda.is_available() or torch.cuda.get_device_name(0) != gpu or transformers.__version__ != "4.57.1":
+        parser.error(f"Use {gpu} and Transformers 4.57.1")
     if args.batch_size < 1:
         parser.error("Batch size must be positive")
     if not set(args.role_states) <= set(range(33)) or sorted(set(args.role_states)) != args.role_states:
@@ -123,11 +133,16 @@ def main():
     if model.config.num_hidden_layers != 32:
         raise ValueError("I2 requires all 32 residual blocks")
     identity = {"manifest_sha256": digest(args.manifest), "collector_sha256": digest(Path(__file__)),
-                "model": MODEL, "weights": weights, "dtype": "float16", "gpu": GPU, "attention": "sdpa-math",
+                "model": MODEL, "weights": weights, "dtype": "float16", "gpu": gpu, "attention": "sdpa-math",
                 "torch": str(torch.__version__), "transformers": transformers.__version__, "batch_size": args.batch_size,
                 "roles": list(ROLES), "role_states": args.role_states}
+    if hardware is not None:
+        from ..multi_signal_conflict.design import check_runtime
+
+        check_runtime(identity, hardware)
+        identity["runtime_lock_sha256"] = digest(args.runtime_lock / "manifest.json")
     groups = defaultdict(list)
-    splits = ("train", "tune") if args.split == "discovery" else (args.split,)
+    splits = {"discovery": ("train", "tune"), "all": ("train", "tune", "held_out")}.get(args.split, (args.split,))
     for row in manifest["trials"]:
         if row["split"] in splits:
             groups[(row["split"], row["item_id"])].append(row)

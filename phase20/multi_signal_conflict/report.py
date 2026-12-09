@@ -40,7 +40,7 @@ def stats(by_pair, metrics):
     return result
 
 
-def analyze(rows):
+def analyze(rows, variants_per_cell=8):
     buckets = defaultdict(list)
     priors = defaultdict(list)
     for row in rows:
@@ -53,7 +53,7 @@ def analyze(rows):
         conditions = defaultdict(list)
         for row in variants:
             conditions[(row["arm"], row["p"])].append(row)
-        if len(conditions["no_rule", None]) != 2 or any(len(conditions[arm, p]) != 8 for arm in ARMS for p in (0, 1)):
+        if len(conditions["no_rule", None]) != 2 or any(len(conditions[arm, p]) != variants_per_cell for arm in ARMS for p in (0, 1)):
             raise ValueError(f"Unbalanced MSC rows at {item}")
         accuracy = {(arm, p): float(np.mean([correct(row) for row in conditions[arm, p]])) for arm in ARMS for p in (0, 1)}
         margins = {(arm, p): float(np.mean([margin(row) for row in conditions[arm, p]])) for arm in ARMS for p in (0, 1)}
@@ -105,10 +105,11 @@ def markdown(result):
         low, high = value["ci95"]
         return f"{scale * value['estimate']:.3f} ({scale * low:.3f} to {scale * high:.3f})"
 
-    tables = ["# Multi-Signal Conflict A4 discovery", "", f"G-M0 {'passed' if result['G-M0'] else 'fell short'}. "
+    decision = "G-M1 requires independent confirmation." if result["stage"] == "discovery" else f"G-M1 {result['G-M1']}."
+    tables = [f"# Multi-Signal Conflict A4 {result['stage']}", "", f"G-M0 {'passed' if result['G-M0'] else 'fell short'}. "
               f"Fresh accuracy was {text('fresh', 100)}% and oracle accuracy was {text('oracle', 100)}%. "
-              f"The primary interaction was {text('A4_interaction')} logit, with a paired 95% interval. "
-              "G-M1 requires independent confirmation.", "", "| Arm | P0 accuracy % | P1 accuracy % | P0 margin | P1 margin |",
+              f"The primary interaction was {text('A4_interaction')} logit, with a paired 95% interval. " + decision,
+              "", "| Arm | P0 accuracy % | P1 accuracy % | P0 margin | P1 margin |",
               "| --- | ---: | ---: | ---: | ---: |"]
     for arm in ARMS:
         tables.append(f"| {arm} | {text(arm + '_P0_accuracy', 100)} | {text(arm + '_P1_accuracy', 100)} | "
@@ -142,6 +143,12 @@ def main():
         rows.extend(validate_scores(document, expected, checksum, group))
         files[source.name] = digest(source)
     result = {**analyze(rows), "runtime": runtime, "manifest_sha256": checksum, "score_sha256": files}
+    if manifest.get("sample") == "confirmation":
+        effect = result["estimates"]["A4_interaction"]
+        passed = result["G-M0"] and effect["estimate"] >= .5 and effect["ci95"][0] > 0
+        result.update(stage="confirmation", **{"G-M1": "passed" if passed else "fell short"},
+                      discovery_report_sha256=manifest["discovery_report_sha256"])
+        result.pop("A4_discovery_signal")
     write(args.output / "report.json", result)
     (args.output / "report.md").write_text(markdown(result), encoding="utf-8", newline="\n")
     fields = ("row_id", "item_id", "pair", "arm", "p", "s", "condition", "clause_order", "wording", "gold",
