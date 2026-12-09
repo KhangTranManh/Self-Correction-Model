@@ -2,6 +2,8 @@
 
 This follow-up uses *Phase 20 Mechanistic Interference Tracing*, v1.2, December 8, 2026. It asks what information causes interference, how it travels through the model, and whether a targeted intervention changes the answer in the direction predicted by its content. The first experiment starts with contextual conflict on neutral situations using frozen Pythia 6.9B at 143k. [Phase 20 evidence](../results/evidence-summary.md) · [v1.2 work plan](v1_2_plan.md)
 
+Phase 20 closed after the later Multi-Signal Conflict follow-up completed held-out I2 and generation testing. The original I1 G0 decision still applies to this protocol. The later I9 validation found that none of the five tested concept directions passed its held-out criterion. [Phase 20 closeout](../results/evidence-summary.md) · [Held-out I2 and I9 results](../multi_signal_conflict/results/vast-v1/report.md#representation-output-and-scope)
+
 ## v1.2 interim results
 
 | Run | Data scored | Result |
@@ -12,9 +14,9 @@ This follow-up uses *Phase 20 Mechanistic Interference Tracing*, v1.2, December 
 
 **I1.** At the same token length, changing the neutral text from archive to museum lowered accuracy by 2.03 points (corrected CI −3.44 to −0.62). Both versions scored above the fresh prompt. The fresh comparison changes both the length and content of the earlier text. The original D − A contrast was 10.78 points (corrected CI 7.34 to 14.38). F2 reused the discovery originals, and G1 confirmation still requires an independent set. [I1 follow-up protocol](i1_filler_protocol.md)
 
-**I2.** On tune conflict prompts, accuracy was 58.59% with the current rule first and 47.66% with it last. Only 4 of 128 paired cases matched a last-rule strategy in both orders. Linear probes reached at most 53.13% balanced accuracy on tune conflict. The run saved logits and candidate probabilities at all 33 residual states, plus average activation vectors at states 0, 8, 16, 24, and 32. Held-out probing, generation tests, and the formal G2 evaluation are pending. The I2 behavioral gap comes from a separate design, so the original I1 G0 decision still applies. [I2 protocol](i2_protocol.md)
+**I2.** On tune conflict prompts, accuracy was 58.59% with the current rule first and 47.66% with it last. Only 4 of 128 paired cases matched a last-rule strategy in both orders. Linear probes reached at most 53.13% balanced accuracy on tune conflict. The run saved logits and candidate probabilities at all 33 residual states, plus average activation vectors at states 0, 8, 16, 24, and 32. This run used train and tune prompts. The later Multi-Signal Conflict follow-up scored held-out probes and generation under its own lock. [I2 protocol](i2_protocol.md)
 
-**Status.** I3, I4, and I8 remain gated. I9 is at the observation-design stage. The Colab L4 session was released after the results were downloaded and verified. [Decision log](decision_log.md#december-8-2026--v12-discovery-follow-up)
+**Run record.** I3, I4, and I8 remained behind the original gates. At this point I9 was at the observation-design stage. The Colab L4 session was released after the results were downloaded and verified. [Decision log](decision_log.md#december-8-2026--v12-discovery-follow-up)
 
 [Combined report](results/v1.2-followup/summary.md) · [Original I1 archive](results/i1-pilot-v1/results.tar.gz) · [F2 paired scores](results/v1.2-followup/i1/filler-behavior.csv) · [I2 measurements](results/v1.2-followup/i2-discovery.json) · [I2 chart](results/v1.2-followup/i2-discovery.png) · [Published checksums](results/v1.2-followup/SHA256SUMS)
 

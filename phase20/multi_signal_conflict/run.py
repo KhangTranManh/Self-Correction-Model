@@ -1,4 +1,4 @@
-"""Score each locked MSC discovery answer pair on Colab L4."""
+"""Score each locked MSC answer pair on the selected runtime."""
 
 import argparse
 from pathlib import Path
@@ -14,24 +14,14 @@ def groups(manifest):
         yield old_name.replace("i1-", "msc-", 1), rows
 
 
-def main():
+def score_manifest(args, manifest, checksum):
     import torch
     import transformers
     from tokenizers import Tokenizer
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--cache-dir", type=Path)
-    parser.add_argument("--snapshot", type=Path)
-    parser.add_argument("--offline", action="store_true")
-    args = parser.parse_args()
-    path = args.input / "manifest.json"
-    manifest = locked(path, args.input / "audit.json")
-    checksum = digest(path)
     gpu = manifest["gpu"]
     if not torch.cuda.is_available() or torch.cuda.get_device_name(0) != gpu:
-        parser.error(f"MSC requires {gpu}")
+        raise ValueError(f"MSC requires {gpu}")
     snapshot = model_dir(args)
     tokenizer = Tokenizer.from_file(str(snapshot / "tokenizer.json"))
     metadata = {"model": MODEL, "gpu": gpu, "weights": check_weights(snapshot, manifest["tokenizer_sha256"]),
@@ -57,6 +47,19 @@ def main():
         validate_scores(document, rows, checksum, group)
         write(path, document)
         print(f"Saved {path}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--cache-dir", type=Path)
+    parser.add_argument("--snapshot", type=Path)
+    parser.add_argument("--offline", action="store_true")
+    args = parser.parse_args()
+    path = args.input / "manifest.json"
+    manifest = locked(path, args.input / "audit.json")
+    score_manifest(args, manifest, digest(path))
 
 
 if __name__ == "__main__":

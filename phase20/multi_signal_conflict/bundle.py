@@ -40,7 +40,8 @@ def main():
     locked(args.input / "manifest.json", args.input / "audit.json")
     root = Path(__file__).resolve().parents[2]
     modules = tuple(f"phase20/multi_signal_conflict/{name}" for name in
-                    ("__init__.py", "colab.py", "design.py", "protocol.md", "protocol_t4.md", "report.py", "run.py"))
+                    ("__init__.py", "a4_confirmation_protocol.md", "colab.py", "design.py", "protocol.md", "protocol_t4.md",
+                     "protocol_vast.md", "report.py", "run.py", "vast_worker.py"))
     names = (*FILES, *modules, "phase19/rule_binding_items.py", "phase20/interference_tracing/i1_filler.py")
     sources = {name: (root / name).read_bytes() for name in names}
     sources.update({name: (args.input / name).read_bytes() for name in ("manifest.json", "audit.json")})

@@ -1,0 +1,7 @@
+# R5 — Difficulty and conflict pilot
+
+Measure one, two, and three steps of execution at the final Pythia checkpoint. Use 40 neutral originals from the independent I1 cohort for this task-family discovery. Hold the final pair and label ordering fixed across conflict doses. Each step maps two explicit signals to two values. Cross both observations, output mappings, and clause orders within each difficulty.
+
+Prepend two equal-length earlier slots to each prompt. Use two neutral archive notes for dose zero, one expired opposing last-step rule for dose one, and that rule repeated in both slots for dose two. Keep the current chain and target query verbatim at each difficulty. At dose zero, also score an oracle cue that states the computed input to the last rule. Audit the equality of token lengths across the three non-oracle prompts.
+
+Measure current accuracy and paired gold-minus-alternative margin. Estimate dose one and dose two contrasts against zero without imposing monotonicity. Require both zero-dose and oracle accuracy of at least 80%, and lower 95% limits above chance, before using a difficulty for development or transfer claims. The full pilot preserves results at every difficulty. Select later checkpoints 8K, 16K, 32K, 64K and 143K only for eligible configurations and freeze each model snapshot and the follow-up before scoring. A separate, held-out task and second model are required to claim transfer.

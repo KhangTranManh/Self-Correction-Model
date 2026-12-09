@@ -120,11 +120,15 @@ def checked_tokens(tokenizer, prompt, choices):
     return tokens, options
 
 
-def build(tokenizer):
+def build(tokenizer, cohort=None):
     rows, audits = [], []
     examples = {}
     options = old_line_options(tokenizer)
-    for item in originals():
+    items = list(originals() if cohort is None else cohort)
+    per_pair = Counter(item["pair"] for item in items)
+    if len(per_pair) != len(PAIRS) or len(set(per_pair.values())) != 1:
+        raise ValueError("I1 requires a balanced cohort across the answer pairs")
+    for item in items:
         for base, prompts, earlier, padding in cases(item, options):
             split_rows = []
             for arm in ARMS:
@@ -159,7 +163,9 @@ def build(tokenizer):
                            "matched_candidate_positions": list(positions.pop()), "padding": padding})
             examples.setdefault(str(item["pair"]), {"variant_id": base["variant_id"], "gold": base["gold"], "prompts": prompts})
     counts = Counter((row["arm"], row["pair"], row["gold"]) for row in rows)
-    if len(rows) != 5120 or len(counts) != 128 or set(counts.values()) != {40} or len({row["row_id"] for row in rows}) != len(rows):
+    expected = len(items) * 16 * len(ARMS)
+    if (len(rows) != expected or len(counts) != len(PAIRS) * len(ARMS) * 2
+            or set(counts.values()) != {8 * per_pair[0]} or len({row["row_id"] for row in rows}) != len(rows)):
         raise ValueError("The I1 pilot does not have the expected fully balanced matched design")
     return rows, {"variants": len(audits), "rows": len(rows), "examples": examples, "matching": audits}
 

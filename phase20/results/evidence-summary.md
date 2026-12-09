@@ -1,4 +1,40 @@
-# Phase 20 — Evidence summary
+# Phase 20 — Closeout and evidence
+
+**Status: closed.** Phase 20 moved from measuring rule conflict to locating and testing candidate mechanisms in frozen models. The control tasks, checkpoint comparisons, head measurements, and exploratory interventions are recorded below. The evidence is strongest for final Pythia 6.9B on the tested synthetic rule tasks. [Phase overview](../README.md) · [Closeout decision](decision_log.md#phase-20-closeout)
+
+## Results at close
+
+| Study | Completed work | Main result |
+| --- | --- | --- |
+| Round 1 and Conflict Map | C0–C6 behavior, separate selection queries, layer readouts, residual patching, and leak-free controls | An expired conflicting rule cost 33.1 percentage points relative to an agreeing rule. Contradicting familiar knowledge cost 28.1 points. The validity-cue test fell to 50.0% in one line order. Clean patches at the selected residual locations did not outperform noise. |
+| Interference Tracing v1.2 | I1 discovery, second length-matched filler, and I2 train/tune. Later held-out I2 scoring and free generation ran under Multi-Signal Conflict. | The I1 matched costs were 11.88 and 9.84 points with the two fillers. The I1 gate required 15 points. Held-out I2 accuracy was 87.50% in neutral and 55.47% in conflict, under both fixed-candidate and free answers. |
+| Multi-Signal Conflict | A4 discovery and independent confirmation, an 80-original I1 follow-up, held-out I2 and scope, evidence and format controls, and five Pythia checkpoints plus OLMo-2 1B | On 40 new originals, the two conflicts together reduced the candidate margin by 1.388 logit less than the sum of their separate reductions (95% CI 1.259 to 1.521). Pythia 64K was the first sampled checkpoint to clear both competence checks and the interaction threshold. The OLMo-2 1B check fell short. |
+| Internal tracing and patching | All 33 residual states on I2, 384 attention heads and MLPs across blocks 9–20, 12 tuned lenses, 512 paired validity swaps, and an exploratory path patch on 64 mapping pairs | Blocks 15 and 18 show large changes when the observation changes. B20H25 has the largest head contribution to the secondary change at block 20 when the rule mapping changes. A direct B18H21 output swap changed final choices. The tested B12H1 → B15H16 → B18H21 sequence changed none. |
+
+Detailed prompts, estimates, controls, and artifact inventories are in the [Interference Tracing record](../interference_tracing/README.md) and the [consolidated Multi-Signal Conflict report](../multi_signal_conflict/results/vast-v1/report.md).
+
+## Mechanism findings
+
+- **Changing which rule is active only weakly changed behavior.** In the R3 scope test, only 5.00% of pairs were correct under both validity assignments. The answer oracle reached 95.63%. In a separate 512-pair status-swap test, B15H18 assigned the active matching answer 8.40 points more attention in conflict with inline labels and 0.62 points more with a registry at the end. The source keys and values remained identical in the registry swaps. The cue wording and placement affect how much weight the model shifts toward the active rule. [Scope and source-role results](../multi_signal_conflict/results/vast-v1/report.md)
+- **Source content can change the write without much change in attention.** B18H21 assigned the matching old-answer token 26.09% weight in agreement and 26.31% in conflict. Its projected contribution to the current-answer margin changed from +0.372 to −0.394 logit. B20H25 instead gave its strongest mapping-sensitive contribution from the nonmatching current-clause answer. That contribution favored the current-rule answer in every condition. [Source-token measurements](../multi_signal_conflict/results/vast-v1/report.md#source-tokens-at-blocks-15-and-18) · [Full head scan](../multi_signal_conflict/results/vast-v1/report.md#blocks-920-head-and-mlp-tracing)
+- **Some late errors arise when the alternative overtakes the correct answer.** In all 106 selected last-block reversals across the original and new wording, both candidate logits increased and the alternative increased more. The MLP made the largest mean negative margin contribution in the conflict reversal groups. This reading applies to the selected examples. [Block-32 decomposition](../multi_signal_conflict/results/vast-v1/report.md#what-changes-at-block-32)
+- **Direct patching localized an effect to B18H21's output.** Replacing its final-query output with the corresponding activation from the reversed-mapping prompt changed 15.6%, 21.9%, and 14.8% of choices in neutral, agreement, and conflict. The tested two-edge chain produced zero choice changes, including with Q/K/V available, and the Q-to-Q path did not outperform the norm-matched head control. The source of the receiver's mapping-sensitive activation remains open. [Path-patching results](../multi_signal_conflict/results/vast-v1/report.md#exploratory-path-patching)
+
+## Gate decisions at close
+
+| Gate | Decision |
+| --- | --- |
+| Round 1 residual intervention | The locked test passed for parametric conflict at the threshold and fell short for switching. The later leak-free controls found similar recovery under noise, so the selected locations support a disruption result. |
+| Conflict Map C6 and Interference Tracing I1 G0 | Both fell short. The original marker-based and downstream intervention stages stayed closed. The later Multi-Signal Conflict experiments use their own locks. |
+| Multi-Signal Conflict G-M0 and G-M1 | Both passed. The behavioral interaction replicated on independent originals. |
+| Multi-Signal Conflict G-M2 and scope | The held-out neutral readout reached 72.27% against 80%. Paired scope accuracy was 5.00%. Formal causal confirmation and capability preservation remain unevaluated. The later path-patching result is an exploratory pilot. |
+| I9 state directions and transfer | None of the five candidate state directions passed its held-out criterion. OLMo-2 1B fell short of the behavioral transfer thresholds. Cross-family and scale generalization remain open. |
+
+The evidence locates candidate contributions and demonstrates that changing the B18H21 output can change answers on the tested prompts. A general mechanism for selecting the active rule remains unresolved. The focused comparison with earlier research documents precedents and limits the novelty claim. [Prior work](../multi_signal_conflict/literature.md)
+
+The original run records and null results are retained with their protocols. All 17 derived tables from the full head scan and all 130 files in the path-patching inventory verified locally. The detailed report records hardware differences and the same-batch sham and structural-null checks. [Artifacts and runtime](../multi_signal_conflict/results/vast-v1/report.md#run-records)
+
+## Round 1 and Conflict Map evidence
 
 Model: Pythia 6.9B, step 143,000, FP16. All runs used the weights hash `4f677685…daab89c` from Phase 19.
 
@@ -13,7 +49,7 @@ Intervals are 95% unless stated otherwise:
 - **Conflict map:** 10,000 resamples of originals within answer pairs, seed 20, with answer pairs weighted equally.
 - **Patching lower limits:** one-sided at α = 0.05/6.
 
-## 1. Gate decisions
+### 1. Gate decisions
 
 | Gate | Criterion | Result | Decision |
 | --- | --- | --- | --- |
@@ -24,7 +60,7 @@ Intervals are 95% unless stated otherwise:
 
 The conflict-map gate failed, so the later span and head experiments for the conflict map are not licensed by this gate. The model does not follow the validity cue in both line orders.
 
-## 2. Behavior: what each kind of conflict costs (conflict map, held-out)
+### 2. Behavior: what each kind of conflict costs (conflict map, held-out)
 
 | Condition | Accuracy | Mean gold margin (logits) |
 | --- | ---: | ---: |
@@ -47,7 +83,7 @@ The conflict-map gate failed, so the later span and head experiments for the con
 
 This replicates Phase 19 with independent controls. With length-matched T0+, T1 was 33.6 points lower (25.0–43.0). With an agreeing second rule as the control, held-out C5 is 33.1 points lower.
 
-## 3. Rule selection: the model does not use the validity cue
+### 3. Rule selection under the validity cue
 
 | C6 measure (held-out) | Value |
 | --- | ---: |
@@ -65,7 +101,7 @@ Changing which rule the cue names barely moves the answer: the mean margin is 0.
 
 Round 1 gives a converging result. When asked for the current rule's mapping without the observation (the content query), the model is 96.5% correct with T0+ but 55.5% with T1. The ordinal query ("first or second line") has no information: the model answers "second" for 92–100% of items.
 
-## 4. Where the interference sits (Round 1 patching)
+### 4. Where the interference sits (Round 1 patching)
 
 | Contrast | Selected cells (discovery) | Held-out R patch | Leak-free shams (cross / mean) | Noise | Reading |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -77,7 +113,7 @@ Round 1 gives a converging result. When asked for the current rule's mapping wit
 - Readout at the answer position starts around state 9–10 and reaches 0.8 recovery around state 20, with the same profile for S and P.
 - The logit-lens difference T0+ − T1 is positive from state 8 onward (paired interval above 0). Neutral minus incongruent turns positive later, around state 17–20.
 
-## 5. Reproducibility checks
+### 5. Reproducibility checks
 
 | Check | Result |
 | --- | --- |
@@ -87,7 +123,7 @@ Round 1 gives a converging result. When asked for the current rule's mapping wit
 | Conflict-map C5 paraphrase agreement (held-out) | 77.9% (74.7–81.1); 0 stable-correct and 0 stable-incorrect originals, so H4 group sizes are not adequate |
 | Same patch on two GPUs (L4 versus T4) | P recovery 0.29–0.31 versus 0.28–0.30 |
 
-## 6. What the evidence supports
+### 6. Question status at the end of Round 1
 
 **Supported**
 - An expired rule in context costs about 33 points on neutral rules. The cost comes from the conflict itself: an agreeing second rule costs nothing.
@@ -101,9 +137,9 @@ Round 1 gives a converging result. When asked for the current rule's mapping wit
 
 **Open**
 - Whether P and S share a mechanism. Only P passed the Round 1 gate, and only at the threshold.
-- Development across checkpoints, other model sizes, and an independent task family.
-- Gate N, the literature check.
+- Development across checkpoints, other model sizes, and an independent task family. The later Pythia checkpoint and OLMo-2 results are recorded in the closeout above.
+- Gate N, the literature check. The later focused comparison is linked in the closeout above.
 
-Next-step constraint: the Round 2 parts that need the model to respond to the in-force marker (F5, minimal marker pairs, scope probes) are not open. Their behavioral precondition failed in C6. Any further mechanistic work should target the observed failure, the interference at the source tokens, rather than a selector the model does not show behaviorally.
+The Round 2 marker-based stages (F5, minimal marker pairs, and scope probes) stayed closed after C6 fell short. Later experiments examined the interference at source tokens under the separate Multi-Signal Conflict protocol.
 
 Raw data, which is not in git: `outputs/phase20/round1/` and `outputs/phase20/conflict-map/`. [Extra conflict-map statistics](conflict-map-extra-stats.json) · [Decision log](decision_log.md)

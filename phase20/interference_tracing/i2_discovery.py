@@ -15,11 +15,11 @@ TASKS = (("old_mapping", "old_slot"), ("old_mapping", "last_prompt_token"),
          ("gold", "last_prompt_token"))
 
 
-def read_discovery(manifest, root):
+def read_discovery(manifest, root, splits=("train", "tune")):
     groups = defaultdict(list)
     manifest_hash = digest(manifest)
     for row in read(manifest)["trials"]:
-        if row["split"] in ("train", "tune"):
+        if row["split"] in splits:
             groups[(row["split"], row["item_id"])].append(row)
     rows, arrays, hashes, runtime, parity = [], defaultdict(list), {}, None, []
     for (split, name), entries in groups.items():

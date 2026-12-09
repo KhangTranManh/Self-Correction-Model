@@ -120,17 +120,7 @@ In the separate rule-switching test, an expired rule lowered final-checkpoint ne
 
 ## Phase 20 — Mechanisms of rule conflict (Pythia 6.9B, step 143k)
 
-Phase 20 moved from behavior to layer readouts and activation patching, using locked gates.
-
-**Two kinds of conflict.** An expired rule in context costs 33.1 points relative to an agreeing second rule (+30.9 to +35.2), and the agreeing rule itself costs nothing. A rule that contradicts stored knowledge costs 28.1 points, and 40.9 with a strong prior.
-
-**Rule selection.** The model does not use an explicit validity cue to choose between two rules. Accuracy is 50.0% when the rule in force comes first, and the behavioral gate of the conflict map failed. Under conflict it often cannot state the current mapping (55.5% versus 96.5%).
-
-**Patching.** The expired rule’s answer token (layers 6–9) and subject and condition tokens (layers 8–12) were sensitive to disruption. Leak-free noise controls gave similar recovery. The Round 1 gate passed at its threshold for parametric conflict. [Round 1 evidence](phase20/results/evidence-summary.md)
-
-**Interference tracing.** I1 measured conflict costs of 11.88 and 9.84 percentage points with two length-matched neutral controls, below the 15-point G0 threshold. In a separate I2 design, tune accuracy was 53.12% under conflict and 100% with matched neutral text. Held-out probe evaluation is pending. [Interference tracing](phase20/interference_tracing/README.md)
-
-**Multi-Signal Conflict.** The R0 audit recovered the single-rule answer with 96.09% balanced accuracy on tune. The first A4 pilot crosses a familiar or reversed current rule with earlier-rule conflict. Seven of eight score groups were saved and verified before Colab was shut down. The interaction estimate awaits the final group. [Multi-Signal Conflict](phase20/multi_signal_conflict/README.md) · [Phase 20 README](phase20/README.md)
+**Closed.** Phase 20 replicated the interaction between familiar knowledge and expired rules. Swapping one attention head's output changed some answers, while the tested upstream sequence produced no choice changes. Reliable selection of the active rule remains unresolved. [Phase 20 results and numbers](phase20/README.md) · [Closeout and gate decisions](phase20/results/evidence-summary.md)
 
 ## Data rules
 

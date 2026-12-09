@@ -111,3 +111,9 @@ Extra paired statistics on held-out items, computed after the gate:
 - The model answers with rule A's mapping on 52.0% of items regardless of the cue.
 
 [Evidence summary](evidence-summary.md) · [Extra statistics](conflict-map-extra-stats.json)
+
+## Phase 20 closeout
+
+Phase 20 closes with the Round 1 and Conflict Map decisions, the Interference Tracing v1.2 record, and the completed Multi-Signal Conflict follow-up. The independent A4 confirmation passed G-M1 at +1.388 logit. Conflict Map C6, Interference Tracing I1 G0, and Multi-Signal Conflict G-M2 and paired scope fell short of their respective criteria. Those decisions delimit the registered intervention and capability-preservation stages. [Closeout evidence](evidence-summary.md#gate-decisions-at-close)
+
+The final RTX 4080 SUPER measurements cover all 384 heads in blocks 9–20 and an exploratory finite patch of B12H1 → B15H16 → B18H21. The sequence caused zero candidate-choice changes in the pilot. Direct substitution of B18H21 at the answer query changed choices in each condition. The same-batch sham and structural-null controls matched exactly. The exploratory result leaves formal confirmation, the upstream selection mechanism, and cross-family transfer open. [Consolidated results](../multi_signal_conflict/results/vast-v1/report.md#exploratory-path-patching)
