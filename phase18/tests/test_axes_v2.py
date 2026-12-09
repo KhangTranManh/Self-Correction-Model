@@ -1,12 +1,11 @@
 """Axes v2 preparation, runner and aggregation checks. No GPU or model calls.
 
-The sandbox test needs the local pinned Docker CPU image; it is skipped when Docker is absent.
+The sandbox test needs the local pinned Docker CPU image; it is skipped when Docker or any
+sandbox image is absent and fails when a sandbox image with a different ID is present.
 """
 import io
 import json
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -18,13 +17,7 @@ sys.path.insert(0, str(HERE / 'deployment'))
 import prepare_axes_v2 as v2  # noqa: E402
 import run_axes_v2  # noqa: E402
 import score_axes_v2  # noqa: E402
-
-
-def docker_ready():
-    if not shutil.which('docker'):
-        return False
-    probe = subprocess.run(['docker', 'image', 'inspect', score_axes_v2.IMAGE], capture_output=True)
-    return probe.returncode == 0
+from axes_sandbox import require_sandbox_for_tests  # noqa: E402
 
 
 class PreparationTests(unittest.TestCase):
@@ -84,8 +77,11 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(config['budget']['automatic_retries'], 0)
 
 
-@unittest.skipUnless(docker_ready(), 'pinned Docker CPU sandbox unavailable')
 class CanonicalSandboxTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        require_sandbox_for_tests()
+
     def test_canonical_A_in_isolated_sandbox(self):
         data, _ = v2.dataset()
         picks = ['distance_00_L2', 'scope_03_L1', 'scope_04_L2', 'baseline_complexity_02_L2']
