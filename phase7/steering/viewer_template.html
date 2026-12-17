@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Layer Viewer</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --blind: #257de0; --visible: #f47230; --steered: #00b894; --mark: #6a4ce2;
+  --neg: #1757ac; --mid: #efefef; --pos: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --blind: #338ced; --visible: #e76624; --steered: #00a888; --mark: #9887ef;
+    --neg: #338ced; --mid: #383838; --pos: #eb6263;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+  --blind: #338ced; --visible: #e76624; --steered: #00a888; --mark: #9887ef;
+  --neg: #338ced; --mid: #383838; --pos: #eb6263;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+p.lede { color: var(--ink-2); margin: 0 0 16px; max-width: 75ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 12px; }
+label { font-size: 12px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 6px 8px; max-width: 100%; }
+.card { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring);
+  padding: 14px; margin-bottom: 14px; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 16px; font-size: 13px; }
+.meta b { display: block; font-size: 11px; color: var(--ink-2); font-weight: 500; }
+.scroll { overflow-x: auto; position: relative; }
+canvas { display: block; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-top: 8px; align-items: center; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+.ramp { width: 120px; height: 10px; border-radius: 3px; display: inline-block; vertical-align: middle; margin: 0 6px; }
+#tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ring), 0 4px 16px rgba(0,0,0,.15); border-radius: 8px; padding: 8px 10px;
+  font-size: 12px; display: none; z-index: 10; max-width: 280px; }
+#tip .k { color: var(--ink-2); }
+.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+.tokens { font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.9; word-break: break-word; }
+.tokens span { padding: 1px 0; border-radius: 3px; cursor: pointer; }
+.tokens span.sel { outline: 2px solid var(--mark); }
+h2 { font-size: 14px; margin: 0 0 8px; }
+.note { font-size: 12px; color: var(--ink-2); }
+details pre { white-space: pre-wrap; font-size: 12px; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>How a solution passes through the layers</h1>
+  <p class="lede">The model's own correct blind solution is fed token by token after three prompts: blind,
+    answer-visible, and answer-visible with the steering vector added. Each cell is the logit-lens
+    log-probability of the next solution token at one residual state. Red cells mean the visible prompt
+    makes that token less likely than the blind prompt does.</p>
+  <div class="controls">
+    <label>Item <select id="item"></select></label>
+    <label>Cell color <select id="mode">
+      <option value="diff_vb">Visible − blind</option>
+      <option value="diff_sv">Steered − visible</option>
+      <option value="blind">Blind log-prob</option>
+      <option value="visible">Visible log-prob</option>
+      <option value="visible_steered">Steered log-prob</option>
+    </select></label>
+  </div>
+  <div class="card meta" id="meta"></div>
+  <div class="card">
+    <h2>Token × residual state</h2>
+    <div class="scroll" id="scroll"><canvas id="heat"></canvas></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <h2>Solution text <span class="note">(click a token)</span></h2>
+      <div class="tokens" id="tokens"></div>
+    </div>
+    <div class="card">
+      <h2 id="lineTitle">Selected token across states</h2>
+      <canvas id="line"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--blind)"></i>blind</span>
+        <span><i class="sw" style="background:var(--visible)"></i>visible</span>
+        <span><i class="sw" style="background:var(--steered)"></i>visible + steering</span>
+      </div>
+      <div class="note" id="tops"></div>
+    </div>
+  </div>
+  <div class="card">
+    <details><summary>Free generation with the answer visible (no steering)</summary><pre id="vtext"></pre></details>
+  </div>
+</main>
+<div id="tip"></div>
+<script>
+const DATA = /*DATA*/null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+let cur = 0, selTok = null;
+
+function hex(h) { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function mix(a, b, t) { return a.map((x, i) => Math.round(x + (b[i] - x) * t)); }
+function diverge(v, lim) {
+  const t = Math.max(-1, Math.min(1, v / lim));
+  const mid = hex(css('--mid'));
+  // Lower log-prob (negative difference) is red; higher is blue.
+  const c = t < 0 ? mix(mid, hex(css('--pos')), -t) : mix(mid, hex(css('--neg')), t);
+  return `rgb(${c})`;
+}
+function seq(v) {  // log-prob in [-8, 0] -> light to dark blue
+  const t = Math.max(0, Math.min(1, 1 + v / 8));
+  const c = mix(hex(css('--mid')), hex(css('--blind')), t);
+  return `rgb(${c})`;
+}
+
+const FLOOR = -10;  // below this in both runs the lens carries no readable signal
+function cellValue(it, mode, s, j) {
+  const r = it.runs;
+  const pair = (a, b) => Math.max(a, b) < FLOOR ? 0 : Math.max(a, FLOOR) - Math.max(b, FLOOR);
+  if (mode === 'diff_vb') return pair(r.visible.logp[s][j], r.blind.logp[s][j]);
+  if (mode === 'diff_sv') return pair(r.visible_steered.logp[s][j], r.visible.logp[s][j]);
+  return r[mode].logp[s][j];
+}
+
+const CW = 9, CH = 10, LEFT = 34, TOP = 18, BOTTOM = 22;
+function drawHeat() {
+  const it = DATA.items[cur], mode = $('mode').value;
+  const T = it.tokens.length, S = it.runs.blind.logp.length;
+  const cv = $('heat'), dpr = window.devicePixelRatio || 1;
+  const w = LEFT + T * CW + 8, h = TOP + S * CH + BOTTOM;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  g.fillStyle = css('--surface'); g.fillRect(0, 0, w, h);
+  const diff = mode.startsWith('diff');
+  for (let s = 0; s < S; s++) for (let j = 0; j < T; j++) {
+    const v = cellValue(it, mode, s, j);
+    g.fillStyle = diff ? diverge(v, 3) : seq(v);
+    g.fillRect(LEFT + j * CW, TOP + (S - 1 - s) * CH, CW - 1, CH - 1);
+  }
+  g.fillStyle = css('--ink-2'); g.font = '10px system-ui'; g.textAlign = 'right';
+  for (let s = 0; s < S; s += 4) g.fillText(s, LEFT - 6, TOP + (S - 1 - s) * CH + 8);
+  g.textAlign = 'left'; g.fillText('state ↑', 2, 11);
+  const mk = (j, color) => { g.strokeStyle = color; g.lineWidth = 2;
+    g.strokeRect(LEFT + j * CW - 1, TOP - 1, CW + 1, S * CH + 1); };
+  if (it.j_dec != null) mk(it.j_dec, css('--mark'));
+  if (selTok != null) mk(selTok, css('--ink'));
+  const st = DATA.state;
+  g.strokeStyle = css('--steered'); g.setLineDash([4, 3]); g.lineWidth = 1;
+  const y = TOP + (S - 1 - st) * CH + CH / 2; g.beginPath(); g.moveTo(LEFT, y); g.lineTo(LEFT + T * CW, y); g.stroke();
+  g.setLineDash([]);
+  g.textAlign = 'left'; g.fillStyle = css('--ink-2');
+  g.fillText('token →', LEFT, TOP + S * CH + 16);
+  $('legend').innerHTML = diff
+    ? `<span>−3<i class="ramp" style="background:linear-gradient(90deg,${css('--pos')},${css('--mid')},${css('--neg')})"></i>+3 nats</span>
+       <span>${mode === 'diff_vb' ? 'Red: the visible prompt makes the token less likely than blind' : 'Red: steering makes the token less likely than plain visible'}. Gray where both are below −10 nats.</span>`
+    : `<span>−8<i class="ramp" style="background:linear-gradient(90deg,${css('--mid')},${css('--blind')})"></i>0 nats</span>`;
+  $('legend').innerHTML += `<span><i class="sw" style="background:var(--mark)"></i>decision digit (gold vs old)</span>
+    <span><i class="sw" style="background:var(--steered)"></i>steered state ${st}</span>`;
+}
+
+function drawLine() {
+  const it = DATA.items[cur]; const j = selTok ?? it.j_dec ?? 0;
+  const cv = $('line'), dpr = window.devicePixelRatio || 1;
+  const w = cv.parentElement.clientWidth - 28, h = 200;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const S = it.runs.blind.logp.length, L = 30, R = 8, Tp = 8, B = 22;
+  const x = s => L + s * (w - L - R) / (S - 1), lo = -12, y = v => Tp + (Math.min(0, Math.max(lo, v)) / lo) * (h - Tp - B);
+  g.strokeStyle = css('--grid'); g.fillStyle = css('--ink-2'); g.font = '10px system-ui';
+  for (const v of [0, -4, -8, -12]) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - R, y(v)); g.stroke(); g.fillText(v, 4, y(v) + 3); }
+  for (let s = 0; s < S; s += 4) g.fillText(s, x(s) - 4, h - 6);
+  for (const [run, color] of [['blind', '--blind'], ['visible', '--visible'], ['visible_steered', '--steered']]) {
+    g.strokeStyle = css(color); g.lineWidth = 2; g.beginPath();
+    for (let s = 0; s < S; s++) { const p = [x(s), y(it.runs[run].logp[s][j])]; s ? g.lineTo(...p) : g.moveTo(...p); }
+    g.stroke();
+  }
+  $('lineTitle').textContent = `Token ${j}: “${it.tokens[j].replace(/\n/g, '⏎')}” — log-prob by state`;
+  const top = run => [8, 14, 20, 24, S - 1].map(s => `${s}: “${(DATA.vocab[it.runs[run].tops[s][j]] ?? '?').replace(/\n/g, '⏎')}”`).join(' · ');
+  $('tops').innerHTML = `<p><b>Top-1 lens token, visible</b><br>${top('visible')}</p><p><b>Blind</b><br>${top('blind')}</p>`;
+}
+
+function drawTokens() {
+  const it = DATA.items[cur], S = it.runs.blind.logp.length - 1;
+  $('tokens').innerHTML = '';
+  it.tokens.forEach((t, j) => {
+    const sp = document.createElement('span');
+    sp.textContent = t;
+    const d = it.runs.visible.logp[S][j] - it.runs.blind.logp[S][j];
+    sp.style.background = Math.abs(d) > 0.3 ? diverge(d, 3) : 'transparent';
+    if (j === selTok) sp.className = 'sel';
+    sp.onclick = () => { selTok = j; render(); };
+    $('tokens').appendChild(sp);
+  });
+}
+
+function render() {
+  const it = DATA.items[cur];
+  $('meta').innerHTML = `
+    <div><b>Problem</b>${it.pid} (${it.role})</div>
+    <div><b>Gold answer</b>${it.gold}</div>
+    <div><b>Earlier answer shown</b>${it.initial_final ?? '—'} (${it.initial_correct ? 'right' : 'wrong'})</div>
+    <div><b>Visible re-solve without steering</b>${it.visible_base_correct ? 'correct' : 'wrong'}</div>
+    <div style="grid-column:1/-1"><b>Question</b>${it.question}</div>`;
+  $('vtext').textContent = it.visible_base_text;
+  drawHeat(); drawTokens(); drawLine();
+}
+
+function init() {
+  if (!DATA) { document.querySelector('main').innerHTML += '<p>No data embedded.</p>'; return; }
+  DATA.items.forEach((it, i) => {
+    const o = document.createElement('option'); o.value = i;
+    o.textContent = `${it.pid} · old ${it.initial_correct ? 'right' : 'wrong'} · visible ${it.visible_base_correct ? 'correct' : 'wrong'}`;
+    $('item').appendChild(o);
+  });
+  $('item').onchange = e => { cur = +e.target.value; selTok = null; render(); };
+  $('mode').onchange = drawHeat;
+  const cv = $('heat'), tip = $('tip');
+  cv.addEventListener('mousemove', e => {
+    const it = DATA.items[cur], r = cv.getBoundingClientRect();
+    const j = Math.floor((e.clientX - r.left - LEFT) / CW), S = it.runs.blind.logp.length;
+    const s = S - 1 - Math.floor((e.clientY - r.top - TOP) / CH);
+    if (j < 0 || j >= it.tokens.length || s < 0 || s >= S) { tip.style.display = 'none'; return; }
+    const f = v => v.toFixed(2), rr = it.runs;
+    tip.innerHTML = `<b>“${it.tokens[j].replace(/\n/g, '⏎')}”</b> token ${j}, state ${s}<br>
+      <span class="k">log p blind</span> ${f(rr.blind.logp[s][j])} · <span class="k">visible</span> ${f(rr.visible.logp[s][j])} ·
+      <span class="k">steered</span> ${f(rr.visible_steered.logp[s][j])}<br>
+      <span class="k">top-1 visible</span> “${(DATA.vocab[rr.visible.tops[s][j]] ?? '?').replace(/\n/g, '⏎')}”`;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 290) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+  });
+  cv.addEventListener('mouseleave', () => tip.style.display = 'none');
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), j = Math.floor((e.clientX - r.left - LEFT) / CW);
+    if (j >= 0 && j < DATA.items[cur].tokens.length) { selTok = j; render(); }
+  });
+  addEventListener('resize', drawLine);
+  render();
+}
+init();
+</script>
+</body>
+</html>

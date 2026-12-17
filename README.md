@@ -26,6 +26,8 @@ The chart compares judging two candidate solutions with a random fallback for in
 | 18 | Can a model update code after a requirement changes? | Engineering pilots tested changed contracts and traced a scope failure. The reports document how sampling settings affected the measured results. [Phase 18](phase18/README.md) |
 | 19 | How do learned knowledge and earlier rules affect rule following? | On matched prompts, an expired rule reduced final-checkpoint accuracy by **33.6 points** for Pythia 6.9B and **42.2 points** for 12B. [Phase 19 results and checkpoint measures](phase19/README.md) |
 | 20 | Where do competing rules affect the answer? | The interaction between familiar knowledge and expired rules replicated. Changing a single head output could change some answers in the pilot. Reliable active-rule selection remains unresolved. [Phase 20 results and numbers](phase20/README.md) |
+| 21 | How do models select and use the relevant rule? | Models could recover source and clause information separately and still choose the wrong answer. Replacing B18H21 output changed the answer margin by **+0.454 logit at B18** and **+0.167 at the output** on 24 paired situations. [Phase 21 closeout](phase21/README.md#phase-21-closeout-and-handoff) |
+| 22 | How does a measured influence propagate through later blocks? | The archive audit paired the B18 and final effects and prepared a GPU replay. The study will measure downstream attenuation and test which components contribute. [Phase 22 study and status](phase22/README.md) |
 
 <details>
 <summary>Earlier phase reports</summary>

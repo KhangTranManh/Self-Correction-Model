@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 22 · Suy giảm hiệu ứng B18H21</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#f7f7f1; --card:#fff; --ink:#172b2c; --muted:#4c6262; --line:#d7dfda;
+    --teal:#146650; --tint:#e9f3ed; --attention:#176f80; --mlp:#a44b2c; --normalization:#644498;
+    --radius:17px; --mono:ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-family:system-ui,'Segoe UI',sans-serif;
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); line-height:1.55; }
+  a { color:var(--teal); text-underline-offset:.18em; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  button:focus-visible, a:focus-visible { outline:3px solid #256a92; outline-offset:4px; }
+  header, main, footer { width:min(1120px,calc(100% - 44px)); margin-inline:auto; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:21px 0 14px; border-bottom:1px solid var(--line); }
+  .identity { display:flex; gap:12px; align-items:center; font-weight:700; }
+  .phase { padding:5px 10px; border-radius:7px; background:var(--teal); color:white; white-space:nowrap; font:600 .82rem var(--mono); }
+  header a { font-size:.88rem; white-space:nowrap; }
+  .hero { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:end; padding:32px 0 25px; }
+  h1, h2, h3, p { margin:0; }
+  h1 { max-width:22ch; font-size:clamp(2rem,4.65vw,3.95rem); line-height:1.02; letter-spacing:-.055em; }
+  h2 { font-size:clamp(1.28rem,2.4vw,1.78rem); line-height:1.18; letter-spacing:-.026em; }
+  h3 { font-size:1rem; }
+  .hero p, .intro { color:var(--muted); margin-top:9px; }
+  fieldset { margin:0; padding:0; border:0; min-inline-size:0; }
+  legend { color:var(--muted); padding:0; margin-bottom:7px; font-size:.82rem; font-weight:650; }
+  .segment { display:inline-flex; flex-wrap:wrap; gap:3px; padding:4px; border:1px solid var(--line); background:#fff; border-radius:11px; }
+  .segment button, .blocks button { background:transparent; border:1px solid transparent; border-radius:7px; padding:7px 10px; font-size:.84rem; font-weight:650; }
+  .segment button:hover, .blocks button:hover { background:#eef1ee; }
+  .segment button[aria-pressed=true], .blocks button[aria-pressed=true] { background:var(--teal); color:#fff; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 2px 7px #162b2010; margin-bottom:18px; padding:23px; }
+  .section-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; }
+  .annotation { font-size:.8rem; color:var(--muted); }
+  .numbers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:15px 0 4px; border-block:1px solid var(--line); }
+  .number { padding:10px 14px; }
+  .number:first-child { padding-left:0; }
+  .number + .number { border-left:1px solid var(--line); }
+  .number span { display:block; color:var(--muted); font-size:.83rem; }
+  .number strong { display:block; font:700 clamp(1.03rem,2.4vw,1.65rem) var(--mono); color:var(--teal); }
+  .chart { height:250px; position:relative; }
+  canvas { width:100%; height:100%; display:block; }
+  .chart-note { min-height:1.6em; color:var(--muted); font-size:.86rem; }
+  .chart-note b { color:var(--ink); }
+  .criteria { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:17px; }
+  .criterion { text-align:left; background:#fff; border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:11px; padding:12px; }
+  .criterion:hover { background:#f6f7f3; }
+  .criterion[aria-pressed=true] { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 8%,white); }
+  .criterion span { display:block; font-size:.86rem; font-weight:680; }
+  .criterion strong { display:block; font:700 clamp(1.04rem,2.2vw,1.6rem) var(--mono); color:var(--accent); margin-top:4px; }
+  .attention { --accent:var(--attention); }
+  .mlp { --accent:var(--mlp); }
+  .normalization { --accent:var(--normalization); }
+  .criterion-result { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:24px; align-items:stretch; margin-top:18px; }
+  .blocks { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 12px; }
+  .blocks button { border-color:var(--line); }
+  .bar-selection { width:100%; display:grid; grid-template-columns:38px 1fr auto; align-items:center; gap:8px; border:1px solid transparent; border-radius:7px; background:transparent; padding:5px; text-align:left; font-size:.82rem; }
+  .bar-selection:hover, .bar-selection[aria-pressed=true] { background:#f2f5f1; border-color:var(--line); }
+  .track { height:11px; border-radius:3px; background:#eef0ee; position:relative; }
+  .track::before { content:''; position:absolute; width:1px; inset:0 auto 0 50%; background:#637a74; }
+  .fill { display:block; background:var(--accent); position:absolute; top:1px; bottom:1px; border-radius:2px; }
+  .digits { font:600 .85rem var(--mono); font-variant-numeric:tabular-nums; }
+  .stat-detail { border:1px solid var(--line); background:#f7f8f4; border-radius:12px; padding:15px 17px; }
+  .stat-detail dl { display:grid; grid-template-columns:auto 1fr; gap:8px 12px; margin:12px 0 0; font-size:.87rem; }
+  dt { color:var(--muted); }
+  dd { margin:0; font-variant-numeric:tabular-nums; }
+  .controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; margin-top:15px; }
+  .controls > div { min-width:0; }
+  .controls h3 { margin-bottom:5px; }
+  table { width:100%; border-collapse:collapse; border-spacing:0; font-size:.85rem; }
+  th, td { padding:8px 5px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:not(:first-child), th:not(:first-child) { text-align:right; }
+  th { color:var(--muted); font-weight:650; }
+  .callout { margin-top:16px; padding:12px 14px; background:var(--tint); border-left:4px solid var(--teal); border-radius:0 9px 9px 0; font-size:.91rem; }
+  footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; color:var(--muted); padding:3px 0 25px; font-size:.8rem; }
+  @media (max-width:780px) {
+    .hero, .criterion-result, .controls { grid-template-columns:1fr; }
+    .hero { padding-top:23px; }
+    .chart { height:226px; }
+  }
+  @media (max-width:460px) {
+    header, main, footer { width:calc(100% - 20px); }
+    header { padding-top:12px; }
+    .identity { gap:7px; font-size:.83rem; }
+    .phase { font-size:.72rem; padding:4px 6px; }
+    header a { font-size:.77rem; }
+    .panel { padding:13px; }
+    .numbers .number { padding:8px 6px; }
+    .number span { font-size:.74rem; }
+    .criteria { gap:5px; }
+    .criterion { padding:7px; }
+    .criterion span { font-size:.73rem; overflow-wrap:anywhere; }
+    .chart { height:208px; }
+    .stat-detail { padding:12px; }
+    .stat-detail dl { gap:5px 8px; font-size:.81rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="identity"><span class="phase">PHASE 22</span> <span>Lan truyền ảnh hưởng</span></div>
+  <a href="../README.md">README và phương pháp</a>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <h1>Hiệu ứng B18H21 suy giảm ở đâu?</h1>
+      <p>Pythia 6.9B cố định · 24 tình huống replay · trọng tâm B19–22</p>
+    </div>
+    <fieldset>
+      <legend>Chiều đưa output B18H21 từ câu nguồn vào câu nhận</legend>
+      <div class="segment" id="directions">
+        <button type="button" data-side="conflict" aria-pressed="true">Đồng thuận → Xung đột</button>
+        <button type="button" data-side="agreement" aria-pressed="false">Xung đột → Đồng thuận</button>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="panel" aria-labelledby="trajectory-title">
+    <div class="section-head"><h2 id="trajectory-title">Quỹ đạo qua các block</h2><span class="annotation">Hiệu ứng so với lượt đối chứng · logit</span></div>
+    <div class="numbers" aria-live="polite">
+      <div class="number"><span>Hiệu ứng tại S18</span><strong id="s18"></strong></div>
+      <div class="number"><span>Thay đổi S18 → S22</span><strong id="early"></strong></div>
+      <div class="number"><span>Hiệu ứng tại S32</span><strong id="s32"></strong></div>
+    </div>
+    <div class="chart"><canvas id="trajectory" role="img" aria-label="Biểu đồ hiệu ứng can thiệp từ S18 đến S32 và khoảng tin cậy 95%"></canvas></div>
+    <p id="trajectory-note" class="chart-note" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="criteria-title">
+    <div class="section-head"><h2 id="criteria-title">Ba thành phần ở B19–22</h2><span class="annotation">Ảnh hưởng lên ưu thế đáp án · logit</span></div>
+    <p class="intro" id="criteria-note" aria-live="polite"></p>
+    <div class="criteria" role="group" aria-label="Chọn thành phần">
+      <button type="button" class="criterion attention" data-term="attention" aria-pressed="false"><span>Attention</span><strong id="total-attention"></strong></button>
+      <button type="button" class="criterion mlp" data-term="mlp" aria-pressed="false"><span>MLP</span><strong id="total-mlp"></strong></button>
+      <button type="button" class="criterion normalization" data-term="normalization" aria-pressed="true"><span>Normalization</span><strong id="total-normalization"></strong></button>
+    </div>
+    <div class="criterion-result">
+      <div>
+        <div class="blocks" role="group" aria-label="Chọn block" id="blocks">
+          <button type="button" data-block="19" aria-pressed="false">B19</button><button type="button" data-block="20" aria-pressed="true">B20</button>
+          <button type="button" data-block="21" aria-pressed="false">B21</button><button type="button" data-block="22" aria-pressed="false">B22</button>
+        </div>
+        <div id="term-bars"></div>
+      </div>
+      <div class="stat-detail" aria-live="polite">
+        <h3 id="detail-title"></h3>
+        <dl>
+          <dt>Đóng góp của phần đã chọn</dt><dd class="digits" id="detail-effect"></dd>
+          <dt>Khoảng 95%</dt><dd class="digits" id="detail-ci"></dd>
+          <dt>p sau Holm</dt><dd class="digits" id="detail-p"></dd>
+          <dt>Tổng thay đổi tại block</dt><dd class="digits" id="detail-total"></dd>
+        </dl>
+        <p class="intro" id="detail-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="patch-title">
+    <div class="section-head"><h2 id="patch-title">Thay output tại B20</h2><span class="annotation">Đo ngay sau B20</span></div>
+    <div class="controls">
+      <div>
+        <h3>Thay về giá trị đối chứng</h3>
+        <p class="annotation">Giữ S19 đã can thiệp. Δ thang đọc tính so với lượt gốc.</p>
+        <table aria-label="Thay từng nhánh, giữ S19 đã can thiệp">
+          <thead><tr><th scope="col">Nhánh được thay</th><th scope="col">σ tăng</th><th scope="col">Δ do thang đọc</th></tr></thead>
+          <tbody id="clamps"></tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Đặt một nhánh bằng 0</h3>
+        <table aria-label="Thang chuẩn hóa trên lượt gốc khi bỏ một nhánh">
+          <thead><tr><th scope="col">Output tại B20 trên lượt gốc</th><th scope="col">σ tăng</th></tr></thead>
+          <tbody id="zero"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="callout" id="scale-note" aria-live="polite"></div>
+  </section>
+</main>
+<footer>
+  <span>B20 replay khớp 144 residual FP16. Đây là phép đo cục bộ trên các tình huống đã dùng.</span>
+  <span><a href="../../outputs/phase22/iip/r22-1-replay/report.json">Quỹ đạo</a> · <a href="../../outputs/phase22/iip/r22-2-b19-22/report.json">Phân rã</a> · <a href="../../outputs/phase22/iip/r22-3-b20-local/report.json">Patch B20</a></span>
+</footer>
+<script type="application/json" id="evidence">{"conflict":{"trajectory":{"s18":{"mean":0.4539388020833333,"ci95":[0.32876790364583336,0.59521484375]},"s32":{"mean":0.16731770833333334,"ci95":[0.11521809895833335,0.22200520833333334]},"d":{"mean":-0.28662109375,"ci95":[-0.3795572916666667,-0.20833333333333334]},"states":[{"state":18,"mean":0.4539388020833333,"ci95":[0.32876790364583336,0.59521484375]},{"state":19,"mean":0.4091796875,"ci95":[0.2955729166666667,0.5362996419270832]},{"state":20,"mean":0.3375651041666667,"ci95":[0.24788004557291668,0.4371744791666667]},{"state":21,"mean":0.2981770833333333,"ci95":[0.2177734375,0.3875325520833333]},{"state":22,"mean":0.2706705729166667,"ci95":[0.19759114583333334,0.35205078125]},{"state":23,"mean":0.2605794270833333,"ci95":[0.18994140625,0.3390299479166667]},{"state":24,"mean":0.24967447916666666,"ci95":[0.17936197916666666,0.3274739583333333]},{"state":25,"mean":0.24495442708333334,"ci95":[0.17643229166666666,0.31982421875]},{"state":26,"mean":0.2353515625,"ci95":[0.16927083333333334,0.306640625]},{"state":27,"mean":0.23665364583333334,"ci95":[0.17154947916666666,0.3076171875]},{"state":28,"mean":0.22623697916666666,"ci95":[0.16145833333333334,0.296875]},{"state":29,"mean":0.203125,"ci95":[0.140625,0.2708333333333333]},{"state":30,"mean":0.19498697916666666,"ci95":[0.14127604166666666,0.2516276041666667]},{"state":31,"mean":0.15885416666666666,"ci95":[0.11067708333333333,0.20930989583333334]},{"state":32,"mean":0.16731770833333334,"ci95":[0.11521809895833335,0.22200520833333334]}]},"branch":{"blocks":[{"block":19,"total":{"mean":-0.044759115,"ci95":[-0.060058594,-0.032063802]},"terms":{"attention":{"mean":0.001471136,"ci95":[-0.003120821,0.005843005],"negative_originals":9,"positive_originals":15,"p":0.6009399060093991,"p_holm":1.0},"mlp":{"mean":-0.013258808,"ci95":[-0.017327373,-0.00972245],"negative_originals":17,"positive_originals":7,"p":0.001999800019998,"p_holm":0.027997200279972004},"normalization":{"mean":-0.032365087,"ci95":[-0.041288541,-0.024329976],"negative_originals":20,"positive_originals":4,"p":0.00019998000199980003,"p_holm":0.004599540045995401},"residual_rounding":{"mean":-4.7811e-05,"ci95":[-0.000161274,6.2045e-05],"negative_originals":11,"positive_originals":13},"readout_rounding":{"mean":-0.000558545,"ci95":[-0.001989002,0.000919934],"negative_originals":14,"positive_originals":10}}},{"block":20,"total":{"mean":-0.071614583,"ci95":[-0.098795573,-0.047526042]},"terms":{"attention":{"mean":-0.009325794,"ci95":[-0.016482783,-0.002891916],"negative_originals":18,"positive_originals":6,"p":0.027297270272972702,"p_holm":0.250974902509749},"mlp":{"mean":-0.010256468,"ci95":[-0.015111204,-0.005893617],"negative_originals":18,"positive_originals":6,"p":0.0212978702129787,"p_holm":0.23427657234276572},"normalization":{"mean":-0.053188908,"ci95":[-0.069255822,-0.038708216],"negative_originals":20,"positive_originals":4,"p":0.00019998000199980003,"p_holm":0.004599540045995401},"residual_rounding":{"mean":7.7085e-05,"ci95":[-6.6705e-05,0.00021337],"negative_originals":10,"positive_originals":14},"readout_rounding":{"mean":0.001079502,"ci95":[-0.000900446,0.003044128],"negative_originals":10,"positive_originals":14}}},{"block":21,"total":{"mean":-0.039388021,"ci95":[-0.05061849,-0.029296875]},"terms":{"attention":{"mean":0.003224744,"ci95":[0.001631957,0.004957564],"negative_originals":5,"positive_originals":19,"p":0.005699430056994301,"p_holm":0.06839316068393161},"mlp":{"mean":-0.002243272,"ci95":[-0.004556335,9.499e-06],"negative_originals":7,"positive_originals":17,"p":0.6535346465353464,"p_holm":1.0},"normalization":{"mean":-0.039636952,"ci95":[-0.05131966,-0.029081196],"negative_originals":20,"positive_originals":4,"p":0.00019998000199980003,"p_holm":0.004599540045995401},"residual_rounding":{"mean":-5.2567e-05,"ci95":[-0.000147017,4.7644e-05],"negative_originals":14,"positive_originals":10},"readout_rounding":{"mean":-0.000679974,"ci95":[-0.002202371,0.000895996],"negative_originals":12,"positive_originals":12}}},{"block":22,"total":{"mean":-0.02750651,"ci95":[-0.035807292,-0.019856771]},"terms":{"attention":{"mean":-0.010819577,"ci95":[-0.014260337,-0.007368061],"negative_originals":21,"positive_originals":3,"p":9.999000099990002e-05,"p_holm":0.0023997600239976003},"mlp":{"mean":-0.000414421,"ci95":[-0.002032398,0.001254683],"negative_originals":11,"positive_originals":13,"p":0.84001599840016,"p_holm":1.0},"normalization":{"mean":-0.016648839,"ci95":[-0.021639296,-0.012167385],"negative_originals":20,"positive_originals":4,"p":0.00019998000199980003,"p_holm":0.004599540045995401},"residual_rounding":{"mean":5.3529e-05,"ci95":[-4.8422e-05,0.000156215],"negative_originals":13,"positive_originals":11},"readout_rounding":{"mean":0.000322797,"ci95":[-0.001235348,0.001861202],"negative_originals":9,"positive_originals":15}}}],"combined_change":{"mean":-0.183268229,"ci95":[-0.243001302,-0.130692546]},"combined_terms":{"attention":{"mean":-0.01544949,"ci95":[-0.027130844,-0.005908434]},"mlp":{"mean":-0.02617297,"ci95":[-0.035034352,-0.01834964]},"normalization":{"mean":-0.141839785,"ci95":[-0.18350237,-0.104300867]},"residual_rounding":{"mean":3.0237e-05,"ci95":[-0.0001637,0.000218463]},"readout_rounding":{"mean":0.000163779,"ci95":[-0.001411962,0.001675648]}}},"patch":{"cells":{"000":{"sigma_growth_pp":{"mean":15.029039590734518,"ci95":[14.855299984500201,15.204040204100748]},"normalization":{"mean":-0.14443703269239072,"ci95":[-0.1718744374223199,-0.11735811637129386]},"decoded_margin":{"mean":0.8028566164855153,"ci95":[0.6255866134231561,0.9825190558024177]},"sigma19":{"mean":4.464886634566489,"ci95":[4.450174852714185,4.47958915032449]},"sigma20":{"mean":5.135791518503968,"ci95":[5.11686623778338,5.15437394078467]}},"001":{"sigma_growth_pp":{"mean":15.026406143119729,"ci95":[14.855989346116258,15.197796089201557]},"normalization":{"mean":-0.14440528905591357,"ci95":[-0.17186171304985481,-0.1173029340320213]},"decoded_margin":{"mean":0.7926017259123362,"ci95":[0.6145618999715448,0.9739207332827295]},"sigma19":{"mean":4.464886634566489,"ci95":[4.450174852714185,4.47958915032449]},"sigma20":{"mean":5.135672078676987,"ci95":[5.116766853655128,5.154227314116702]}},"010":{"sigma_growth_pp":{"mean":15.03351887350953,"ci95":[14.86083311436697,15.207254508915069]},"normalization":{"mean":-0.14444082589169807,"ci95":[-0.17186654137959936,-0.11735650805395882]},"decoded_margin":{"mean":0.7937004311213639,"ci95":[0.6152312236034347,0.9753187019288643]},"sigma19":{"mean":4.464886634566489,"ci95":[4.450174852714185,4.47958915032449]},"sigma20":{"mean":5.135993876023698,"ci95":[5.117022393695482,5.154615676152161]}},"011":{"sigma_growth_pp":{"mean":15.031241252770826,"ci95":[14.861275588621575,15.202489559748106]},"normalization":{"mean":-0.14442742183279736,"ci95":[-0.17189159847433527,-0.11732363624307607]},"decoded_margin":{"mean":0.7834367694798967,"ci95":[0.6035447035531546,0.9658310674174281]},"sigma19":{"mean":4.464886634566489,"ci95":[4.450174852714185,4.47958915032449]},"sigma20":{"mean":5.135888476364834,"ci95":[5.117048033702869,5.154408364019888]}},"100":{"sigma_growth_pp":{"mean":15.032764521476324,"ci95":[14.859843747616909,15.206782656769127]},"normalization":{"mean":-0.19760878516472025,"ci95":[-0.2231140231595256,-0.17398983162762416]},"decoded_margin":{"mean":1.159794126421473,"ci95":[0.9993387720811651,1.3267392651408707]},"sigma19":{"mean":4.4641969664830485,"ci95":[4.449327401939695,4.478988731830269]},"sigma20":{"mean":5.135170283735579,"ci95":[5.116027186361351,5.154042554467888]}},"101":{"sigma_growth_pp":{"mean":15.028864410596926,"ci95":[14.858348013331447,15.200525796979841]},"normalization":{"mean":-0.1975212486480519,"ci95":[-0.2229530789878569,-0.17393014802840845]},"decoded_margin":{"mean":1.1495599974504802,"ci95":[0.989749463688756,1.3154786547739483]},"sigma19":{"mean":4.4641969664830485,"ci95":[4.449327401939695,4.478988731830269]},"sigma20":{"mean":5.134993361258522,"ci95":[5.115940992064046,5.1538628381854]}},"110":{"sigma_growth_pp":{"mean":15.03600703871904,"ci95":[14.864554021328336,15.208587333976077]},"normalization":{"mean":-0.1975825135267736,"ci95":[-0.22301134823246227,-0.17399218261566834]},"decoded_margin":{"mean":1.1506090338273636,"ci95":[0.9916982073247231,1.3156009352704943]},"sigma19":{"mean":4.4641969664830485,"ci95":[4.449327401939695,4.478988731830269]},"sigma20":{"mean":5.135315700704891,"ci95":[5.1161710655849335,5.154204011731353]}},"111":{"sigma_growth_pp":{"mean":15.035761755602811,"ci95":[14.864645503208248,15.206669199412593]},"normalization":{"mean":-0.19762594041766643,"ci95":[-0.22298540222921195,-0.17409790438542502]},"decoded_margin":{"mean":1.140249930795545,"ci95":[0.9825566142601571,1.3040715415084674]},"sigma19":{"mean":4.4641969664830485,"ci95":[4.449327401939695,4.478988731830269]},"sigma20":{"mean":5.135299947386314,"ci95":[5.116277085391027,5.154134552307008]}}},"incoming_signal_term":{"mean":-0.053051830152082424,"ci95":[-0.06922100032563498,-0.03847926459159526]},"scale_step_change_term":{"mean":-0.0001370775731932632,"ci95":[-0.000313393393077859,4.9643425008350025e-05]},"zero_write_scale_growth_pp":{"clean":{"both_writes":{"mean":15.029039590734518,"ci95":[14.855299984500201,15.204040204100748]},"attention_zero":{"mean":8.896045545092178,"ci95":[8.780498376406955,9.017096518012869]},"mlp_zero":{"mean":6.376677907906842,"ci95":[6.285539739587399,6.470494403360218]},"extra_reduction_from_zeroing_mlp":{"mean":2.519367637185335,"ci95":[2.4026010575726806,2.6378205250720446]}},"upstream":{"both_writes":{"mean":15.035761755602811,"ci95":[14.864645503208248,15.206669199412593]},"attention_zero":{"mean":8.895492767458201,"ci95":[8.78266192898285,9.013582033111183]},"mlp_zero":{"mean":6.381423379249656,"ci95":[6.291479152716139,6.47253044047328]},"extra_reduction_from_zeroing_mlp":{"mean":2.5140693882085454,"ci95":[2.3962933045988595,2.6335901184902757]}}}}},"agreement":{"trajectory":{"s18":{"mean":-0.45458984375,"ci95":[-0.5953776041666666,-0.3292602539062501]},"s32":{"mean":-0.17838541666666666,"ci95":[-0.23307291666666666,-0.12630208333333334]},"d":{"mean":0.2762044270833333,"ci95":[0.19759114583333334,0.369140625]},"states":[{"state":18,"mean":-0.45458984375,"ci95":[-0.5953776041666666,-0.3292602539062501]},{"state":19,"mean":-0.4112955729166667,"ci95":[-0.5367879231770833,-0.298828125]},{"state":20,"mean":-0.3411458333333333,"ci95":[-0.44108479817708335,-0.2511352539062501]},{"state":21,"mean":-0.3004557291666667,"ci95":[-0.39062906901041666,-0.21956380208333334]},{"state":22,"mean":-0.2721354166666667,"ci95":[-0.3546549479166667,-0.19904785156250013]},{"state":23,"mean":-0.2620442708333333,"ci95":[-0.34082438151041666,-0.1918904622395834]},{"state":24,"mean":-0.2550455729166667,"ci95":[-0.33122151692708335,-0.18619791666666666]},{"state":25,"mean":-0.24869791666666666,"ci95":[-0.3229166666666667,-0.18131510416666666]},{"state":26,"mean":-0.24267578125,"ci95":[-0.3146158854166667,-0.17740478515625005]},{"state":27,"mean":-0.24348958333333334,"ci95":[-0.3115234375,-0.18098958333333334]},{"state":28,"mean":-0.23079427083333334,"ci95":[-0.298828125,-0.16861165364583344]},{"state":29,"mean":-0.2119140625,"ci95":[-0.2753987630208333,-0.15266927083333334]},{"state":30,"mean":-0.19921875,"ci95":[-0.2552083333333333,-0.14615885416666666]},{"state":31,"mean":-0.16569010416666666,"ci95":[-0.21484375,-0.11881510416666667]},{"state":32,"mean":-0.17838541666666666,"ci95":[-0.23307291666666666,-0.12630208333333334]}]},"branch":{"blocks":[{"block":19,"total":{"mean":0.043294271,"ci95":[0.029785156,0.059244792]},"terms":{"attention":{"mean":-0.002383906,"ci95":[-0.006346861,0.002081982],"negative_originals":15,"positive_originals":9,"p":0.39566043395660433,"p_holm":1.0},"mlp":{"mean":0.013481949,"ci95":[0.009978054,0.017539507],"negative_originals":7,"positive_originals":17,"p":0.0021997800219978004,"p_holm":0.028597140285971406},"normalization":{"mean":0.032190207,"ci95":[0.024190236,0.041083691],"negative_originals":4,"positive_originals":20,"p":0.00019998000199980003,"p_holm":0.004599540045995401},"residual_rounding":{"mean":-7.5014e-05,"ci95":[-0.000204452,5.0062e-05],"negative_originals":11,"positive_originals":13},"readout_rounding":{"mean":8.1034e-05,"ci95":[-0.002447738,0.002651913],"negative_originals":14,"positive_originals":10}}},{"block":20,"total":{"mean":0.07014974,"ci95":[0.047363281,0.095865885]},"terms":{"attention":{"mean":0.005672078,"ci95":[8.5707e-05,0.011801644],"negative_originals":9,"positive_originals":15,"p":0.1708829117088291,"p_holm":1.0},"mlp":{"mean":0.010635769,"ci95":[0.006160111,0.015588135],"negative_originals":6,"positive_originals":18,"p":0.025097490250974904,"p_holm":0.250974902509749},"normalization":{"mean":0.053160568,"ci95":[0.039047174,0.068902116],"negative_originals":4,"positive_originals":20,"p":0.00019998000199980003,"p_holm":0.004599540045995401},"residual_rounding":{"mean":-0.000160215,"ci95":[-0.000240233,-7.8151e-05],"negative_originals":17,"positive_originals":7},"readout_rounding":{"mean":0.000841541,"ci95":[-0.001395957,0.00298281],"negative_originals":11,"positive_originals":13}}},{"block":21,"total":{"mean":0.040690104,"ci95":[0.030924479,0.051106771]},"terms":{"attention":{"mean":-0.000943281,"ci95":[-0.003584229,0.002388286],"negative_originals":16,"positive_originals":8,"p":0.5933406659334066,"p_holm":1.0},"mlp":{"mean":0.002537242,"ci95":[0.000152452,0.004927434],"negative_originals":16,"positive_originals":8,"p":0.6087391260873912,"p_holm":1.0},"normalization":{"mean":0.039798321,"ci95":[0.029134186,0.051588522],"negative_originals":4,"positive_originals":20,"p":0.00019998000199980003,"p_holm":0.004599540045995401},"residual_rounding":{"mean":5.111e-06,"ci95":[-9.1267e-05,0.000110009],"negative_originals":13,"positive_originals":11},"readout_rounding":{"mean":-0.000707288,"ci95":[-0.002394105,0.000851364],"negative_originals":14,"positive_originals":10}}},{"block":22,"total":{"mean":0.028320312,"ci95":[0.01969401,0.037109375]},"terms":{"attention":{"mean":0.008312157,"ci95":[0.004657611,0.012124844],"negative_originals":7,"positive_originals":17,"p":0.0011998800119988001,"p_holm":0.017998200179982},"mlp":{"mean":0.000987791,"ci95":[-0.000706013,0.002647948],"negative_originals":14,"positive_originals":10,"p":0.683031696830317,"p_holm":1.0},"normalization":{"mean":0.017085606,"ci95":[0.012445961,0.022222877],"negative_originals":4,"positive_originals":20,"p":0.00019998000199980003,"p_holm":0.004599540045995401},"residual_rounding":{"mean":-5.534e-05,"ci95":[-0.000148504,3.4658e-05],"negative_originals":13,"positive_originals":11},"readout_rounding":{"mean":0.001990099,"ci95":[0.000285025,0.003585735],"negative_originals":8,"positive_originals":16}}}],"combined_change":{"mean":0.182454427,"ci95":[0.130045573,0.241210938]},"combined_terms":{"attention":{"mean":0.010657047,"ci95":[0.001321164,0.021761378]},"mlp":{"mean":0.02764275,"ci95":[0.019655497,0.036578706]},"normalization":{"mean":0.142234702,"ci95":[0.105031223,0.183749619]},"residual_rounding":{"mean":-0.000285458,"ci95":[-0.000506269,-6.8264e-05]},"readout_rounding":{"mean":0.002205386,"ci95":[0.000502231,0.004094852]}}},"patch":{"cells":{"000":{"sigma_growth_pp":{"mean":15.034627223309451,"ci95":[14.8663815354873,15.21242272820084]},"normalization":{"mean":-0.3005341132393113,"ci95":[-0.3328578623932571,-0.26845938208928194]},"decoded_margin":{"mean":2.0137950371755493,"ci95":[1.8615528936989323,2.1676461639246556]},"sigma19":{"mean":4.478384871018576,"ci95":[4.460625904665158,4.4963981108758455]},"sigma20":{"mean":5.151598558386282,"ci95":[5.129389186167001,5.1737889690741135]}},"001":{"sigma_growth_pp":{"mean":15.03744790918104,"ci95":[14.868678414793386,15.213946939880909]},"normalization":{"mean":-0.30055550742580245,"ci95":[-0.33290661292461,-0.2684440164949294]},"decoded_margin":{"mean":2.024368510011681,"ci95":[1.871007377218738,2.1787630006249636]},"sigma19":{"mean":4.478384871018576,"ci95":[4.460625904665158,4.4963981108758455]},"sigma20":{"mean":5.151729046864085,"ci95":[5.129495682349971,5.173990829737864]}},"010":{"sigma_growth_pp":{"mean":15.02502628443159,"ci95":[14.857406571251598,15.202307575125486]},"normalization":{"mean":-0.3003660467687318,"ci95":[-0.33264475200254023,-0.2683196891876822]},"decoded_margin":{"mean":2.019594575627617,"ci95":[1.866185917728773,2.173479169831872]},"sigma19":{"mean":4.478384871018576,"ci95":[4.460625904665158,4.4963981108758455]},"sigma20":{"mean":5.151164645668016,"ci95":[5.129055810544821,5.173313878848287]}},"011":{"sigma_growth_pp":{"mean":15.0288974292769,"ci95":[14.86116166981586,15.20534928479908]},"normalization":{"mean":-0.3004259017088407,"ci95":[-0.3327251499622006,-0.2683108443708383]},"decoded_margin":{"mean":2.030067750405212,"ci95":[1.8759083622628032,2.1839713055669905]},"sigma19":{"mean":4.478384871018576,"ci95":[4.460625904665158,4.4963981108758455]},"sigma20":{"mean":5.151342126899564,"ci95":[5.129136155478046,5.173496984358071]}},"100":{"sigma_growth_pp":{"mean":15.03281015683991,"ci95":[14.863199546223285,15.2117222242706]},"normalization":{"mean":-0.24755909155270883,"ci95":[-0.2787666107542363,-0.21650408649631292]},"decoded_margin":{"mean":1.6562690155046706,"ci95":[1.4732034079676866,1.8398452402716339]},"sigma19":{"mean":4.47913504359816,"ci95":[4.461503908925164,4.497048889150477]},"sigma20":{"mean":5.152373763315293,"ci95":[5.130512550436265,5.174310421666786]}},"101":{"sigma_growth_pp":{"mean":15.029492936812062,"ci95":[14.859343146418952,15.209241673424323]},"normalization":{"mean":-0.24737122005317672,"ci95":[-0.27854281811440285,-0.2162448893326497]},"decoded_margin":{"mean":1.6669380243266314,"ci95":[1.4863743901133897,1.8487626818897653]},"sigma19":{"mean":4.47913504359816,"ci95":[4.461503908925164,4.497048889150477]},"sigma20":{"mean":5.152230047020027,"ci95":[5.130272942349289,5.1741479218131055]}},"110":{"sigma_growth_pp":{"mean":15.024437196127986,"ci95":[14.855881580533392,15.201880280279473]},"normalization":{"mean":-0.24736790151351276,"ci95":[-0.27842173008318144,-0.2163074848748145]},"decoded_margin":{"mean":1.6620452766601892,"ci95":[1.482224162389429,1.843027516633004]},"sigma19":{"mean":4.47913504359816,"ci95":[4.461503908925164,4.497048889150477]},"sigma20":{"mean":5.151995514679964,"ci95":[5.130185094995425,5.173885728883052]}},"111":{"sigma_growth_pp":{"mean":15.02843392432551,"ci95":[14.859167863656012,15.206469305609101]},"normalization":{"mean":-0.247373545371342,"ci95":[-0.2784921523313947,-0.21632354932261252]},"decoded_margin":{"mean":1.672555248846301,"ci95":[1.495045892124049,1.852080987207758]},"sigma19":{"mean":4.47913504359816,"ci95":[4.461503908925164,4.497048889150477]},"sigma20":{"mean":5.152178654101429,"ci95":[5.130204440654001,5.174110168679952]}}},"incoming_signal_term":{"mean":0.05292587937307647,"ci95":[0.038602001964483795,0.06891533588756303]},"scale_step_change_term":{"mean":0.00023468849489277207,"ci95":[-0.0001258268760767788,0.0005783296668026454]},"zero_write_scale_growth_pp":{"clean":{"both_writes":{"mean":15.034627223309451,"ci95":[14.8663815354873,15.21242272820084]},"attention_zero":{"mean":8.98954314488464,"ci95":[8.88514449603972,9.102097857122137]},"mlp_zero":{"mean":6.27448317508986,"ci95":[6.163205274039724,6.392937258418882]},"extra_reduction_from_zeroing_mlp":{"mean":2.715059969794781,"ci95":[2.5777047789892347,2.8484334360868893]}},"upstream":{"both_writes":{"mean":15.02843392432551,"ci95":[14.859167863656012,15.206469305609101]},"attention_zero":{"mean":8.988367598783881,"ci95":[8.882938386590812,9.102187800140626]},"mlp_zero":{"mean":6.2717432751222475,"ci95":[6.161262805968051,6.390437548013801]},"extra_reduction_from_zeroing_mlp":{"mean":2.7166243236616316,"ci95":[2.5789525365934187,2.8530479309845744]}}}}}}</script>
+<script>
+  const evidence = JSON.parse(document.getElementById('evidence').textContent);
+  const termLabels = {attention: 'Attention', mlp: 'MLP', normalization: 'Normalization'};
+  const termNotes = {
+    attention: 'Phần thay đổi do output attention ghi vào residual stream.',
+    mlp: 'Phần thay đổi do output MLP ghi vào residual stream.',
+    normalization: 'Phần thay đổi khi đọc residual bằng cùng final LayerNorm tại hai state.'
+  };
+  const selected = {side: 'conflict', term: 'normalization', block: 20};
+  const get = id => document.getElementById(id);
+  const locale = (n, digits) => new Intl.NumberFormat('vi-VN', {minimumFractionDigits: digits, maximumFractionDigits: digits}).format(n);
+  function signed(n, digits=3) {
+    const epsilon = .5 * 10 ** -digits;
+    if (Math.abs(n) < epsilon) return locale(0, digits);
+    return (n > 0 ? '+' : '−') + locale(Math.abs(n), digits);
+  }
+  const percent = (n, digits=1) => locale(n, digits) + '%';
+  const interval = interval => `[${signed(interval[0])}; ${signed(interval[1])}]`;
+  const canvas = get('trajectory');
+  const ctx = canvas.getContext('2d');
+
+  function draw() {
+    const series = evidence[selected.side].trajectory.states;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (w < 24 || h < 24) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.scale(dpr, dpr);
+    const pad = {left:44, right:16, top:20, bottom:29};
+    const x = state => pad.left + (w - pad.left - pad.right) * (state - 18) / 14;
+    const y = value => pad.top + (h - pad.top - pad.bottom) * (.65 - value) / 1.3;
+    const color = selected.side === 'conflict' ? '#146650' : '#a44b2c';
+    ctx.fillStyle = '#eef5ef';
+    ctx.fillRect(x(18.63), pad.top, x(22.37) - x(18.63), h - pad.top - pad.bottom);
+    ctx.font = '11px system-ui';
+    ctx.textAlign = 'right';
+    for (const tick of [-.6, -.3, 0, .3, .6]) {
+      ctx.strokeStyle = tick ? '#e2e8e4' : '#8eaaa2';
+      ctx.beginPath(); ctx.moveTo(pad.left, y(tick)); ctx.lineTo(w - pad.right, y(tick)); ctx.stroke();
+      ctx.fillStyle = '#4c6262'; ctx.fillText(signed(tick, 1), pad.left - 8, y(tick) + 3);
+    }
+    ctx.textAlign = 'center';
+    for (const state of [18, 20, 22, 24, 26, 28, 30, 32]) {
+      if (w < 510 && [24, 26, 30].includes(state)) continue;
+      ctx.fillText(`S${state}`, x(state), h - 9);
+    }
+    ctx.beginPath();
+    series.forEach(({state, ci95}, i) => i ? ctx.lineTo(x(state), y(ci95[1])) : ctx.moveTo(x(state), y(ci95[1])));
+    [...series].reverse().forEach(({state, ci95}) => ctx.lineTo(x(state), y(ci95[0])));
+    ctx.closePath();
+    ctx.fillStyle = selected.side === 'conflict' ? '#14665021' : '#a44b2c21';
+    ctx.fill();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#567568';
+    ctx.beginPath(); ctx.moveTo(x(selected.block), pad.top); ctx.lineTo(x(selected.block), h-pad.bottom); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    series.forEach(({state, mean}, i) => i ? ctx.lineTo(x(state), y(mean)) : ctx.moveTo(x(state), y(mean)));
+    ctx.stroke();
+    ctx.fillStyle = color;
+    series.forEach(({state, mean}) => {
+      ctx.beginPath(); ctx.arc(x(state), y(mean), state === selected.block ? 5 : 2.7, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  function rowsInto(id, values) {
+    const body = get(id);
+    body.replaceChildren(...values.map(row => {
+      const tr = document.createElement('tr');
+      row.forEach((value, i) => {
+        const td = document.createElement(i ? 'td' : 'th');
+        if (i) td.className = 'digits'; else td.scope = 'row';
+        td.textContent = value;
+        tr.append(td);
+      });
+      return tr;
+    }));
+  }
+
+  function render() {
+    const current = evidence[selected.side];
+    const trajectory = current.trajectory;
+    const branch = current.branch;
+    const patch = current.patch;
+    for (const [field, dataName] of [['side','side'], ['term','term'], ['block','block']]) {
+      document.querySelectorAll(`button[data-${dataName}]`).forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset[dataName] === String(selected[field])));
+      });
+    }
+    get('s18').textContent = signed(trajectory.s18.mean);
+    get('early').textContent = signed(branch.combined_change.mean);
+    get('s32').textContent = signed(trajectory.s32.mean);
+    const state = trajectory.states.find(item => item.state === selected.block);
+    get('trajectory-note').textContent = `S${state.state} · ${signed(state.mean)} logit ${interval(state.ci95)}. B19–22 chiếm ${percent(100 * branch.combined_change.mean / trajectory.d.mean)} mức giảm ròng.`;
+    for (const term of Object.keys(termLabels)) get(`total-${term}`).textContent = signed(branch.combined_terms[term].mean);
+    get('criteria-note').textContent = `Normalization chiếm ${percent(100 * branch.combined_terms.normalization.mean / branch.combined_change.mean)} thay đổi ròng ở vùng này. Chọn từng thành phần hoặc block để xem số liệu.`;
+
+    const bars = get('term-bars');
+    bars.replaceChildren(...branch.blocks.map(block => {
+      const estimate = block.terms[selected.term];
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = `bar-selection ${selected.term}`;
+      item.dataset.block = block.block;
+      item.setAttribute('aria-pressed', String(block.block === selected.block));
+      item.setAttribute('aria-label', `B${block.block}, ${termLabels[selected.term]}, ${signed(estimate.mean)} logit`);
+      const label = document.createElement('span'); label.textContent = `B${block.block}`;
+      const track = document.createElement('span'); track.className = 'track';
+      const fill = document.createElement('span'); fill.className = 'fill';
+      const width = Math.min(50, Math.abs(estimate.mean) / .06 * 50);
+      fill.style.width = width + '%'; fill.style.left = (estimate.mean < 0 ? 50 - width : 50) + '%';
+      track.append(fill);
+      const value = document.createElement('span'); value.className = 'digits'; value.textContent = signed(estimate.mean);
+      item.append(label, track, value);
+      return item;
+    }));
+    const block = branch.blocks.find(item => item.block === selected.block);
+    const term = block.terms[selected.term];
+    get('detail-title').textContent = `B${selected.block} · ${termLabels[selected.term]}`;
+    get('detail-effect').textContent = `${signed(term.mean)} logit`;
+    get('detail-ci').textContent = interval(term.ci95);
+    get('detail-p').textContent = locale(term.p_holm, 4);
+    get('detail-total').textContent = signed(block.total.mean);
+    get('detail-note').textContent = termNotes[selected.term];
+
+    rowsInto('clamps', [['111', 'Giữ cả hai'], ['101', 'Thay attention'], ['110', 'Thay MLP'], ['100', 'Thay cả hai']].map(([key,label]) => [
+      label, percent(patch.cells[key].sigma_growth_pp.mean,3), signed(patch.cells[key].normalization.mean - patch.cells['000'].normalization.mean,6)
+    ]));
+    const zero = patch.zero_write_scale_growth_pp.clean;
+    rowsInto('zero', [['both_writes','Giữ cả hai'], ['attention_zero','Attention = 0'], ['mlp_zero','MLP = 0']].map(([key,label]) => [label, percent(zero[key].mean,2)]));
+    get('scale-note').textContent = `Đặt MLP bằng 0 làm σ tăng ít hơn ${locale(zero.extra_reduction_from_zeroing_mlp.mean,2)} điểm phần trăm so với đặt attention bằng 0. Trong phép thay về đối chứng, chênh lệch do thang đọc chủ yếu đến từ tín hiệu có sẵn ở S19 (${signed(patch.incoming_signal_term.mean,6)} logit; phần do đổi bước scale là ${signed(patch.scale_step_change_term.mean,6)}).`;
+    draw();
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button[data-side], button[data-term], button[data-block]');
+    if (!button) return;
+    if (button.dataset.side) selected.side = button.dataset.side;
+    if (button.dataset.term) selected.term = button.dataset.term;
+    if (button.dataset.block) selected.block = Number(button.dataset.block);
+    const focusBar = button.classList.contains('bar-selection') && document.activeElement === button;
+    render();
+    if (focusBar) get('term-bars').querySelector(`[data-block="${selected.block}"]`).focus();
+  });
+  get('blocks').addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    selected.block = Math.max(19, Math.min(22, selected.block + (event.key === 'ArrowRight' ? 1 : -1)));
+    render();
+    get('blocks').querySelector(`[data-block="${selected.block}"]`).focus();
+  });
+  new ResizeObserver(draw).observe(canvas);
+  render();
+</script>
+</body>
+</html>

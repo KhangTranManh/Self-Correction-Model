@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AGI Behavior-First Research · Kiến trúc, Số liệu &amp; Roadmap (Phases 1–20)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f5;
+      --ink: #1e2a32;
+      --muted: #4f626e;
+      --line: #d6dedc;
+      --card: #ffffff;
+      --accent: #1a635b;
+      --accent-soft: #e9f3f0;
+      --closed-bg: #eef2f3;
+      --closed-fg: #42545e;
+      --pub-bg: #e6f4ea;
+      --pub-fg: #145a32;
+      --open-bg: #fff4e0;
+      --open-fg: #8a5300;
+      --run-bg: #e7f0fe;
+      --run-fg: #1849a9;
+      --fail-bg: #fdecec;
+      --fail-fg: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15.5px/1.62 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    header, main, footer {
+      width: min(1200px, calc(100% - 2.5rem));
+      margin: auto;
+    }
+    header { padding: 2.8rem 0 1.4rem; }
+    .eyebrow {
+      margin: 0;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      font-size: .82rem;
+    }
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.16;
+      font-weight: normal;
+      letter-spacing: -.02em;
+    }
+    h1 { font-size: clamp(2rem, 4.3vw, 3.1rem); margin: .4rem 0 .75rem; max-width: 28ch; }
+    h2 { font-size: clamp(1.45rem, 2.8vw, 1.95rem); margin: 0 0 .85rem; }
+    h3 { font-size: 1.08rem; margin: 1.2rem 0 .45rem; font-weight: 700; }
+    p { margin: .5rem 0 .9rem; }
+    header > p.lead { max-width: 82ch; color: var(--muted); }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem 1.15rem;
+      padding: .75rem 0;
+      margin-top: 1rem;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: .93rem;
+    }
+    a { color: #145a52; text-underline-offset: .18em; }
+    a:hover { color: #0c3d37; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .86em;
+      background: #f0f3f2;
+      padding: .1em .35em;
+      border-radius: 4px;
+    }
+
+    .thesis-box {
+      margin-top: 1.1rem;
+      background: var(--accent-soft);
+      border: 1px solid #bfd9d2;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: .9rem 1.1rem;
+      font-size: .95rem;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: .95rem;
+      list-style: none;
+      padding: 0;
+      margin: 1.15rem 0 0;
+    }
+    .kpis li {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: .24rem solid var(--accent);
+      padding: .9rem 1rem;
+      border-radius: 6px;
+    }
+    .kpis strong { display: block; font-size: 1.12rem; line-height: 1.3; margin-bottom: .35rem; }
+    .kpis span { font-size: .88rem; color: var(--muted); display: block; }
+
+    section {
+      padding: 2.15rem 0;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1rem;
+      margin: .9rem 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: .9rem 0;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+    }
+    .card h3 { margin-top: 0; }
+
+    .arch-diagram {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    .arch-diagram svg {
+      display: block;
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: .75rem;
+      margin: .9rem 0;
+    }
+    .rule-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: .75rem .9rem;
+      font-size: .89rem;
+    }
+    .rule-item strong { color: var(--accent); display: block; margin-bottom: .2rem; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+      margin: .9rem 0;
+    }
+    .toolbar button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: .36rem .82rem;
+      border-radius: 999px;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+    .toolbar button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .toolbar .count { margin-left: auto; font-size: .85rem; color: var(--muted); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: .85rem 0 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      font-size: .9rem;
+    }
+    th, td {
+      padding: .58rem .75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    thead { background: #eaf2ef; }
+    thead th { font-weight: 700; color: #19302c; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.hidden { display: none; }
+
+    .badge {
+      display: inline-block;
+      padding: .14rem .52rem;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: .02em;
+    }
+    .b-closed { background: var(--closed-bg); color: var(--closed-fg); }
+    .b-pub { background: var(--pub-bg); color: var(--pub-fg); }
+    .b-open { background: var(--open-bg); color: var(--open-fg); }
+    .b-run { background: var(--run-bg); color: var(--run-fg); }
+    .b-fail { background: var(--fail-bg); color: var(--fail-fg); }
+    .b-pre { background: #e3f2fd; color: #0d47a1; }
+    .b-exp { background: #f3eef8; color: #5b2c6f; }
+    .b-desc { background: #eef2f3; color: #37474f; }
+
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.05rem 1.2rem;
+      margin: .95rem 0;
+    }
+    .stage.parallel { border-left-color: #8a5300; }
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .5rem;
+      margin-bottom: .45rem;
+    }
+    .stage-head h3 { margin: 0; font-size: 1.1rem; }
+    .gate-box {
+      background: var(--accent-soft);
+      border: 1px solid #c2dcd5;
+      padding: .65rem .85rem;
+      border-radius: 6px;
+      font-size: .89rem;
+      margin-top: .65rem;
+    }
+    .warn-box {
+      background: #fff8eb;
+      border: 1px solid #f0d7a3;
+      padding: .65rem .85rem;
+      border-radius: 6px;
+      font-size: .89rem;
+      margin-top: .65rem;
+    }
+    ul.clean { margin: .4rem 0 .4rem 1.2rem; padding: 0; }
+    ul.clean li { margin: .32rem 0; }
+    .muted { color: var(--muted); font-size: .89rem; }
+    footer { padding: 1.7rem 0 3rem; color: var(--muted); font-size: .88rem; }
+
+    @media print {
+      body { background: #fff; }
+      header { padding-top: 0; }
+      nav, .toolbar { display: none; }
+      section { break-inside: auto; }
+      .stage, .card, table, .arch-diagram { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">D:\AGI · Dựa theo khung <a href="README.md">README.md</a> · Cập nhật đến 2026-12-08</p>
+  <h1>AGI Behavior-First Research: Kiến trúc, Số liệu &amp; Roadmap Phases 1–20</h1>
+  <p class="lead">
+    Câu hỏi gốc: <em>Một mô hình ngôn ngữ nhỏ (SLM) có thể tự nhận ra, tự phân xử và tự sửa sai sót của chính mình không?</em>
+    Mọi nhãn đúng/sai đều do <strong>deterministic verifier</strong> quyết định (SymPy cho toán, chạy test cô lập cho code); LLM không bao giờ là correctness oracle.
+  </p>
+
+  <div class="thesis-box">
+    <strong>Kết luận tổng thể từ bằng chứng hiện có (<a href="README.md">README.md</a>):</strong>
+    Mọi mức tăng độ chính xác vững chắc trong dự án đều đến từ <strong>harness quanh một mô hình giữ nguyên trọng số</strong> (blind re-solving, probe routing, voting). Ở cấp độ mô hình, tín hiệu đúng/sai và kỹ năng phân xử có tồn tại, nhưng bị che khuất bởi lựa chọn không hợp lệ (format errors, lặp vòng, đáp số thứ ba) hoặc bị nhiễu từ quy tắc/đáp án cũ; SFT và DPO chủ yếu đổi cách biểu đạt hơn là tạo ra năng lực tự sửa tự chủ.
+  </div>
+
+  <nav aria-label="Điều hướng chính">
+    <a href="#architecture">1. Khung kiến trúc &amp; 7 Data Rules</a>
+    <a href="#main-result">2. Kết quả chính: Paper (P9–14)</a>
+    <a href="#foundation">3. Nền tảng (P1–8) &amp; Đã đóng (P15–17)</a>
+    <a href="#active">4. Nhánh đang chạy (P18–20)</a>
+    <a href="#literature">5. Literature Gate N</a>
+    <a href="#roadmap">6. Roadmap hành động</a>
+  </nav>
+
+  <ul class="kpis">
+    <li>
+      <strong>Zenodo Preprint (Phases 9–14)</strong>
+      <span><a href="https://doi.org/10.5281/zenodo.23541462">doi:10.5281/zenodo.23541462</a> · <code>E1</code> đạt 4/4 ô endpoint (<code>+0.32</code> to <code>+0.36</code>); 16/16 ô dương; <code>base</code> hợp lệ 51–90%; thua <code>vote@5</code> ở 15–16/16 ô.</span>
+    </li>
+    <li>
+      <strong>Phases 1–8 &amp; 15–17 · Đã đóng</strong>
+      <span>Blind re-solving thắng visible <code>25–32/80 vs 4–8/80</code> (P7); normalizer cứu S-format <code>31/80 → 45/80</code> không harm (P15); P16 dừng ở 2 sửa lỗi đơn lẻ; P17 đóng trước inference.</span>
+    </li>
+    <li>
+      <strong>Phase 18 · Contract Change A→B</strong>
+      <span>Qwen2.5-Coder-7B: lỗi ngầm vLLM 0.8.5 <code>repetition_penalty 1.1</code>. Đặt về <code>1.0</code> kéo Scope L2 <code>7/25 → 21/25</code> (<code>T=0.7</code>) &amp; <code>15/15</code> (<code>greedy</code>); <code>L20H19</code> giữ vai trò chính trong bug <code>' -('</code>.</span>
+    </li>
+    <li>
+      <strong>Phase 19–20 · Rule Conflict &amp; Tracing</strong>
+      <span>Xung đột ngữ cảnh tốn <code>33.1–42.2</code> điểm, tri thức <code>28.1</code> (<code>40.9</code> prior mạnh). <strong>Gate C6 Fail</strong> (<code>50.0%</code>). <code>I1</code> (5,120 prompts) đang chạy Colab L4, <code>I2</code> (4,096+4,096) đã khóa.</span>
+    </li>
+  </ul>
+</header>
+
+<main>
+  <section id="architecture">
+    <h2>1. Khung kiến trúc tổng thể (Hệ thống · Mô hình · Dữ liệu &amp; Gates)</h2>
+    <p class="muted">Kết hợp cấu trúc thực thi trong <a href="phase1/instructionAI/architecture.md">instructionAI/architecture.md</a>, <a href="serving/README.md">serving/README.md</a>, <a href="phase18/README.md">phase18/README.md</a>, <a href="phase20/README.md">phase20/README.md</a> và 7 quy tắc dữ liệu trong <a href="README.md">README.md</a>.</p>
+
+    <div class="arch-diagram" aria-label="Sơ đồ kiến trúc 3 tầng của dự án">
+      <svg viewBox="0 0 980 350" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#1a635b"/>
+          </marker>
+        </defs>
+
+        <!-- Layer 1 -->
+        <rect x="14" y="14" width="295" height="225" rx="8" fill="#ffffff" stroke="#1a635b" stroke-width="1.6"/>
+        <rect x="14" y="14" width="295" height="32" rx="8" fill="#eaf2ef"/>
+        <text x="26" y="35" font-size="13" font-weight="700" fill="#19302c">TẦNG 1 · MODEL LINEAGE &amp; SERVING</text>
+        <text x="26" y="64" font-size="12" font-weight="700" fill="#1e2a32">Nhánh Math/Self-Arbitration (P1–14):</text>
+        <text x="26" y="82" font-size="11.5" fill="#4f626e">• Qwen2.5-7B-Instruct → Self_Correction_v1</text>
+        <text x="26" y="99" font-size="11.5" fill="#4f626e">• warmstart-v2 → correction-sft-v3</text>
+        <text x="26" y="116" font-size="11.5" fill="#4f626e">• Judges: p10, p11-dpo, p12-dpo, p13b-verdict</text>
+        <text x="26" y="133" font-size="11.5" fill="#4f626e">• So sánh chéo: Llama-3.1-8B, Mistral-7B</text>
+        <text x="26" y="158" font-size="12" font-weight="700" fill="#1e2a32">Nhánh Code &amp; Pretraining (P18–20):</text>
+        <text x="26" y="176" font-size="11.5" fill="#4f626e">• Qwen2.5-Coder-7B-Instruct (TP2, vLLM guard)</text>
+        <text x="26" y="193" font-size="11.5" fill="#4f626e">• Pythia (160M, 410M, 1B, 1.4B, 6.9B, 12B)</text>
+        <text x="26" y="210" font-size="11.5" fill="#4f626e">• OLMo-2 7B (Stage 1 &amp; Base) · Hash-pinned</text>
+        <text x="26" y="229" font-size="11" fill="#1a635b">serving/serve.sh · client.py (single/vote/self_check)</text>
+
+        <!-- Layer 2 -->
+        <rect x="342" y="14" width="295" height="225" rx="8" fill="#ffffff" stroke="#1a635b" stroke-width="1.6"/>
+        <rect x="342" y="14" width="295" height="32" rx="8" fill="#eaf2ef"/>
+        <text x="354" y="35" font-size="13" font-weight="700" fill="#19302c">TẦNG 2 · HARNESS, SANDBOX &amp; ORACLE</text>
+        <text x="354" y="64" font-size="12" font-weight="700" fill="#1e2a32">Deterministic Verifiers (Không dùng LLM):</text>
+        <text x="354" y="82" font-size="11.5" fill="#4f626e">• Toán: SymPy + parser (lenient / strict / rescued)</text>
+        <text x="354" y="99" font-size="11.5" fill="#4f626e">• Code: Docker CPU sandbox cô lập (no-net,</text>
+        <text x="354" y="116" font-size="11.5" fill="#4f626e">  non-root, repeat-exec, mutation check)</text>
+        <text x="354" y="141" font-size="12" font-weight="700" fill="#1e2a32">Tách Coordinator ↔ Worker (P18–20):</text>
+        <text x="354" y="159" font-size="11.5" fill="#4f626e">• Coordinator giữ oracle, manifest SHA-256</text>
+        <text x="354" y="176" font-size="11.5" fill="#4f626e">• Sampling Guard: ép generation-config vllm,</text>
+        <text x="354" y="193" font-size="11.5" fill="#4f626e">  cấm thông số ẩn (repetition_penalty=1.0)</text>
+        <text x="354" y="210" font-size="11.5" fill="#4f626e">• Batch vs Scalar parity check (&lt; tol)</text>
+        <text x="354" y="229" font-size="11" fill="#1a635b">outputs/ (gitignored) · F:\AGI_data\phase14_hidden</text>
+
+        <!-- Layer 3 -->
+        <rect x="670" y="14" width="296" height="225" rx="8" fill="#ffffff" stroke="#1a635b" stroke-width="1.6"/>
+        <rect x="670" y="14" width="296" height="32" rx="8" fill="#eaf2ef"/>
+        <text x="682" y="35" font-size="13" font-weight="700" fill="#19302c">TẦNG 3 · MECHANISTIC &amp; GATED EVAL</text>
+        <text x="682" y="64" font-size="12" font-weight="700" fill="#1e2a32">Đọc &amp; Truy vết Bên trong (P5, 14, 18, 20):</text>
+        <text x="682" y="82" font-size="11.5" fill="#4f626e">• Residual states (0–32) + Linear Probes (OOS)</text>
+        <text x="682" y="99" font-size="11.5" fill="#4f626e">• Logit lens theo tầng (độ trễ / đảo dấu)</text>
+        <text x="682" y="116" font-size="11.5" fill="#4f626e">• Attention knockout (P18: L16, L20H19)</text>
+        <text x="682" y="133" font-size="11.5" fill="#4f626e">• Activation patching + Leak-free sham + Noise</text>
+        <text x="682" y="158" font-size="12" font-weight="700" fill="#1e2a32">Cơ chế Cổng Khóa (Preregistered Gates):</text>
+        <text x="682" y="176" font-size="11.5" fill="#4f626e">• E1/E2 (P14) · C0–C6 (P20: Fail tại C6)</text>
+        <text x="682" y="193" font-size="11.5" fill="#4f626e">• Interference Tracing: G0/G1 (I1) → G2 (I2)</text>
+        <text x="682" y="210" font-size="11.5" fill="#4f626e">  → Gate N (Lit) → I8 (Inhibition) &amp; I9 (Concept)</text>
+        <text x="682" y="229" font-size="11" fill="#1a635b">Bootstrap theo cluster/original (10,000 resamples)</text>
+
+        <!-- Arrows between layers -->
+        <line x1="309" y1="126" x2="340" y2="126" stroke="#1a635b" stroke-width="1.8" marker-end="url(#arr)"/>
+        <line x1="637" y1="126" x2="668" y2="126" stroke="#1a635b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+        <!-- Bottom bar: Research flow -->
+        <rect x="14" y="262" width="952" height="74" rx="8" fill="#e9f3f0" stroke="#bfd9d2"/>
+        <text x="28" y="286" font-size="12.5" font-weight="700" fill="#19302c">LUỒNG TIẾN HÓA CÂU HỎI NGHIÊN CỨU (PHASES 1 → 20)</text>
+        <text x="28" y="306" font-size="12" fill="#1e2a32">1) Sửa tự chủ (P1–8: blind &gt; visible, probe biết nhưng sửa kẹt)  →  2) Tự phân xử 2 lời giải (P9–14: skill thật, nghẽn bởi invalid choices, thua vote@5)</text>
+        <text x="28" y="325" font-size="12" fill="#1e2a32">3) Micro-update (P15–17: đóng)  →  4) Sửa theo hợp đồng A→B (P18: lộ bẫy sampling &amp; copy token)  →  5) Cơ chế xung đột quy tắc &amp; Interference Tracing (P19–20)</text>
+      </svg>
+    </div>
+
+    <h3>7 Data Rules bất biến (khung kiểm soát chất lượng của <a href="README.md">README.md</a>)</h3>
+    <div class="rules-grid">
+      <div class="rule-item"><strong>Rule 1 · Objective Oracle</strong>Đúng/sai từ verifier tất định (SymPy / test execution), không dùng LLM judge làm nhãn chuẩn.</div>
+      <div class="rule-item"><strong>Rule 2 · Natural Failures</strong>Lời giải sai trong train chuẩn phải là lỗi tự nhiên của model, không chèn sai tổng hợp.</div>
+      <div class="rule-item"><strong>Rule 3 · Frozen Eval Isolation</strong>Nguồn đánh giá đóng băng không bao giờ lọt vào train hay bước chọn dataset.</div>
+      <div class="rule-item"><strong>Rule 4 · Template Parity</strong><code>KEEP</code> và <code>REVISE</code> dùng chung phân phối prompt trung tính; các nhánh so sánh phải khớp token/sampling.</div>
+      <div class="rule-item"><strong>Rule 5 · Visible Rationale</strong>Rationale nhìn thấy được lưu để audit, tuyệt đối không gọi là "hidden chain-of-thought".</div>
+      <div class="rule-item"><strong>Rule 6 · Reproducible Adapters</strong>Mỗi adapter promote phải có config tái lập, dataset hash, frozen eval và bản backup local.</div>
+      <div class="rule-item"><strong>Rule 7 · Single-Opening Gates</strong>Endpoint được preregister và chỉ mở một lần; mọi thay đổi là amendment ghi trước khi chạy.</div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>Kiến trúc Serving (<a href="serving/README.md">serving/</a>)</h3>
+        <ul class="clean">
+          <li>Profile <code>original</code>: <code>original-solver</code>, <code>warmstart-v2</code>, <code>phase10-judge</code>.</li>
+          <li>Profile <code>v3</code>: <code>warmstart-v2-merged</code>, <code>correction-sft-v3</code> (~28 GB VRAM/profile trên V100 32 GB).</li>
+          <li>Chiến lược trên <code>client.py</code>: <code>single</code> (75.0%), <code>vote</code> (vote@5: 83.25–85.5%), <code>self_check</code> (ngang vote@3, thua vote@5).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Kiến trúc Sandbox &amp; Guard (<a href="phase18/README.md">phase18/</a>)</h3>
+        <ul class="clean">
+          <li><code>scripts/axes_sandbox.py</code>: chấm đa module trong Docker CPU cô lập, chống rò test/đột biến đầu vào.</li>
+          <li><code>configs/qwen_sampling.json</code> + <code>prepare_axes_v2.py</code>: khóa seed, phát hiện sai <code>--generation-config vllm</code>, lưu <code>serving_launch.json</code> và <code>run_manifest.json</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Kiến trúc Mechanistic (<a href="phase20/README.md">phase20/</a>)</h3>
+        <ul class="clean">
+          <li><code>mech.py</code>: logit lens, trích residual states và batched residual patching cho GPT-NeoX (Pythia).</li>
+          <li>Kiểm tra toàn vẹn lúc chạy: lens ở lớp cuối phải khớp logits FP16, identity patch = 0 đổi, kiểm tra hash weights Pythia 6.9B (<code>4f677685…</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="main-result">
+    <h2>2. Kết quả chính: The Paper (Phases 9–14)</h2>
+    <p>
+      <strong>Preprint đã xuất bản:</strong> Manh Khang Tran, <em>Why Self-Arbitration Looks Like Guessing: A Diagnostic Study of Small Language Models</em>, Zenodo, 2026 (<a href="https://doi.org/10.5281/zenodo.23541462">doi:10.5281/zenodo.23541462</a> · <a href="paper/Self_Arbitration_Zenodo.pdf">PDF</a> · <a href="paper/summary/SUMMARY_ALL.md">SUMMARY_ALL.md</a>).
+      Thiết kế: 4 mô hình (<code>Llama-3.1-8B</code>, <code>Mistral-7B</code>, <code>Self_Correction_v1</code>, <code>Qwen2.5-7B-Instruct</code>) × 4 tập (<code>ASDiv</code>, <code>MATH 1–3</code>, <code>GSM8K</code>, <code>SVAMP</code>), chấm cả 2 thứ tự AB/BA trên các cặp đúng-một.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Phát hiện (Finding)</th>
+            <th>Bằng chứng &amp; Số liệu chính xác</th>
+            <th>Tầng chứng cứ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Chấm 1 thứ tự trông như đoán mò</td>
+            <td>Độ chính xác 1 thứ tự ở parser chuẩn: <code>45–64%</code> trên 16 ô lưới (vd: Llama 50.2–57.3%, Mistral 47.4–51.3%, Self_Correction 49.0–56.3%, Qwen 45.1–63.5%).</td>
+            <td><span class="badge b-desc">descriptive</span></td>
+          </tr>
+          <tr>
+            <td><strong>Kỹ năng phân xử là có thật và tổng quát</strong></td>
+            <td>Skill index &gt; 0 ở <code>16/16</code> ô. <code>E1</code> đạt <code>4/4</code> ô endpoint: Llama ASDiv <code>+0.321</code>, Llama MATH <code>+0.362</code>, Mistral ASDiv <code>+0.335</code>, Mistral MATH <code>+0.344</code>.</td>
+            <td><span class="badge b-pre">preregistered</span></td>
+          </tr>
+          <tr>
+            <td>Position bias tốn rất ít điểm</td>
+            <td>Shapley decomposition: bias chỉ tốn <code>0–2.5</code> điểm (và <code>≤ 1.9</code> điểm với hàm liên kết probit ở mọi ô).</td>
+            <td><span class="badge b-exp">exploratory</span></td>
+          </tr>
+          <tr>
+            <td><strong>Lỗ hổng chính: judge không đưa ra lựa chọn hợp lệ</strong></td>
+            <td>Chỉ <code>51–90%</code> lần chấm <code>base</code> chọn hợp lệ A/B. Phần mất đến từ lỗi định dạng (tới <code>22.8</code> điểm ở Qwen), lặp vòng chạm trần token (tới <code>13.9</code>), và tự giải lại / đáp số thứ 3 (<code>2.6–16.4</code>).</td>
+            <td><span class="badge b-exp">exploratory</span></td>
+          </tr>
+          <tr>
+            <td>Một phần lớn là lỗi đọc định dạng câu</td>
+            <td>Đọc lại dòng cuối bằng extractor <code>rescued</code> nâng Qwen từ <code>45–64%</code> lên <code>72–88%</code> ở một thứ tự (audit 179 dòng: Qwen nhầm 0%).</td>
+            <td><span class="badge b-exp">exploratory</span></td>
+          </tr>
+          <tr>
+            <td>Ép dòng <code>Verdict: A/B</code> xóa phần lớn lựa chọn hỏng</td>
+            <td><code>base_c</code> đưa tỷ lệ chọn hợp lệ lên <code>79–99%</code>; khoảng cách <code>R − 1-order</code> co từ <code>6.4–43.3</code> xuống còn <code>2.1–13.6</code> điểm.</td>
+            <td><span class="badge b-exp">exploratory</span></td>
+          </tr>
+          <tr>
+            <td>Trung bình qua 2 thứ tự cộng thêm ít</td>
+            <td><code>E2</code> chỉ đạt <code>1/4</code> endpoint: Llama MATH <code>+5.0 [0.9, 9.3]</code>; tiệm cận kết quả Ren et al. 2023 (<code>+0.5</code> đến <code>+0.6</code>).</td>
+            <td><span class="badge b-pre">preregistered</span></td>
+          </tr>
+          <tr>
+            <td>Hidden state biết lời giải nào đúng</td>
+            <td>Linear probe pointwise đạt AUC <code>0.66–0.90</code> qua các tập (OOS AUC <code>0.77–0.90</code>), nhưng chỉ thắng đặc trưng bề mặt ổn định ở <code>Self_Correction</code>.</td>
+            <td><span class="badge b-exp">exploratory</span></td>
+          </tr>
+          <tr>
+            <td><strong>Tự phân xử không thắng được voting</strong></td>
+            <td>Judge→random thua <code>vote@3</code> ở <code>15/16</code> ô (<code>−1.7</code> đến <code>−9.6</code> điểm); <code>self_check</code> ngang <code>vote@3</code> (<code>−2.4</code> đến <code>+1.1</code>); <code>vote@5</code> thắng mọi chiến lược 2 ứng viên (vì <code>19.7–75.8%</code> cặp bất đồng sai cả 2).</td>
+            <td><span class="badge b-exp">exploratory</span></td>
+          </tr>
+          <tr>
+            <td>Probe-weighted <code>vote@3</code> giúp một số mô hình</td>
+            <td>Thắng <code>vote@3</code> ngoài mẫu cho Llama (2/3 cặp, <code>+1.7</code> to <code>+3.4</code>) và Mistral (3/3 cặp, <code>+3.2</code> to <code>+4.4</code>), không giúp Self_Correction hoặc Qwen; vẫn dưới <code>vote@5</code>.</td>
+            <td><span class="badge b-exp">exploratory</span></td>
+          </tr>
+          <tr>
+            <td>Câu hỏi mở: Qwen gốc vs Self_Correction</td>
+            <td>Qwen gốc có skill index lớn gấp <code>2–3×</code> con SFT (<code>0.47–0.61</code> vs <code>0.16–0.24</code>), nhưng mỗi mô hình chấm cặp riêng; tập train SFT <code>phase1_sft_train.jsonl</code> có tiên nghiệm "câu sau đúng" trong <code>513/513</code> dòng (phù hợp với lệch vị trí 2).</td>
+            <td><span class="badge b-open">open question</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Diễn tiến chi tiết dòng Tự phân xử (Phases 9–14)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Phase</th><th>Câu hỏi</th><th>Kết quả &amp; Số liệu chốt</th><th>Tài liệu</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Phase 9</strong></td><td>Tự kiểm tra bằng các lượt giải độc lập?</td><td><code>vote@5</code> tăng <code>+8</code> đến <code>+10.5</code> điểm (Holm <code>p &lt; 0.001</code>; đạt <code>83.25–85.5%</code> vs single <code>75.0%</code>); bất đồng bắt <code>82–85%</code> lỗi; chọn giữa 2 lời giải ở mức đoán (<code>44–52%</code>).</td><td><a href="phase9/docs/FINAL_REPORT.md">FINAL_REPORT</a></td></tr>
+          <tr><td><strong>Phase 10</strong></td><td>SFT trên phán đoán đúng có dạy được lựa chọn?</td><td>Không: <code>52.1% → 50.7%</code>; <code>self_check</code> <code>73.0%</code> (bằng chưa train), thua voting.</td><td><a href="phase10/docs/FINAL_REPORT.md">FINAL_REPORT</a></td></tr>
+          <tr><td><strong>Phase 11</strong></td><td>DPO trên phán đoán đúng vs sai?</td><td>Log-likelihood nhích (<code>67%</code> preference), lựa chọn thực tế giữ nguyên (<code>49.4%</code> vs <code>46.6%</code>, <code>+2.8</code> n.s.); thiên lệch vị trí 2 mạnh.</td><td><a href="phase11/docs/FINAL_REPORT.md">FINAL_REPORT</a></td></tr>
+          <tr><td><strong>Phase 12</strong></td><td>Chấm cả 2 thứ tự có lộ kỹ năng không? (SVAMP)</td><td><strong>Có (preregistered):</strong> consistent verdicts đúng <code>74.9%</code> sau order-swapped DPO (chưa train <code>68.7%</code>); self-check non-inferior với <code>vote@3</code>; <code>vote@5</code> vẫn nhất (<code>+8.0</code>).</td><td><a href="phase12/docs/FINAL_REPORT.md">FINAL_REPORT</a></td></tr>
+          <tr><td><strong>Phase 13</strong></td><td>Transfer sang GSM8K &amp; bỏ đáp án bịa?</td><td>Transfer (<code>79.3%</code> consistent); ép dòng verdict giảm invented answers xuống <code>2.1%</code> (từ <code>16.7%</code>); không judge nào thắng <code>vote@5</code>; hidden state đọc được (~<code>70%</code>) và DPO không đổi tín hiệu đó.</td><td><a href="phase13/docs/FINAL_REPORT.md">FINAL_REPORT</a></td></tr>
+          <tr><td><strong>Phase 14</strong></td><td>Tổng quát qua họ mô hình &amp; tập dữ liệu?</td><td><code>E1 4/4</code> (tổng quát), <code>E2 1/4</code> (có điều kiện); lưới 4×4, bridge, probit &amp; Shapley 4 yếu tố, F2 OOS. <strong>Xuất bản paper Zenodo.</strong></td><td><a href="phase14/README.md">README</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="foundation">
+    <h2>3. Nền tảng ban đầu (Phases 1–8) &amp; Nhánh đã đóng (Phases 15–17)</h2>
+    <div class="toolbar" role="group" aria-label="Bộ lọc trạng thái Phases 1–20">
+      <button type="button" class="active" data-filter="all">Tất cả (Phases 1–8 &amp; 15–17)</button>
+      <button type="button" data-filter="p1_8">Chỉ Phases 1–8</button>
+      <button type="button" data-filter="p15_17">Chỉ Phases 15–17</button>
+      <span class="count" id="rowCount">Hiển thị 11/11 mục</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Phase</th><th>Câu hỏi</th><th>Cách đóng &amp; Trạng thái</th><th>Số liệu chính xác</th></tr>
+        </thead>
+        <tbody id="foundationTable">
+          <tr data-group="p1_8">
+            <td><strong>Phase 1</strong><br><a href="phase1/README.md">README</a></td>
+            <td>Verified SFT có dạy critique &amp; correction?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · Tạo <code>Kxck/Self_Correction_v1</code></td>
+            <td>Guided correction chạy được (nhất là code); tự sửa toán yếu; SFT chủ yếu dạy khuôn mẫu; dữ liệu train <code>513/513</code> dòng mang tiên nghiệm câu sau đúng.</td>
+          </tr>
+          <tr data-group="p1_8">
+            <td><strong>Phase 2</strong><br><a href="phase2/README.md">README</a></td>
+            <td>Verifier-labeled KTO?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · Hạ tầng lịch sử</td>
+            <td>Pipeline dữ liệu preference đã kiểm chứng; không xuất bản adapter hoàn chỉnh.</td>
+          </tr>
+          <tr data-group="p1_8">
+            <td><strong>Phase 3</strong><br><a href="phase3/docs/FINAL_REPORT.md">FINAL_REPORT</a></td>
+            <td>Router KEEP vs REVISE?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · 2026-09-13</td>
+            <td>Decision-Only V1: <code>65.0%</code> balanced acc (KEEP <code>81%</code>, REVISE recall <code>49.0%</code>); DPO Pilot V1 <code>66.5%</code> (48% REVISE), Semantic V2 <code>65.5%</code> (46%). Preference tuning không cải thiện phát hiện lỗi.</td>
+          </tr>
+          <tr data-group="p1_8">
+            <td><strong>Phase 4</strong><br><a href="phase4/docs/FINAL_REPORT.md">FINAL_REPORT</a></td>
+            <td>On-policy / selective correction?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · 2026-09-15</td>
+            <td>GRPO, SFT V3, DPO, blind preference, repeated review không tạo lợi ích tự chủ; accuracy 3-round review giảm <code>51.25% → 49.17%</code>. V2 &amp; V3 giữ làm research checkpoints.</td>
+          </tr>
+          <tr data-group="p1_8">
+            <td><strong>Phase 5</strong><br><a href="phase5/docs/FINAL_REPORT.md">FINAL_REPORT</a></td>
+            <td>Có tín hiệu đúng/sai trước feedback?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · Diagnostic</td>
+            <td>Frozen probes balanced acc: <code>71.25%</code> (orig/V2), <code>74.38%</code> (V3). Neutral review: V2 <code>0 fixes / 2 harms</code>; V3 <code>4 fixes / 32 harms</code>. Status feedback cho 5/7 fixes nhưng là assisted repair.</td>
+          </tr>
+          <tr data-group="p1_8">
+            <td><strong>Phase 6</strong><br><a href="phase6/docs/FINAL_REPORT.md">FINAL_REPORT</a></td>
+            <td>Readout hoặc harness nối sang repair?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · 2026-09-24</td>
+            <td>40-source holdout: probe recall <code>65–75%</code> lỗi nhưng accuracy giữ ở <code>50%</code>. Kể cả oracle chỉ đúng 20/20 câu sai cũng chỉ sửa được <code>1/20</code> (orig), <code>2/20</code> (V2), <code>2/20</code> (V3).</td>
+          </tr>
+          <tr data-group="p1_8">
+            <td><strong>Phase 7</strong><br><a href="phase7/docs/FINAL_REPORT.md">FINAL_REPORT</a></td>
+            <td>Thấy đáp án cũ có chặn repair?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · 2026-09-25</td>
+            <td>80 câu sai mỗi checkpoint: blind fixes <code>25/80</code> (Orig), <code>28/80</code> (V2), <code>32/80</code> (V3) vs answer-visible <code>4/80</code>, <code>5/80</code>, <code>8/80</code> (chênh <code>+26.25</code> đến <code>+30.00</code> điểm, Holm <code>p &lt; 0.00001</code>).</td>
+          </tr>
+          <tr data-group="p1_8">
+            <td><strong>Phase 8</strong><br><a href="phase8/docs/FINAL_REPORT.md">FINAL_REPORT</a></td>
+            <td>Resampling, distraction hay anchoring?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · 2026-09-30 (v2)</td>
+            <td>400 nguồn mới: mẫu thứ 2 mù tự tăng <code>70.75% → 77.25%</code> (<code>+6.50 pp</code>). Own-visible tệ hơn blind <code>−24.8</code> đến <code>−33.3 pp</code>; distractor tệ hơn blind <code>−12.3</code> đến <code>−24.6 pp</code>; own vs distractor (<code>−8.8</code> đến <code>−12.3 pp</code>) không qua Holm.</td>
+          </tr>
+          <tr data-group="p15_17">
+            <td><strong>Phase 15</strong><br><a href="phase15/docs/FINAL_REPORT.md">FINAL_REPORT</a></td>
+            <td>1–2 bản sửa lỗi tạo micro-update hữu ích?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · 2026-11-03 (dừng A5)</td>
+            <td>Qwen2.5-7B-Instruct NF4, 40 episodes S-format: A0 <code>31/80</code> strict (<code>45/80</code> rescued), A2 LoRA <code>40/80</code> (<code>49/80</code> rescued) nhưng control tụt <code>36/40 → 34/40</code> (trượt gate A5). P15-A4 normalizer kéo A0 lên <code>45/80</code> với 0 harm; protected eval không mở.</td>
+          </tr>
+          <tr data-group="p15_17">
+            <td><strong>Phase 16</strong><br><a href="phase16/docs/FINAL_REPORT.md">FINAL_REPORT</a></td>
+            <td>Sửa lỗi thực chất có transfer sang bài mới?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · 2026-11-21</td>
+            <td>142/168 records qua sandbox CPU; duyệt 2 ca đơn lẻ (<code>position_010</code> 3,130+11 cases; Gemma <code>position_056</code> 11,121 cases); loại <code>position_000</code> (trùng <code>mbpp_train_640</code>). Không weight update; chưa dựng xong pool 64/140.</td>
+          </tr>
+          <tr data-group="p15_17">
+            <td><strong>Phase 17</strong><br><a href="phase17/README.md">README</a></td>
+            <td>Verifier counterexample vs blind retry?</td>
+            <td><span class="badge b-closed">Đã đóng</span> · 2026-12-01</td>
+            <td>Chỉ khóa thiết kế 30-task Python pilot &amp; bootstrap preflight (2×A16 + Docker, 4 backup tests pass). Chưa chạy inference hay training; nhường cho Phase 18.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="active">
+    <h2>4. Các nhánh đang hoạt động (Phases 18, 19, 20)</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Phase 18 · Contract Change A → B <span class="badge b-open">Đang mở</span></h3>
+        <p class="muted"><a href="phase18/README.md">phase18/README.md</a> · <a href="phase18/RUN_STATUS.md">RUN_STATUS.md</a></p>
+        <ul class="clean">
+          <li><strong>Pilot100 (GPT-6 Luna CLI):</strong> <code>100/100</code> cặp pass, <code>1,225/1,225</code> cases (<code>372</code> changed + <code>853</code> preserved).</li>
+          <li><strong>Self-hosted Qwen2.5-Coder-7B TP2:</strong> <code>72/100</code> A, <code>83/100</code> B, <code>1,190/1,225</code> cases (<code>0</code> mất mát preservation).</li>
+          <li><strong>Axes v1 &amp; v2:</strong> v1 <code>0/40</code> A, <code>0/60</code> B (<code>1,620/2,515</code> cases). v2 <code>given_A</code>: <code>253/300</code> pass (Scope L2 <code>4/25</code>, Baseline L2 <code>15/25</code>); <code>self_A</code> <code>0</code> pass toàn phần, 31% lỗi format.</li>
+          <li><strong>Lỗi phương pháp vLLM 0.8.5:</strong> Ngầm áp <code>repetition_penalty 1.1</code> &amp; <code>top_k 20</code>. Đặt về <code>1.0</code>: Scope L2 nhảy <code>7/25 → 21/25</code> (<code>T=0.7</code>), <code>15/15</code> (<code>greedy</code>).</li>
+          <li><strong>Knockout &amp; Logit lens:</strong> Lỗi 1 token <code>' -('</code> (<code>floor(-x/D)</code>) do copy công thức dương ngay trước đó tại lớp 16 (<code>-0.40</code>) &amp; 20 (<code>-0.54</code>; riêng <code>L20H19</code> chiếm <code>-0.37</code> trên 30/30 mẫu).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Phase 19 · Rule Following &amp; Pretraining <span class="badge b-open">M1 chờ task 2</span></h3>
+        <p class="muted"><a href="phase19/README.md">phase19/README.md</a> · <a href="phase19/results/extension-report.md">extension-report.md</a></p>
+        <ul class="clean">
+          <li><strong>Xung đột tri thức (Reserve 81 neutral):</strong> Zero-shot gap <code>+19.3</code> (Pythia 6.9B: <code>82.1% vs 62.8%</code>, đạt gate) và <code>+19.1</code> (12B: <code>89.1% vs 70.0%</code>, sát biên gate <code>&lt;70%</code>).</li>
+          <li><strong>Độ tuổi phát triển:</strong> Checkpoint đầu tiên đạt <code>≥70%</code> ở cả 2 format là <code>32k</code> (12B) và <code>64k</code> (6.9B).</li>
+          <li><strong>OLMo-2 7B:</strong> Gap zero-shot giảm từ Stage 1 (<code>+18.7</code>: <code>92.5% vs 73.8%</code>) xuống Base (<code>+11.2</code>: <code>94.4% vs 83.1%</code>).</li>
+          <li><strong>Dynamic Switching (T0+ vs T1):</strong> Quy tắc cũ hết hạn làm giảm neutral accuracy <code>33.6</code> điểm ở 6.9B (<code>82.0% → 48.4%</code>) và <code>42.2</code> điểm ở 12B (<code>89.1% → 46.9%</code>).</li>
+          <li><strong>Box-copy audit còn mở:</strong> <code>410M</code> chỉ đạt <code>1.6%</code> (4/256) và <code>1B</code> đạt <code>9.8%</code> (25/256) trên local &amp; Vultr — nguyên nhân ưu tiên số sai chưa giải thích xong.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Phase 20 · Cơ chế Xung đột &amp; Tracing <span class="badge b-run">Đang chạy I1</span></h3>
+        <p class="muted"><a href="phase20/README.md">phase20/README.md</a> · <a href="phase20/results/evidence-summary.md">evidence-summary.md</a></p>
+        <ul class="clean">
+          <li><strong>Conflict Map (Pythia 6.9B 143k):</strong> Tái lập chi phí xung đột ngữ cảnh <code>C4−C5 = +33.1</code> (<code>+30.9 to +35.2</code>), hai quy tắc đồng thuận không hại (<code>C4−C3 = +4.4</code>); xung đột tri thức <code>C1−C2 = +28.1</code> (<code>+40.9</code> nếu prior <code>C0 ≥ 80%</code>).</li>
+          <li><strong>Gate C6 Fail:</strong> C3 <code>87.8%</code> (Pass), C4−C3 <code>+4.4</code> (Pass), nhưng C6 BA <code>50.0%</code> (<code>49.5–50.6</code>) → <strong>không dùng validity cue</strong>.</li>
+          <li><strong>Selection query:</strong> Content query tụt <code>96.5% (T0+) → 55.5% (T1)</code>; ordinal query chọn "second" <code>92–100%</code>.</li>
+          <li><strong>Round 1 + Leak-free patching:</strong> P qua ngưỡng (<code>0.28–0.31</code> tại <code>subject_last</code> s8 &amp; <code>obs_condition_last</code> s11–12, nhạy GPU L4/T4); S hỏng sham (rò từ khóa 64/128 cặp; <code>0.45–0.48</code> ngang noise <code>0.46–0.48</code>).</li>
+          <li><strong>Interference Tracing v1.2:</strong> <a href="phase20/interference_tracing/README.md">I1</a> (5,120 prompts) đang chạy Colab L4; <a href="phase20/interference_tracing/i2_protocol.md">I2</a> (4,096+4,096 prompts) đã khóa.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="literature">
+    <h2>5. Literature Search: Đã tìm gì (Gate N P19) &amp; Cần tìm gì (Gate N P20)</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Đã tìm kiếm &amp; lập bảng (15+ nguồn · <a href="phase19/novelty_ledger.csv">novelty_ledger.csv</a>)</h3>
+        <ul class="clean">
+          <li><strong>Parametric vs Context &amp; Checkpoints:</strong> Kim et al. (Pythia/OLMo checkpoints), Ravfogel et al. (NeurIPS 2025 CounterFact trên Pythia 6.9B), Longpre et al. (EMNLP 2021), Neeman et al. (ACL 2023), Goyal et al. (ICLR 2025).</li>
+          <li><strong>Belief Revision &amp; Anchoring:</strong> Kumaran et al. (Nature MI 2026 &amp; internal confidence preprint), Wilie et al. (Belief-R EMNLP 2024), Zhao et al. (PAIT EMNLP 2026), Essential AI, Shih et al. (2026), Shnaidman (GroundLM 2026), Patel (2026).</li>
+          <li><strong>Cơ chế &amp; Huấn luyện:</strong> Orgad et al. (ICLR 2025 — covered baseline), Xun (2026), Ravulapalli &amp; Chadha (2026), Huang et al. (2026 EntailmentBank/FLD), Kumar et al. (SCoRe), Constantinescu et al. (TACL 2025), Olsson et al. (Induction heads), In-Context Learning Beyond Copying.</li>
+          <li><strong>Còn nợ trong <a href="phase19/results/decision_log.md">decision_log.md</a>:</strong> Citation sweep trên Semantic Scholar cho nhóm nguồn <code>M1/M3</code>, bổ sung phương pháp Kumaran &amp; bảng PAIT đầy đủ.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Gate N của Phase 20 — Cần tìm kiếm trước Round 3 / I8</h3>
+        <ul class="clean">
+          <li><strong>1. Memory / Context Heads &amp; Anti-induction / Suppression Heads:</strong> Tìm các nghiên cứu head-level suppression (OV âm đẩy giảm token cũ trong ICL/conflict) ngoài Yu, Merullo &amp; Pavlick (2023) và Wang et al. (IOI).</li>
+          <li><strong>2. Binding IDs &amp; Variable Binding trong Transformer:</strong> Tài liệu giải mã cách model gắn chỉ số biến giữa điều kiện–nhãn khi 2 quy tắc trùng từ khóa ứng viên.</li>
+          <li><strong>3. Proactive Interference &amp; Rule Overriding:</strong> Tài liệu mechanistic interpretability về nhiễu chủ động từ ngữ cảnh hết hạn so với xung đột tri thức tham số.</li>
+          <li><strong>4. Concept / State Probes (cho I9):</strong> Bổ sung đối chiếu kiểm soát từ vựng/độ dài trên Pythia ngoài Anthropic (2026 <em>Emotion Concepts</em>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <h2>6. Roadmap hành động theo Gate (Phase 20 trục chính + Nhánh song song)</h2>
+
+    <div class="stage">
+      <div class="stage-head">
+        <h3>Chặng 1 · Thu hoạch I1 Discovery &amp; Chạy trích xuất I2</h3>
+        <span class="badge b-run">Đang chạy / Ưu tiên 1</span>
+      </div>
+      <ul class="clean">
+        <li><strong>I1 Pilot (<code>phase20-i1-pilot-v1</code>):</strong> Hoàn tất phiên Colab L4 (<a href="outputs/phase20/interference-tracing/i1-pilot-v1/launcher-snapshot.log">launcher-snapshot.log</a> đang chấm <code>i1-pair-01</code>), tải <code>results.tar.gz</code> về local, chạy scorer xuất <code>behavior.csv</code> &amp; <code>report.md</code>, đối chiếu <code>SHA256SUMS</code>.</li>
+        <li><strong>I2 Representation (<code>i2-probe-v1</code>):</strong> Chạy GPU trích residual states <code>0–32</code> trên 4,096 rule + 4,096 neutral prompts (64 situations mới), kiểm tra parity state-32 logits, chạy linear probe từng span + parity (direct / free-gen / teacher-forced).</li>
+      </ul>
+      <div class="gate-box">
+        <strong>Gate bắt buộc (theo Data Rule 7):</strong>
+        <strong>G0 (I1):</strong> <code>G ≥ 80%</code>, <code>O ≥ 80%</code>, <code>F−A ≥ 15</code> điểm (KTC 95% &gt; 0). Tương phản chính <strong><code>D−A ≥ 10</code> điểm</strong> (KTC hiệu chỉnh &gt; 0) để chốt nguyên nhân là <em>cấu trúc quy tắc xung đột</em> chứ không chỉ do lặp 2 từ ứng viên; đạt mới tạo tập mới chạy <strong>Confirmation (G1)</strong>.<br>
+        <strong>G2 (I2):</strong> Balanced acc <code>≥ 80%</code> vượt lexical/random controls trên held-out answer pairs tách biệt và kiểm định tương đương <strong>±5 điểm %</strong> giữa conflict vs neutral cho tín hiệu quy tắc hiện hành.
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-head">
+        <h3>Chặng 2 · Hoàn thành Gate N Phase 20 (Literature Check)</h3>
+        <span class="badge b-open">Chặn trước Round 3 / I8</span>
+      </div>
+      <ul class="clean">
+        <li>Thực hiện tìm kiếm 4 mảng ở Mục 5 (<em>memory/context heads</em>, <em>binding IDs</em>, <em>proactive interference</em>, <em>suppression heads</em>) và khóa novelty ledger cho Phase 20 trước khi đăng ký head mục tiêu.</li>
+        <li>Hoàn tất phần citation sweep Semantic Scholar còn mở trong <a href="phase19/results/decision_log.md">phase19/results/decision_log.md</a>.</li>
+      </ul>
+    </div>
+
+    <div class="stage">
+      <div class="stage-head">
+        <h3>Chặng 3 · Can thiệp Head có kiểm soát (I3/I4, I8) &amp; Trạng thái khái niệm (I9)</h3>
+        <span class="badge b-open">Mở sau Chặng 1 &amp; 2</span>
+      </div>
+      <ul class="clean">
+        <li><strong>I8 (Inhibition):</strong> Xếp hạng head theo signed attribution tách riêng lên <code>logit(current)</code> và <code>logit(expired)</code>, kiểm tra QK/OV. Đăng ký trước danh sách candidate heads &amp; vai trò (<em>protective inhibition</em> vs <em>harmful suppression</em> vs <em>amplification</em>).</li>
+        <li><strong>I9 (Concept/State Observations):</strong> Học concept vectors (calm, surprise, confusion; confidence, uncertainty) trên corpus Pythia độc lập không chứa target words, rồi chiếu lên cặp <code>fresh</code> vs <code>conflict</code> tách riêng P và S.</li>
+      </ul>
+      <div class="gate-box">
+        <strong>Yêu cầu bằng chứng (rút kinh nghiệm từ lỗ hổng sham Round 1):</strong> Hiệu ứng đảo chiều trên original mới phải thắng cả <strong>leak-free sham, norm-matched noise, và random-head</strong> + giữ năng lực nền (<code>G3/G4</code>), chạy cố định loại GPU nếu gần ngưỡng. I9 muốn kết luận nhân quả phải có thí nghiệm can thiệp riêng có sham &amp; preservation controls.
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-head">
+        <h3>Chặng 4 · Dòng thời gian Pretraining &amp; Tổng quát hóa (P20 Rounds 4–6 · P19 M1)</h3>
+        <span class="badge b-open">Dài hạn</span>
+      </div>
+      <ul class="clean">
+        <li><strong>Round 4 (Checkpoints 1k–143k):</strong> Đo lại các vị trí/head đã xác nhận qua chuỗi pretraining (chỉ so sánh nhân quả ở nơi <code>C(t) ≥ 70%</code>) để xác định P và S chung hay tách cơ chế theo thời gian.</li>
+        <li><strong>Round 5 &amp; Hoàn tất Phase 19 M1:</strong> Mở rộng sang <strong>Pythia 12B</strong>, <strong>OLMo-2 7B</strong>, và <strong>tối thiểu 1 họ tác vụ độc lập thứ hai</strong> (ngoài mẫu 2-clause switch/arrival/color).</li>
+        <li><strong>Round 6 (Can thiệp giữ năng lực):</strong> So sánh can thiệp cơ chế với prompting/harness trên 4 trục: accuracy, tokens, latency, compute.</li>
+      </ul>
+    </div>
+
+    <div class="grid-2">
+      <div class="stage parallel">
+        <div class="stage-head">
+          <h3>Nhánh song song A · Chốt Phase 18 (Code A→B)</h3>
+          <span class="badge b-open">Cần GPU VPS</span>
+        </div>
+        <ul class="clean">
+          <li>Rerun TP2 pilot &amp; <code>axes_v2_guarded</code> với <code>--generation-config vllm</code> (<code>repetition_penalty=1.0</code>).</li>
+          <li>Chạy <strong>behavioral head ablation lúc sinh mã</strong> (tắt <code>L20H19</code> &amp; top 6 heads) rồi chấm bằng <code>axes_sandbox.py</code>.</li>
+          <li>Sửa lỗi format 31% ở nhánh <code>self_A</code> trước khi dùng lại.</li>
+        </ul>
+      </div>
+      <div class="stage parallel">
+        <div class="stage-head">
+          <h3>Nhánh song song B · Nộp arXiv Paper (Phases 9–14)</h3>
+          <span class="badge b-pub">CPU / Tác giả</span>
+        </div>
+        <ul class="clean">
+          <li>Hoàn tất <code>R2–R9</code> trong <a href="paper/PAPER_TODO.md">PAPER_TODO.md</a>: chốt tiêu đề mới (<code>R2</code>), câu chữ Qwen vs Self_Correction (<code>R3</code>), điền <code>\authorinfo{}</code> (<code>R6</code>), kiểm 3 trích dẫn &amp; hội nghị Huang et al. (<code>R7–R8</code>).</li>
+          <li>Biên dịch PDF kiểm tra bố cục (<code>R9</code>) từ gói <code>paper/arxiv/</code> và nộp arXiv (<code>R4</code>).</li>
+        </ul>
+        <div class="warn-box">
+          <strong>Ghi chú Data Rule 7:</strong> Các phân tích paper là post-hoc/exploratory, không làm thay đổi endpoint khóa <code>E1/E2</code> đã đăng ký ở Zenodo.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Tổng hợp dựa trên cấu trúc <a href="README.md">README.md</a> và đối chiếu các tài liệu từ <code>phase1/</code> đến <code>phase20/</code>, <code>serving/</code>, <code>paper/</code> tại <code>D:\AGI</code> · 2026-12-08.
+</footer>
+
+<script>
+  (function () {
+    const buttons = document.querySelectorAll('.toolbar button[data-filter]');
+    const rows = document.querySelectorAll('#foundationTable tr');
+    const count = document.getElementById('rowCount');
+
+    function applyFilter(mode) {
+      let shown = 0;
+      rows.forEach((row) => {
+        const g = row.getAttribute('data-group');
+        const show = mode === 'all' || g === mode;
+        row.classList.toggle('hidden', !show);
+        if (show) shown += 1;
+      });
+      count.textContent = `Hiển thị ${shown}/${rows.length} mục`;
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilter(btn.getAttribute('data-filter'));
+      });
+    });
+  })();
+</script>
+</body>
+</html>
