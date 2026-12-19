@@ -30,6 +30,12 @@ The exploratory follow-up extended the Phase 23 discovery and Phase 22 rule coho
 
 The dedicated report records the eight tests, source contrasts, all head and neuron ranks, and the limits of the no-rule prior proxy. [B31 follow-up](B31.md)
 
+### Handoff to late-block mapping
+
+The follow-up measured projected contributions from every attention head in B31 and B32 and from all 16,384 B31 MLP neurons. Branch and neuron-group replacements established local intervention effects. The positive and negative neuron groups were defined per prompt pair and nearly canceled for challenge. Individual head and neuron projections provide candidates for further intervention. The B31 MLP effect opposed seven of eight tested source contrasts, with endorsement of a wrong proposal as the exception.
+
+The next phase compares B28–32 on the same inputs and transfer norms, measures four adjacent edges and freezes any candidate groups before independent testing. This design follows the observed B31–32 compensation and the wording-dependent B31 result. The Phase 22 and Phase 23 confirmation cohorts contribute historical replay evidence. Fresh confirmation will use separate originals.
+
 ## R23-3 | Independent confirmation and preservation
 
 We locked the challenge of a wrong proposal as the primary comparison on 32 new originals. The run uses 512 matched triplets, 128 alternate-wording prompts and 128 single-rule controls. The lock uses the discovery variance across originals to review precision at the proposed 0.02 logit threshold. Confirmation requires the specified mean magnitude, separation from sham and signed matched noise, consistent transfer direction and the same direction under alternate wording and each answer-pair omission.
