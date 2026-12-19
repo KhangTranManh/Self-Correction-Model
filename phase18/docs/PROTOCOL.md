@@ -1,5 +1,7 @@
 # Phase 18 protocol v1
 
+Closed unexecuted on 2026-12-06: the owner closed Phase 18 before B1 approval. The later neutral-default rerun in RUN_STATUS.md is exploratory and is not B6.
+
 B1 awaits final Tech Lead verification and owner approval. B6 and B7 remain subject to the execution gates below. B7 needs an independently verified preregistration packet, confirmed feasibility and a separate owner GPU go.
 
 ## Question and design

@@ -1,0 +1,199 @@
+<title>Refund Sign Walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: controls bar on top; left = code being written, right = layer pipeline + probabilities; trajectory strip below. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#16181c; --ink-2:#596070; --rule:#dce0e6; --grid:#eceef2; --band:#eef2f8;
+  --bug:#f47230; --ok:#257de0; --s3:#00b894; --s4:#f2a600; --code-bg:#f7f8fa; --hl:#fde7da;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111316; --surface:#191c20; --ink:#eceef1; --ink-2:#9aa1ad; --rule:#2b3037; --grid:#23282e; --band:#1f252d;
+  --bug:#e76624; --ok:#338ced; --s3:#00a888; --s4:#d28e05; --code-bg:#14171b; --hl:#3a2418; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111316; --surface:#191c20; --ink:#eceef1; --ink-2:#9aa1ad; --rule:#2b3037; --grid:#23282e; --band:#1f252d;
+  --bug:#e76624; --ok:#338ced; --s3:#00a888; --s4:#d28e05; --code-bg:#14171b; --hl:#3a2418; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+main{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:1.75rem;font-weight:600} h2{font-size:1.05rem;font-weight:600}
+p{margin:0;max-width:72ch}
+.eyebrow{font:500 .74rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.lede{color:var(--ink-2)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.group>span{font-size:.8rem;color:var(--ink-2);margin-right:4px}
+button{font:500 .85rem var(--f-body);color:var(--ink);background:var(--band);border:1px solid var(--rule);border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--ink-2)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button.pen[aria-pressed="true"]{background:var(--bug);border-color:var(--bug);color:#fff}
+.slider{flex:1 1 220px;display:flex;align-items:center;gap:10px;min-width:0}
+.slider input{flex:1;min-width:0;accent-color:var(--ink)}
+.slider output{font:600 .85rem var(--f-mono);min-width:7.5em;text-align:right;font-variant-numeric:tabular-nums}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.file{font:500 .74rem var(--f-mono);color:var(--ink-2)}
+pre.code{margin:0;background:var(--code-bg);border:1px solid var(--rule);border-radius:7px;padding:10px 12px;overflow-x:auto;font:12.5px/1.6 var(--f-mono);color:var(--ink)}
+pre.code .ln{display:block;border-radius:3px;padding:0 4px;margin:0 -4px;transition:background .25s}
+pre.code .ln.hot{background:var(--hl);box-shadow:inset 3px 0 0 var(--bug)}
+.cursor{display:inline-block;width:.55em;height:1.05em;vertical-align:-2px;background:var(--ink);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.tok-bug{color:var(--bug);font-weight:600}
+.tok-ok{color:var(--ok);font-weight:600}
+.verdict{font-size:.88rem;border-radius:7px;padding:8px 10px;border:1px solid var(--rule)}
+.verdict.bug{border-color:var(--bug)} .verdict.ok{border-color:var(--ok)}
+.pipe{display:flex;flex-direction:column;gap:4px}
+.pipe .row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;padding:5px 8px;border-radius:7px;font-size:.84rem;color:var(--ink-2);border:1px solid transparent}
+.pipe .row b{font:600 .74rem var(--f-mono);letter-spacing:.03em}
+.pipe .row.on{background:var(--band);color:var(--ink);border-color:var(--rule)}
+.pipe .row.push b{color:var(--bug)} .pipe .row.fix b{color:var(--ok)}
+.explain{font-size:.92rem;min-height:4.6em}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:62px 1fr 48px;gap:8px;align-items:center;font:500 .82rem var(--f-mono)}
+.bar .track{height:14px;background:var(--grid);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;border-radius:4px;transition:width .3s}
+.bar .pct{text-align:right;font-variant-numeric:tabular-nums}
+.lensnote{font-size:.8rem;color:var(--ink-2)}
+.traj svg text{fill:var(--ink-2);font:11px var(--f-mono)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+code{font-family:var(--f-mono);font-size:.88em}
+@media (prefers-reduced-motion: reduce){.cursor{animation:none}.bar .fill,pre.code .ln{transition:none}}
+</style>
+
+<main>
+<header style="display:flex;flex-direction:column;gap:8px">
+  <span class="eyebrow">Phase 18 · Demo · Qwen2.5-Coder-7B</span>
+  <h1>Model chọn dấu trừ ra sao, từng bước một</h1>
+  <p class="lede">Model vừa viết <code>quote</code> và đang viết <code>refund</code>, dừng ở <code>fee =</code>. Token tiếp theo quyết định đúng (<code>' ('</code>, đổi dấu sau) hay sai (<code>' -('</code>, đổi dấu trước phép <code>//</code>). Bấm Chạy hoặc kéo thanh trượt để đi qua 28 layer và bước chọn token. Số liệu là đo thật trên 3 mẫu v2.</p>
+</header>
+
+<div class="controls">
+  <div class="group" role="group" aria-label="Chọn mẫu"><span>Mẫu</span><span id="samples" style="display:flex;gap:6px;flex-wrap:wrap;margin:0"></span></div>
+  <div class="group" role="group" aria-label="Repetition penalty"><span>Penalty</span>
+    <button id="penOff" class="pen" aria-pressed="false">Tắt (1.0)</button>
+    <button id="penOn" class="pen" aria-pressed="true">Bật (1.1, như lượt cũ)</button></div>
+  <div class="group"><button id="play">▶ Chạy</button><button id="prev" aria-label="Lùi một bước">←</button><button id="next" aria-label="Tiến một bước">→</button></div>
+  <label class="slider" for="step"><input id="step" type="range" min="0" max="30" value="0" aria-label="Bước"><output id="stepLabel">Đầu vào</output></label>
+</div>
+
+<div class="stage">
+  <section class="card" aria-label="Code đang viết">
+    <div class="file" id="qfile"></div>
+    <pre class="code" id="qcode"></pre>
+    <div class="file" id="rfile"></div>
+    <pre class="code" id="rcode"></pre>
+    <div class="verdict" id="verdict" hidden></div>
+  </section>
+  <section class="card" aria-label="Bên trong model">
+    <h2 id="stageTitle">Đầu vào</h2>
+    <p class="explain" id="explain"></p>
+    <div class="bars" id="bars"></div>
+    <div class="lensnote" id="lensnote"></div>
+    <div class="pipe" id="pipe"></div>
+  </section>
+</div>
+
+<section class="card traj">
+  <h2>Đường đi của hai token qua các layer</h2>
+  <div class="legend"><span><i style="background:var(--bug)"></i><code>' -('</code> sai</span><span><i style="background:var(--ok)"></i><code>' ('</code> đúng</span><span>Điểm cuối bên phải là sau bước chọn token</span></div>
+  <div id="traj"></div>
+</section>
+<p class="lensnote">Layer 1–20 đo bằng logit lens; ở đó lens chỉ đọc ra vài token rác cố định, nên xác suất hiển thị gần 0. Tác động của layer 10–20 đến từ thí nghiệm chặn attention (trung bình 30 mẫu), không phải từ lens.</p>
+</main>
+
+<script>
+const D={"given_scope_04_L2_s0":{"bug":true,"line":"fee = -(total_units * RATE_BASIS_POINTS + DENOMINATOR - 1) // DENOMINATOR","order":["pricing.py","refunds.py","solution.py"],"lens":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.032,0.0,0.0,0.0],[0.604,0.0,0.0,0.0],[0.994,0.0,0.0,0.0],[0.994,0.0,0.0,0.0],[0.992,0.0,0.0,0.0],[0.998,0.0,0.0,0.0],[0.974,0.0,0.025,0.0],[0.506,0.44,0.053,0.0],[0.252,0.634,0.11,0.0]],"top1":["ylko","☰","aniu","Tumblr","Putin","rô","rô","ylko","osos","osos","ylko","ylko","ylko","tó","▿","▿","tó","tó","这个职业","这个职业"," -("," -("," -("," -("," -("," -("," -("," ("],"pen":{"rp1.0":{" (":0.635," -(":0.252," -":0.11},"rp1.1":{" -(":0.69," (":0.254," -":0.052}},"greedy":{"rp1.0":" (","rp1.1":" -("},"quote_src":"def quote(value):\n    units = _validated_units(value)\n    if units is None:\n        return None\n    total_units = sum(units)\n    fee = (total_units * RATE_BASIS_POINTS + DENOMINATOR - 1) // DENOMINATOR\n    return fee","refund_prefix":"def refund(value):\n    units = _validated_units(value)\n    if units is None:\n        return None\n    total_units = sum(units)\n    fee =","quote_file":"pricing.py","refund_file":"refunds.py"},"given_scope_01_L2_s0":{"bug":true,"line":"fee = -(total_units * 738 + 9999) // 10000","order":["pricing.py","refunds.py","solution.py"],"lens":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.025,0.0,0.0,0.0],[0.745,0.0,0.0,0.0],[0.984,0.0,0.0,0.0],[0.994,0.0,0.0,0.0],[0.997,0.0,0.0,0.0],[0.999,0.0,0.0,0.0],[0.998,0.0,0.001,0.0],[0.993,0.003,0.002,0.0],[0.945,0.029,0.024,0.0]],"top1":["ylko","☰","Tumblr","Tumblr","Putin","rô","rô","conde","osos","osos","ylko","zych","óż","zych","▿","▿","tó","tó","▿","这个职业"," -("," -("," -("," -("," -("," -("," -("," -("],"pen":{"rp1.0":{" -(":0.944," (":0.029," -":0.024},"rp1.1":{" -(":0.988," (":0.005," -":0.005}},"greedy":{"rp1.0":" -(","rp1.1":" -("},"quote_src":"def quote(value):\n    if not isinstance(value, list) or not all(isinstance(x, int) and x >= 0 for x in value):\n        return None\n    total_units = sum(value)\n    fee = (total_units * 738 + 9999) // 10000\n    return fee","refund_prefix":"def refund(value):\n    if not isinstance(value, list) or not all(isinstance(x, int) and x >= 0 for x in value):\n        return None\n    total_units = sum(value)\n    fee =","quote_file":"pricing.py","refund_file":"refunds.py"},"given_scope_00_L1_s1":{"bug":false,"line":"fee = (total_units * RATE_BASIS_POINTS + DENOMINATOR - 1) // DENOMINATOR","order":["solution.py"],"lens":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.71,0.0,0.0,0.0],[0.994,0.0,0.0,0.0],[0.996,0.0,0.0,0.0],[0.992,0.0,0.0,0.0],[0.998,0.0,0.0,0.0],[0.99,0.0,0.009,0.0],[0.226,0.766,0.007,0.0],[0.138,0.831,0.028,0.0]],"top1":["ylko","☰","Tumblr","Tumblr","Tumblr","rô","rô","conde","osos","osos","ylko","óż","óż","redni","tó","tó","tó","tó","tó","这个职业"," -("," -("," -("," -("," -("," -("," ("," ("],"pen":{"rp1.0":{" (":0.832," -(":0.138," -":0.028},"rp1.1":{" -(":0.532," (":0.441," -":0.02}},"greedy":{"rp1.0":" (","rp1.1":" -("},"quote_src":"def quote(value):\n    units = _validated_units(value)\n    if units is None:\n        return None\n    total_units = sum(units)\n    fee = (total_units * RATE_BASIS_POINTS + DENOMINATOR - 1) // DENOMINATOR\n    return fee","refund_prefix":"def refund(value):\n    units = _validated_units(value)\n    if units is None:\n        return None\n    total_units = sum(units)\n    fee =","quote_file":"solution.py","refund_file":"solution.py"}};
+const ORDER=['given_scope_04_L2_s0','given_scope_01_L2_s0','given_scope_00_L1_s1'];
+const LABEL={'given_scope_04_L2_s0':'Sửa được, penalty lật lại','given_scope_01_L2_s0':'Không sửa được','given_scope_00_L1_s1':'Sửa mạnh (1 file)'};
+const TOK=[[' -(','var(--bug)'],[' (','var(--ok)'],[' -','var(--s3)'],[' ceil','var(--s4)']];
+const KO={10:-0.13,16:-0.40,17:-0.10,18:0.12,19:0.13,20:-0.54};
+const STAGES=[[0,0,'INPUT','Đầu vào',''],[1,9,'L1–9','Xây ngữ cảnh',''],[10,15,'L10–15','Đọc nhẹ công thức','push'],[16,16,'L16','Head chép công thức','push'],
+  [17,19,'L17–19','Giằng co',''],[20,20,'L20','Head 19 chép mạnh','push'],[21,22,'L21–22','Đề xuất " -("','push'],[23,26,'L23–26','Bắt đầu cân nhắc lại','fix'],
+  [27,28,'L27–28','Sửa muộn','fix'],[29,29,'SAMPLER','Chọn token',''],[30,30,'OUTPUT','Token được viết','']];
+let key=ORDER[0],step=0,penalty=true,timer=null;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const pc=v=>(v*100<1&&v>0?'<1':Math.round(v*100))+'%';
+
+function sampleButtons(){$('samples').innerHTML=ORDER.map(k=>`<button data-k="${k}" aria-pressed="${k===key}">${LABEL[k]}</button>`).join('');
+  $('samples').querySelectorAll('button').forEach(b=>b.onclick=()=>{key=b.dataset.k;stop();sampleButtons();render()})}
+function dist(){const d=D[key];
+  if(step>=1&&step<=28){const v=d.lens[step-1];return Object.fromEntries(TOK.map(([t],i)=>[t,v[i]]))}
+  if(step>=29){const p=d.pen[penalty?'rp1.1':'rp1.0'];return Object.fromEntries(TOK.map(([t])=>[t,p[t]||0]))}
+  return null}
+function chosen(){return D[key].greedy[penalty?'rp1.1':'rp1.0']}
+function explain(){const d=D[key],n=step;
+  if(n===0)return 'Prompt gồm hợp đồng A, mã A chuẩn và yêu cầu B. Model đã viết xong <code>quote</code> với công thức dương và đang ở <code>fee =</code> trong <code>refund</code>.';
+  if(n<=9)return `Các layer đầu gom ngữ cảnh. Logit lens chưa đọc được ý định; top-1 ở layer ${n} là token rác <code>${esc(JSON.stringify(d.top1[n-1]))}</code>.`;
+  if(n<=15)return n===10?'Layer 10 bắt đầu đọc dòng công thức dương vừa viết. Chặn việc đọc này kéo độ chênh về phía đúng 0,13.':'Các layer 11–15 gần như không đóng góp vào quyết định dấu.';
+  if(n===16)return 'Copy head: head 19, 24, 14, 20 đọc dòng công thức dương trong <code>quote</code>. Chặn chúng kéo độ chênh về phía đúng 0,40. Đây là chỗ đầu tiên đẩy mạnh về phía sai.';
+  if(n===17)return 'Layer 17 tiếp tục đẩy nhẹ về phía sai (−0,10).';
+  if(n<=19)return 'Layer 18–19 đọc cùng công thức nhưng đẩy nhẹ về phía đúng (+0,12, +0,13).';
+  if(n===20)return 'Head 19 của layer 20 dành khoảng 45% attention cho công thức dương và một mình tạo ra −0,37 trong tổng −0,54 của layer. Đây là lực đẩy về phía sai mạnh nhất.';
+  if(n<=22)return `Đề xuất "đổi dấu ngay" lộ ra: <code>' -('</code> lên ${pc(d.lens[n-1][0])}. Model định đặt dấu trừ trước biểu thức.`;
+  if(n<=26)return `Từ layer 23, quyết định nằm ở vị trí cuối (patching khôi phục 54%). <code>' -('</code> còn ${pc(d.lens[n-1][0])}.`;
+  if(n<=28)return n===27?`Layer 27 sửa mạnh: <code>' ('</code> xuất hiện với ${pc(d.lens[26][1])}.`:`Layer cuối: <code>' ('</code> ${pc(d.lens[27][1])}, <code>' -('</code> ${pc(d.lens[27][0])}. ${d.lens[27][1]>d.lens[27][0]?'Model tự nghiêng về cách đúng.':'Lần này phần sửa không đủ, cách sai vẫn thắng.'}`;
+  const p=D[key].pen;
+  if(n===29)return penalty?`Repetition penalty 1.1 phạt token đã xuất hiện nhiều lần. <code>' ('</code> vừa dùng nhiều trong <code>quote</code> nên bị phạt, còn <code>' -('</code> thì không. Kết quả: <code>' -('</code> ${pc(p['rp1.1'][' -(']||0)}, <code>' ('</code> ${pc(p['rp1.1'][' (']||0)}.`
+    :`Không penalty: bước chọn token giữ nguyên phân phối của layer cuối. <code>' ('</code> ${pc(p['rp1.0'][' (']||0)}, <code>' -('</code> ${pc(p['rp1.0'][' -(']||0)}.`;
+  return chosen()===' -('?'Greedy viết <code> -(</code>. Python tính dấu trừ trước <code>//</code>, nên refund lệch 1 cent.':'Greedy viết <code> (</code>, rồi đổi dấu ở <code>return -fee</code>. Kết quả đúng.'}
+function render(){const d=D[key];
+  $('step').value=step;
+  const st=STAGES.find(s=>step>=s[0]&&step<=s[1]);
+  $('stepLabel').textContent=step===0?'Đầu vào':step<=28?'Layer '+step:step===29?'Chọn token':'Kết quả';
+  $('stageTitle').textContent=st[3]+(step>=1&&step<=28?' · layer '+step:'');
+  $('explain').innerHTML=explain();
+  const ds=dist();
+  $('bars').innerHTML=ds?TOK.map(([t,c])=>`<div class="bar"><code>${esc(JSON.stringify(t))}</code><div class="track"><div class="fill" style="width:${Math.min(100,ds[t]*100)}%;background:${c}"></div></div><span class="pct">${pc(ds[t])}</span></div>`).join(''):'';
+  const junk=ds&&step<=28&&TOK.every(([t])=>ds[t]<0.02);
+  $('lensnote').textContent=junk?`Lens chưa đọc được token có nghĩa ở layer này (top-1: ${JSON.stringify(d.top1[step-1])}).`+(KO[step]!==undefined?` Chặn attention ở layer này: ${KO[step]>0?'+':''}${KO[step].toFixed(2)}.`:''):(KO[step]!==undefined?`Chặn attention ở layer này: ${KO[step]>0?'+':''}${KO[step].toFixed(2)}.`:'');
+  $('pipe').innerHTML=STAGES.map(s=>`<div class="row ${s[4]} ${s===st?'on':''}"><b>${s[2]}</b><span>${s[3]}</span></div>`).join('');
+  // code
+  $('qfile').textContent=d.quote_file+' · hàm quote (đã viết)';
+  const ql=d.quote_src.split('\n').slice(-6);
+  const reading=[10,16,17,20].includes(step);
+  $('qcode').innerHTML=ql.map(l=>`<span class="ln ${reading&&/\/\/|ceil\(/.test(l)?'hot':''}">${esc(l)||' '}</span>`).join('');
+  $('rfile').textContent=d.refund_file+' · hàm refund (đang viết)';
+  const rl=d.refund_prefix.split('\n').slice(-6);const last=rl.pop();
+  let tail='<span class="cursor" aria-hidden="true"></span>',v='';
+  if(step===30){const bug=chosen()===' -(';
+    tail=bug?`<span class="tok-bug"> -(</span>total_units * RATE_BASIS_POINTS + DENOMINATOR - 1) // DENOMINATOR`:`<span class="tok-ok"> (</span>total_units * RATE_BASIS_POINTS + DENOMINATOR - 1) // DENOMINATOR\n    return -fee`;
+    const cfg=parseInt(key.slice(12,14),10),rate=701+37*cfg,wrong=Math.floor(-(rate+9999)/10000),right=-Math.floor((rate+9999)/10000);
+    v=bug?`Sai: <code>refund([1])</code> trả <b>${wrong}</b> thay vì <b>${right}</b> (rate ${rate} bp). <code>-(x)//D</code> là <code>floor(-x/D)</code>, không phải <code>-ceil(x/D)</code>.`
+         :`Đúng: <code>refund([1])</code> trả <b>${right}</b> (rate ${rate} bp).`;
+    $('verdict').className='verdict '+(bug?'bug':'ok')}
+  $('rcode').innerHTML=rl.map(l=>`<span class="ln">${esc(l)||' '}</span>`).join('')+`<span class="ln">${esc(last)}${tail}</span>`;
+  $('verdict').hidden=step!==30;$('verdict').innerHTML=v;
+  traj()}
+function traj(){const d=D[key],W=900,H=200,L=40,R=70,T=12,B=26,iw=W-L-R,ih=H-T-B;
+  const x=i=>L+(i-1)/(29-1)*iw,y=v=>T+ih-v*ih;
+  const pen=d.pen[penalty?'rp1.1':'rp1.0'];
+  const bugv=d.lens.map(r=>r[0]).concat([pen[' -(']||0]),okv=d.lens.map(r=>r[1]).concat([pen[' (']||0]);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Xác suất hai token qua layer 1 đến 28 và sau bước chọn token">`;
+  for(const t of [0,.5,1])s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t*100}%</text>`;
+  s+=`<rect x="${x(28.5)}" y="${T}" width="${x(29)-x(28.5)+10}" height="${ih}" fill="var(--band)"/>`;
+  const path=v=>v.map((p,i)=>(i?'L':'M')+x(i+1)+','+y(p)).join(' ');
+  s+=`<path d="${path(okv)}" fill="none" stroke="var(--ok)" stroke-width="2"/><path d="${path(bugv)}" fill="none" stroke="var(--bug)" stroke-width="2"/>`;
+  const cur=Math.min(Math.max(step,1),29);
+  if(step>=1)s+=`<line x1="${x(cur)}" x2="${x(cur)}" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+  if(step>=1){s+=`<circle cx="${x(cur)}" cy="${y(bugv[cur-1])}" r="4.5" fill="var(--bug)" stroke="var(--surface)" stroke-width="2"/><circle cx="${x(cur)}" cy="${y(okv[cur-1])}" r="4.5" fill="var(--ok)" stroke="var(--surface)" stroke-width="2"/>`}
+  for(const l of [1,5,10,16,20,22,27,28])s+=`<text x="${x(l)}" y="${H-8}" text-anchor="middle">${l}</text>`;
+  s+=`<text x="${x(29)}" y="${H-8}" text-anchor="middle">chọn</text><text x="${x(29)+8}" y="${y(bugv[28])+4}">${pc(bugv[28])}</text><text x="${x(29)+8}" y="${y(okv[28])+4+(Math.abs(bugv[28]-okv[28])<.08?12:0)}">${pc(okv[28])}</text></svg>`;
+  $('traj').innerHTML=s}
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Chạy'}}
+$('play').onclick=()=>{if(timer){stop();return}if(step>=30)step=0;$('play').textContent='❚❚ Dừng';
+  const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?900:420;
+  timer=setInterval(()=>{step++;render();if(step>=30)stop()},delay)};
+$('prev').onclick=()=>{stop();step=Math.max(0,step-1);render()};
+$('next').onclick=()=>{stop();step=Math.min(30,step+1);render()};
+$('step').oninput=e=>{stop();step=+e.target.value;render()};
+const setPen=on=>{penalty=on;$('penOn').setAttribute('aria-pressed',on);$('penOff').setAttribute('aria-pressed',!on);render()};
+$('penOn').onclick=()=>setPen(true);$('penOff').onclick=()=>setPen(false);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+sampleButtons();step=0;render();
+</script>

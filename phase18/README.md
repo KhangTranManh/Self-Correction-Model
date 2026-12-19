@@ -1,11 +1,32 @@
 # Phase 18 adaptation to changed contracts
 
-## Where Phase 18 stands (2026-12-05)
+## Status: closed on 2026-12-06
 
-Phase 18 is open. No training has been done. Details and provenance are in
-[RUN_STATUS.md](RUN_STATUS.md); the two HTML reports are in [docs/reports/](docs/reports/).
+The owner closed Phase 18 on 2026-12-06 to start a different approach. No training was
+done. Details and provenance are in [RUN_STATUS.md](RUN_STATUS.md); HTML reports and the
+interactive explainers are in [docs/reports/](docs/reports/).
 
-Done:
+Final conclusions:
+
+- With neutral sampling, Qwen2.5-Coder-7B revises a correct A to B well on this fee family:
+  275/300 given_A samples pass every case. Scope L2 (17/25) and baseline complexity L2
+  (11/25) remain the hardest levels.
+- The earlier "scope is very hard" result was mostly a serving artifact: vLLM applied the
+  model's `repetition_penalty 1.1` and `top_k 20` without being asked. Any future vLLM run
+  must set every sampling parameter explicitly or start with `--generation-config vllm`.
+- Mechanism of the remaining sign error: layers 16 and 20 (mainly layer 20 head 19) copy the
+  just-written positive formula; layers 21-26 propose `-(`; layers 27-28 mostly correct it.
+- Writing A itself is the bottleneck: only 12/200 self-written A are fully correct.
+
+Not done (defined in docs/RERUN_NEUTRAL_PLAN.md): head ablation during generation, and a
+larger self_A arm. All findings come from one synthetic task family and one 7B model.
+
+The neutral rerun was an owner-requested exploratory run with the original unguarded runners;
+neutrality came from the server flag, not from per-request sampling fields. It is not the B6
+run of [docs/PROTOCOL.md](docs/PROTOCOL.md), whose gates (B1 onward) were never passed; the
+protocol closes unexecuted.
+
+History:
 
 1. Pilots: GPT CLI 100-pair pilot and a self-hosted Qwen2.5-Coder-7B pilot (TP2, two A16).
 2. Difficulty axes v1 and v2 (800 calls). v2 primary arm `given_A`: 253/300 B samples
@@ -20,14 +41,12 @@ Done:
    corrected at 27-28; attention knockout locates the copy of the just-written positive
    formula at layers 16 and 20, with the largest individual effect at layer 20 head 19.
 
-Open next steps:
+6. Neutral rerun (2026-12-06): the same requests on a `--generation-config vllm` server.
+   Axes v2 given_A 253 -> 275/300 (scope L2 4 -> 17/25); self_A A all-pass 0 -> 12/200 and
+   A format failures 62 -> 8; axes v1 B cases 1,620 -> 2,048/2,515; TP2 B all-pass 83 -> 75.
+   See RUN_STATUS.md; cite these neutral numbers instead of the earlier ones.
 
-- Rerun the TP2 pilot and axes v2 with explicit sampling and vLLM
-  `--generation-config vllm` before comparing them.
-- Behavioral check of the head finding: ablate the top heads during generation and score.
-- Fix the `self_A` output-format failures (31% of A outputs) before using that arm.
-
-Infrastructure: the Tokyo GPU VPS is temporary and was reinstalled on 2026-12-05; host
+Infrastructure: the Tokyo GPU VPS was temporary and was reinstalled several times; host
 keys and credentials are never written to the repository. Raw results live under
 `outputs/phase18/` (git-ignored).
 
