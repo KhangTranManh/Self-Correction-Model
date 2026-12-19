@@ -1,0 +1,61 @@
+{
+  "g24_0": true,
+  "scope": "technical only",
+  "gpu": "Tesla T4",
+  "geometry": [
+    32,
+    32,
+    16384,
+    4096
+  ],
+  "cpu_fixture": {
+    "reconstruction": 0.0,
+    "attention_sham": {
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0
+    },
+    "mlp_sham": {
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0
+    },
+    "residual_sham": {
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0
+    },
+    "donor_active": 15
+  },
+  "origins": {
+    "phase22": {
+      "rows": 16,
+      "reference": 16,
+      "choice_drift": 0,
+      "max_replay_error": 0.0
+    },
+    "phase23": {
+      "rows": 16,
+      "reference": 16,
+      "choice_drift": 0,
+      "max_replay_error": 0.0
+    },
+    "new_technical": {
+      "rows": 16,
+      "reference": 0,
+      "choice_drift": 0,
+      "max_replay_error": 0.0
+    }
+  },
+  "max_sham_error": 0.0,
+  "max_residual_error": 0.0,
+  "sham_count": 720,
+  "donor_replacements_with_logit_change": 720,
+  "donor_replacements_total": 720
+}

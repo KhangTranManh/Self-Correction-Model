@@ -29,6 +29,7 @@ The chart compares judging two candidate solutions with a random fallback for in
 | 21 | How do models select and use the relevant rule? | Models could recover source and clause information separately and still choose the wrong answer. Replacing B18H21 output changed the answer margin by **+0.454 logit at B18** and **+0.167 at the output** on 24 paired situations. [Phase 21 closeout](phase21/README.md#phase-21-closeout-and-handoff) |
 | 22 | How does a measured influence propagate through later blocks? | On 32 independent originals, the B18H21 swap changed the margin by **+0.5383 logit at S18** and **+0.2173 at S32**. Restoring the B31 MLP write added **+0.0383** at S32 under conflict. The combined intervention fell short of the preservation criterion. [Phase 22 closeout](phase22/README.md) |
 | 23 | How does a model weigh feedback when it reviews an answer? | Challenging a wrong proposal raised the correct answer's lead by **about +0.22 logit** on two cohorts. The independent B31 intervention effect was **+0.01225 logit**, below the locked minimum, with zero corrections and one harmful flip in 384 cases. [Phase 23 closeout](phase23/README.md#closeout) · [B31 follow-up](phase23/B31.md) |
+| 24 | Where do the last five blocks amplify or offset a signal? | The integrity pilot matched all **32 archived GPU replays** and **720 self-replacements** across B28–32 exactly. Signal and circuit mapping are pending. [Phase 24 protocol and status](phase24/README.md) |
 
 <details>
 <summary>Earlier phase reports</summary>
