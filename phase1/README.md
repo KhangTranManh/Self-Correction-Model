@@ -17,6 +17,12 @@ decisions and why).
 
 ---
 
+## Evidence boundaries
+
+- **Measured:** QLoRA SFT of Qwen2.5-7B-Instruct (`Kxck/Self_Correction_v1`, `AGI_v3`, and `v1`/`v2` controls) on 692 verifier-labeled critique-and-correction examples across GSM8K, MBPP, and MATH (levels 2–3), evaluated on 600 held-out GSM8K and 150 held-out MBPP problems, plus controls removing `verifier_detail`, scaling data 4.7×, and changing reflect-turn role framing.
+- **Supported conclusions:** Verifier-guided critique-and-correction works strongly on code when tracebacks are provided (74.2% fix-given-format vs. 0% without `verifier_detail`); SFT teaches the correction format and improves raw math solving (82.7% → 88.0%), while math self-correction remained flat (31.7% → 31.9%) and overall headline rate (37.8%) was limited by format completion (58.2%).
+- **Not yet concluded:** Autonomous error detection without verifier feedback, reliable standalone math self-correction from SFT, or statistically confirmed cross-domain interference on code (p = 0.12–0.28).
+
 ## Status (2026-07-23) — closed with an honest negative
 
 > **Phase 1 conclusion:** the verified critique→correct mechanism works, and

@@ -7,6 +7,12 @@ previous answer to `KEEP` or `REVISE` before a separate repair step. The phase
 is complete. No further data collection, tuning, calibration, or benchmark
 selection should be performed under the Phase 3 name.
 
+## Evidence boundaries
+
+- **Measured:** KEEP/REVISE routing policies trained from `Kxck/Self_Correction_v1` (Decision-Only V1, DPO Pilot V1, DPO Semantic V2, Decision-Token V2, Same-Origin Router V1, and Verifier-Reward Pilot), Platt calibration, hidden-state probes (256 protected rows), and Probe/CAA activation steering evaluated on a frozen 200-row behavior benchmark.
+- **Supported conclusions:** Correctness is partially decodable from frozen hidden states, and Decision-Only V1 achieved 65.0% frozen balanced accuracy (81.0% KEEP recall, 49.0% REVISE recall); preference and reward updates repeatedly increased KEEP bias without improving plausible-error detection, and calibration/steering shifted bias rather than semantic discrimination.
+- **Not yet concluded:** A reliable standalone KEEP/REVISE router, generalizable calibration, or an autonomous selective-repair policy (Router Recovery V2 failed its 200-pair data gate and was not trained).
+
 ## Final verdict
 
 Decision-Only V1 remains the final Phase 3 router baseline:

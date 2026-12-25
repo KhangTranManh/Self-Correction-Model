@@ -6,6 +6,12 @@ The two-clause pilot gives both answers in each rule and checks what happens whe
 
 The extension freezes the unused neutral reserve, adds a checkpoint trajectory, and tests successive rule changes on the same situations. [Extension protocol](rule_extension_protocol.md) · [Literature gate](rule_extension_novelty.md)
 
+## Evidence boundaries
+
+- **Measured:** Pretraining checkpoint trajectories (Pythia 160M–12B, plus OLMo-2 7B) on switch/arrival pilots, box-copy audits, and the two-clause rule-binding and rule-switching suite (81-question neutral reserve, four switching controls across eight checkpoints per model), tracking `K(t)`, `C(t)`, `P(t)`, `S(t)`, and `R(t)`.
+- **Supported conclusions:** Pretrained models acquire neutral two-clause rule competence (≥70% by step 32k for 12B and 64k for 6.9B), suffer a ~19-point zero-shot parametric conflict gap, and show a large history-dependent switching cost when an expired rule replaces a length-matched note (82.0% → 48.4%, −33.6 points for Pythia 6.9B; 89.1% → 46.9%, −42.2 points for 12B).
+- **Not yet concluded:** Generalization to an independent task family (full M1 criterion remains open), causal proof of a shared internal mechanism between parametric and contextual conflict, training-time interventions, or the cause of below-chance box-copy scores in 410M/1B.
+
 ## Results in brief
 
 The two-clause task gave a usable measure of rule following after the symbolic switch and arrival-order pilots fell short of their gates. The 81-question neutral reserve reproduced a zero-shot conflict gap of 19.3 points for Pythia 6.9B and 19.1 for 12B. The locked confirmation criterion was met by 6.9B. The 12B incongruent score landed at 70.0%, the boundary of the criterion that requires a score below 70%.

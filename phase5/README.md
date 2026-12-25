@@ -9,6 +9,12 @@ fixes and V3 7/80, with no observed harms, but these are assisted rather than
 autonomous results. Pre-hint probe balanced accuracy was 71.25% for the
 original solver/V2 and 74.38% for V3. See [the final report](docs/FINAL_REPORT.md).
 
+## Evidence boundaries
+
+- **Measured:** Protected evaluation (160 source-disjoint short GSM8K problems) of neutral review vs. explicit error-status guidance and frozen pre-hint linear probes across `Kxck/Self_Correction_v1`, Warm-start V2, and Correction SFT V3.
+- **Supported conclusions:** Pre-hint hidden states contain linearly decodable correctness information (71.25–74.38% balanced accuracy), and explicit error-status feedback enables limited assisted repair (5/80 fixes for V2, 7/80 for V3, 0 observed harms), whereas neutral review fails safely (0 fixes / 2 harms for V2; 4 fixes / 32 harms for V3).
+- **Not yet concluded:** Autonomous self-correction without external status labels, generalization beyond this single Qwen2.5-7B lineage, or whether an external probe-routed system yields net end-to-end accuracy gains.
+
 ## What the result means
 
 Phase 5 found **decodable correctness information**, not reliable autonomous

@@ -4,6 +4,12 @@ Phase 22 follows the answer-margin effect of a **B18H21 output swap** from S18 t
 
 The controlling document is `Phase_22_Information_Influence_Propagation_Spec_v1.0.docx`, version 1.0 dated 2026-12-13. The audited document SHA-256 is `1d364ce0fd1b48d472599451079edb1d365dd6fbac0b007bcd2c620a4bf7567a`.
 
+## Evidence boundaries
+
+- **Measured:** Archive audit and Kaggle replay of B18H21 output swaps across S0–S32 (24 replay originals), B19–B22 branch and LayerNorm-scale decompositions, local B20 attention/MLP replays, discovery interventions on B20/B23/B31 MLPs (22I), and independent confirmation + preservation (22F) across 32 fresh originals (512 matched sets) on frozen Pythia 6.9B.
+- **Supported conclusions:** The B18H21 swap effect attenuates from S18 to S32 (+0.5383 → +0.2173 logit in independent conflict), with 77–78% of the S18–S22 logit-lens drop explained by final LayerNorm readout scaling; B31 MLP causally attenuates the injected swap in both directions (+0.0383 logit in conflict, −0.0392 in reverse agreement; Holm p = 0.00002 vs. recomputation and matched noise).
+- **Not yet concluded:** Safe or selective accuracy improvement (the combined intervention failed the preservation gate: +15.04 pp on conflict vs. −9.38 pp on reverse agreement and −2.54 pp lower bound on neutral), the exact inter-block pathway from B18 to B31, or generalization beyond synthetic Pythia 6.9B prompts.
+
 ## Closeout · Independent confirmation
 
 **B31 MLP attenuated the B18H21 swap in both directions.** On 32 fresh originals, the swap increased the conflict margin by +0.5383 logit at S18 and +0.2173 at S32. Restoring B31's native MLP output during that swap added +0.0383 logit at S32. With conflict as donor on agreement prompts, the same clamp changed the margin by −0.0392. The response depends on the direction of the injected change. These measurements give no evidence of intent or a general rule that targets correct answers.

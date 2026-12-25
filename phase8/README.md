@@ -15,6 +15,12 @@ protected GSM8K sources:
 3. whether the frozen Phase 5 probe can route blind re-solves profitably
    without an oracle.
 
+## Evidence boundaries
+
+- **Measured:** First-attempt resampling and greedy controls, a three-arm repair comparison (blind vs. own-visible vs. length-matched irrelevant wrong distractor on 117 initially wrong answers), and end-to-end probe-routed blind re-solving using the recovered frozen Phase 5 probes on 400 fresh protected GSM8K problems across all three checkpoints (V100 FP16, v2 lock).
+- **Supported conclusions:** Showing any candidate wrong answer sharply reduces repair, with an irrelevant distractor explaining most of the drop; probe-routed blind re-solving beats KEEP-all for all three checkpoints (+3.75 to +6.75 points, all Holm p ≤ 0.015), but primarily saves compute because BLIND-all and greedy/second-sample baselines achieve comparable accuracy (~75–78%).
+- **Not yet concluded:** Specific self-anchoring beyond generic distraction (the extra 9–12 point penalty for the model's own answer did not survive Holm correction), or autonomous model-only self-correction (all gains come from an external harness).
+
 ## Result in brief
 
 - A second attempt alone raises the original solver from 70.75% to about 77%.

@@ -2,6 +2,12 @@
 
 Phase 21 measures how competing rules affect source selection, answer choice and the signal that reaches the final layer. All scored experiments use frozen Pythia 6.9B step 143,000 and synthetic two-clause rules. The behavioral studies, full-depth measurements, independent block-18 replication and exploratory B18 key intervention are complete. **G21-0 remains unmet and formal causal validation is pending.** [Protocol and gates](protocol-draft.md) · [Interactive walkthrough of blocks 1–32](visualizations/information-flow.html)
 
+## Evidence boundaries
+
+- **Measured:** Calibration (R21-0, 6,240 rows), factorial source-choice follow-up (11,392 rows), clause-access and full-depth B1–B32 logit/tuned-lens diagnostics, separate held-out probes for source label, clause index, and answer, independent B18 replication (48 fresh originals), validity-cue/pointer pilots, and an exploratory B18 key and B18H21 output intervention on frozen Pythia 6.9B.
+- **Supported conclusions:** Single-rule lookup is strong (95–97%), but with both rules present, validity cues barely move answers (50.0% accuracy; 2.83% correct under both assignments) and source choice is heavily driven by last-status-entry shortcuts (71.22%); quoting and marking the relevant clause restores conflict accuracy to 92–97%; probes recover clause index (100% at B18) and active label (79.0%) separately while answer readout stays near chance (51.95%); wrong conflict answers stem from both weak early formation and mid/late signal loss (B18 and B30–32); replacing B18H21 output shifts the margin by +0.454 logit at B18 and +0.167 at the output on 24 paired situations.
+- **Not yet concluded:** How source identity binds to answer computation, formal causal confirmation of individual upstream/downstream components (restricted B17 MLP → B18H21 K yielded only +0.003 logit), or passing G21-0 active-rule competence.
+
 ## Main findings
 
 - **Validity had little effect on answers with both rules present.** In the crossed source-choice study, single-rule accuracy was 96.68%, two-rule answer accuracy was 50.00%, and only 2.83% of validity pairs had both answers correct. A direct instruction to use the active rule raised answer accuracy to 59.77% on the separate cue pilot, with 20.31% correct under both assignments. [Source-choice follow-up](#source-choice-follow-up) · [Validity-cue pilot](#validity-cue-pilot)

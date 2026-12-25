@@ -6,6 +6,12 @@ answer-visible re-solving on the protected set. No system was promoted.**
 Read the [final report](docs/FINAL_REPORT.md) for the protected result and
 limitations.
 
+## Evidence boundaries
+
+- **Measured:** Paired blind re-solving (problem only, no prior answer in context) versus answer-visible re-solving (prior answer shown as an unverified candidate) on protected GSM8K problems (80 initially wrong sources per checkpoint) across `Kxck/Self_Correction_v1`, V2, and V3 on RTX 3090 FP16.
+- **Supported conclusions:** Hiding the earlier wrong answer dramatically improves repair over showing it (+26.25 to +30.00 percentage points across the three checkpoints; 25–32/80 blind fixes vs. 4–8/80 answer-visible fixes; all Holm p < 0.00001) while causing fewer harms to initially correct answers.
+- **Not yet concluded:** Non-oracle probe-routed end-to-end accuracy (the Phase 5 probe artifact was unavailable during this run), how much of the gain comes from plain resampling, or whether the visibility penalty is specific self-anchoring versus generic distraction from any wrong candidate.
+
 Phase 6 found that even an oracle flagging an initially wrong answer led to
 only 1/20 verified repairs for the original solver and 2/20 for each Phase 4
 adapter on its fresh holdout. Phase 7 asks whether that low repair rate reflects

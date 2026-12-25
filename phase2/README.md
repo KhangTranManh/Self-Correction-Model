@@ -15,6 +15,12 @@ Phase 2 changes the objective from *imitate a good correction* to **prefer a rea
 critique over a fabricated one**, using preference learning where the **verifier
 supplies the labels for free**.
 
+## Evidence boundaries
+
+- **Measured:** Verifier-labeled preference data generation from `AGI_v3` on 500 math and 400 code training problems (1,741 examples; 654 desirable / 324 strong undesirable after excluding weak format-incomplete rows), sycophancy rate under false error feedback, and a KTO training smoke test using rendered chat-template strings.
+- **Supported conclusions:** The unpaired verifier-labeled preference pipeline runs end-to-end and confirms severe sycophancy under false error feedback (79%, 42/53 format-complete cases flipping a correct answer).
+- **Not yet concluded:** Whether KTO training improves discrimination or reduces sycophancy in practice (the full KTO run was stopped early at ~step 23 with no trained checkpoint or held-out evaluation).
+
 ## Why KTO (not DPO)
 
 DPO needs a *pair* (chosen vs rejected) for the same prompt. Phase 1 data has no

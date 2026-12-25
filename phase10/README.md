@@ -9,6 +9,12 @@ LoRA judge on the original solver using the model's own verifier-correct
 judgments of its own conflicting solutions (808 balanced examples), then
 tested it on 300 fresh holdout problems.
 
+## Evidence boundaries
+
+- **Measured:** Rejection-sampled SFT of a LoRA judge (`phase10-judge`) on 808 balanced verifier-correct judgments of the solver's own conflicting solutions, evaluated against untrained judging, agreement-gated voting, and `vote@5` on 300 fresh GSM8K holdout problems.
+- **Supported conclusions:** Self-imitation SFT does not improve judgment accuracy (52.1% untrained → 50.7% trained; end-to-end self-check unchanged at 73.0%, 6 points below compute-matched voting, Holm p = 0.006), while `vote@5` again adds +9.0 points (73.67% → 82.67%); a correct judgment usually appears among four sampled judgments (70–87% of one-right pairs).
+- **Not yet concluded:** Whether contrastive preference training (DPO) on paired correct/incorrect judgments can improve greedy selection.
+
 ## Result in brief
 
 - Picking the right solution when exactly one is right: 52.1% untrained →

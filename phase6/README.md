@@ -9,6 +9,12 @@ reliably use it. The phase tested whether that gap could be narrowed by
 verbalized confidence, additional model-visible review, soft hints, calibration,
 or an external probe-to-repair harness. No model weights were trained.
 
+## Evidence boundaries
+
+- **Measured:** Verbalized confidence and explicit rationale review (16 dev sources), fuzzy external hints (8 dev sources), layer-14 vs. layer-28 activation audits, post-hoc confidence calibration (temperature scaling and isotonic regression), and a fresh 40-source balanced probe-to-repair harness confirmation across the three frozen checkpoints.
+- **Supported conclusions:** Frozen hidden-state probes outperform verbalized confidence (which is severely overconfident and fails leave-one-out calibration), the correctness signal attenuates modestly from layer 14 to layer 28 rather than disappearing, and repair—not detection—is the binding bottleneck (even an oracle flagging all 20 errors produced only 1–2/20 verified repairs; harness accuracy stayed at 50%).
+- **Not yet concluded:** Whether hiding the earlier wrong answer removes the repair bottleneck, or whether any training/steering method can convert the internal signal into safe standalone self-correction.
+
 ## Final answer
 
 The project has evidence of **error information**, but not reliable

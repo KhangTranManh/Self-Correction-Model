@@ -8,6 +8,12 @@ judgment over an incorrect judgment of the *same* two conflicting solutions
 (542 balanced pairs built from Phase 10 outputs), then tested it on the last
 234 never-used GSM8K problems.
 
+## Evidence boundaries
+
+- **Measured:** DPO LoRA training (`phase11-dpo-judge`) on 542 balanced preference pairs of correct vs. incorrect judgments of the same conflicting solutions, evaluated on 234 fresh GSM8K holdout problems alongside agreement-gated voting and `vote@5`, plus exploratory post-hoc error decomposition.
+- **Supported conclusions:** DPO shifts sequence likelihood (67% on unseen validation pairs) without significantly improving greedy selection (46.6% → 49.4%, n.s.; self-check 72.2% vs. 77.4% for agreement-gated voting; `vote@5` 84.2%), and strong second-position bias persists before and after DPO.
+- **Not yet concluded:** Confirmatory separation of true judgment skill from order bias and invented third answers (15–19% in post-hoc analysis), or whether order-swapped both-orders judging exposes usable skill.
+
 ## Result in brief
 
 - DPO learned the preference in likelihood: 67% of unseen validation pairs.

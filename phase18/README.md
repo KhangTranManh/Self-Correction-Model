@@ -1,5 +1,11 @@
 # Phase 18 adaptation to changed contracts
 
+## Evidence boundaries
+
+- **Measured:** Contract-change (A → B) code pilots on GPT CLI (100 pairs) and self-hosted Qwen2.5-Coder-7B (100 pairs; 72/100 A, 83/100 B), synthetic difficulty-axes v1 and v2 (800 calls across distance, scope, edge reminders, and baseline complexity), a scope-L2 sampling diagnostic (`repetition_penalty` 1.1 vs. 1.0), and exploratory logit-lens and attention-knockout traces of the sign-token failure.
+- **Supported conclusions:** Hidden vLLM sampling defaults (`repetition_penalty 1.1`, `top_k 20`) severely depressed scope-L2 performance (7/25 → 21/25 at T=0.7 and 0/15 → 15/15 greedy once removed); on the traced sign failure, logit lens shows a `'-('` proposal at layers 21–26 corrected at 27–28, and attention knockout localizes copying of the positive formula to layers 16 and 20 (strongest at layer 20 head 19).
+- **Not yet concluded:** Clean cross-axis difficulty thresholds (the earlier TP2 pilot and axes v2 have not yet been rerun under explicit penalty-free sampling), causal behavioral verification of head ablation during generation, `self_A` adaptation accuracy (31% format failures), or independent-task transfer.
+
 ## Where Phase 18 stands (2026-12-05)
 
 Phase 18 is open. No training has been done. Details and provenance are in

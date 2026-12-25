@@ -5,6 +5,12 @@
 in the committed Phase 17 evidence. Phase 18 replaces the research direction
 with controlled contract-change adaptation. The following description is historical.
 
+## Evidence boundaries
+
+- **Measured:** Remote host bootstrap preflight (two A16 GPUs, Docker availability) and hashed backup/restore integrity tests across local and remote hosts.
+- **Supported conclusions:** The remote preflight and verified snapshot-backup/restore workflow passed all four integrity tests.
+- **Not yet concluded:** Any scientific comparison of blind retry, wrong-only feedback, and verifier counterexamples (no task pool was frozen and no model inference or training ran).
+
 Compare
 blind retry, wrong-only feedback and a concrete verifier counterexample at
 matched generation budgets. No scientific task pool is frozen and no model

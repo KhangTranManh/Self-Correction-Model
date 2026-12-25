@@ -4,6 +4,12 @@
 
 An expired conflicting rule and a familiar expectation both affect the answer, and their combined effect replicated on new situations. The head scan located distinct contributions at blocks 15, 18, and 20. Directly changing B18H21’s output could change the final answer. The tested three-head path had little effect, and reliable selection of the active rule remains unresolved.
 
+## Evidence boundaries
+
+- **Measured:** Held-out behavioral conflict maps (C0–C6), Round 1 residual patching and leak-free noise controls, Interference Tracing (I1/I2/R3), combined conflict A4 discovery and confirmation (3,920 prompts each) across Pythia 6.9B checkpoints and OLMo-2 1B, tuned-lens/head-MLP scans across B9–B20 (384 heads, 12 MLPs), and exploratory path-patching pilots on frozen Pythia 6.9B.
+- **Supported conclusions:** Context conflict (−33.1 pp) and familiar-knowledge conflict (−28.1 pp, −40.9 pp for strong priors) both degrade accuracy and interact sub-additively (+1.388 logit confirmed on fresh situations); B18H21 reads the expired matching answer, B20H25 drives the later mapping response, and directly swapping B18H21's output shifts final logits and flips 14.8–21.9% of pilot choices.
+- **Not yet concluded:** Reliable active-rule selection (R3 paired validity accuracy was 5.00%), upstream causal paths into B18H21 (the tested two-edge Q-to-Q path gave ~0 logit and 0/128 flips), Round 1 switching specificity beyond disruption (noise matched recovery), cross-model transfer, or capability preservation.
+
 ## Round 1 and Conflict Map
 
 The C0–C6 tests measured both types of conflict on held-out prompts. C0 measures preference for the familiar answer. The other cells measure accuracy.

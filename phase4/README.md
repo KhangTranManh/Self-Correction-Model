@@ -8,6 +8,12 @@ a reliable solution to Phase 3's error discrimination problem. The historical
 V2 gain (73% to 74%) did not reproduce on the replacement GPU (73%). V2 remains
 the archived pilot reference, not a promoted replacement for the Phase 3 router.
 
+## Evidence boundaries
+
+- **Measured:** Development-set evaluations of Warm-start V2 (and GPU rerun), GRPO V3, Correction SFT V3, Preference DPO V1 (pair accuracy vs. behavioral accuracy), blind-preference pair collection (16,064 reviews), and an 80-row balanced three-round autonomous review diagnostic on `Kxck/Self_Correction_v1`.
+- **Supported conclusions:** None of the tested on-policy or preference-training variants established a reliable autonomous correction gain; DPO achieved 97% pair accuracy without behavioral improvement (73%), and extra autonomous review rounds degraded accuracy (51.25% in round 1 → 49.17% in round 3).
+- **Not yet concluded:** Sealed confirmation performance (never opened), blind-preference training (failed its coverage gate), or behavior on newer/unrelated base model families.
+
 | Experiment | Result | Disposition |
 |---|---|---|
 | Warm-start V2 | 74% historical development; 73% rerun | Gain not reproduced |

@@ -6,6 +6,12 @@ Phase 13 tested three follow-ups to Phase 12 on 561 GSM8K test problems
 (indices 750–1318, never used for training), with one preregistration, one
 lock, and one protected opening.
 
+## Evidence boundaries
+
+- **Measured:** On 561 fresh GSM8K test problems: (A) transfer of the unchanged Phase 12 DPO judge, (B) constrained-verdict DPO (`Verdict: Solution A/B`), (C) calling the judge only on split votes, and an exploratory cross-dataset hidden-state probe (trained on SVAMP, tested on GSM8K).
+- **Supported conclusions:** Both-orders judgment skill transfers to GSM8K (79.3% consistent accuracy at 52% coverage vs. 71.0% untrained), and constrained-verdict DPO cuts invented answers from 9.9% to 2.1% while raising coverage to 63% (74.0% consistent accuracy); practically, self-check and split-vote judging still fail to beat voting (`vote@5` leads at 77.5%).
+- **Not yet concluded:** Generalization to other model families or harder math benchmarks, or causal proof that DPO leaves internal correctness representations unchanged (the ~70% layer 16–23 probe result is exploratory).
+
 ## Result in brief
 
 | Direction | Question | Result |

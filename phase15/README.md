@@ -1,5 +1,11 @@
 # Phase 15 — learning to update from one or two corrections
 
+## Evidence boundaries
+
+- **Measured:** Development diagnostics P15-A1 through P15-A5 on Qwen2.5-7B-Instruct (NF4 QLoRA): Kaggle engineering smoke, 40-episode S-format runs comparing A0 (base), A1 (context harness), and A2 (direct LoRA) with matched seeds, deterministic suffix normalization on unchanged A0 outputs (P15-A4), and strict vs. rescued-answer rescoring (P15-A5).
+- **Supported conclusions:** Deterministic suffix normalization solves the S-format objective safely (31/80 → 45/80 probe correctness, 80/80 format-clean, 0 harms; controls 30/40 → 36/40), while direct LoRA's small residual rescued-answer gain (45/80 → 49/80) comes with control regression (36/40 → 34/40), failing the development gate.
+- **Not yet concluded:** Protected evaluation endpoints P1–P3 (never opened), RL meta-trained self-editing (A4 was never run), or in-weights learning on substantive non-format errors.
+
 **Status: closed after development diagnostics P15-A1 through P15-A5. The S-format branch ended because deterministic output recovery solved its format objective, while LoRA's small remaining rescued-answer probe gain came with control regression. The protected evaluation split and preregistered main endpoints were never opened. See [final report](docs/FINAL_REPORT.md).**
 
 Phases 10–13 showed that fine-tuning on hundreds of examples changes the form of the model's output, not the

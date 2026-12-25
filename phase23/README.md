@@ -1,5 +1,11 @@
 # Phase 23 | Feedback Influence Regulation
 
+## Evidence boundaries
+
+- **Measured:** Verdict-wording calibration (R23-0i), discovery rule-lookup feedback trials (R23-1, 24 originals), B31 MLP discovery interventions and S0–S32 traces (R23-2), independent confirmation and preservation (R23-3, 32 fresh originals, 512 triplets + alternate wording and controls), plus mechanistic follow-ups on B20H11, B31–B32 interaction, and all 16,384 B31 neurons on frozen Pythia 6.9B.
+- **Supported conclusions:** Challenging a wrong proposed answer reliably raises the correct-minus-proposal margin by ~+0.22 logit on both discovery and independent cohorts (G23-2 passed); B31 MLP produces a small, statistically reliable, wording-dependent attenuation of that challenge effect (+0.01225 logit independent, +0.01569 `declined` vs. +0.00824 `rejected`), and B20H11 query changes reduce attention to the proposal under challenge.
+- **Not yet concluded:** Material B31 intervention size (below the locked +0.02 logit G23-3 threshold), net accuracy gain or safe correction (0 helpful / 1 harmful flip in 384 independent challenge cases; G23-4 failed), whether B31 distinguishes valid from misleading feedback across tasks, or the full upstream circuit feeding B14/B20H11.
+
 ## Closeout
 
 **Phase 23 is complete through independent confirmation and preservation.** On frozen Pythia 6.9B, challenging a wrong proposed answer consistently raised the correct answer's logit relative to the proposal. B31 MLP attenuated a small part of that effect. The intervention's mean effect fell below the prespecified minimum and produced no net improvement in answer accuracy.

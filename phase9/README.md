@@ -7,6 +7,12 @@
 On 400 fresh protected GSM8K sources, Phase 9 tested two ways for the model
 to check itself using only its own independent attempts.
 
+## Evidence boundaries
+
+- **Measured:** Plurality voting over five independent attempts (`vote@5`), agreement-gated two-attempt self-check, disagreement-based error detection vs. the frozen Phase 5 probe, and judge accuracy on one-right/one-wrong pairs across 400 fresh protected GSM8K problems and all three checkpoints.
+- **Supported conclusions:** Independent `vote@5` reliably raises accuracy from 75.0% to 83.25–85.5% (Holm p < 0.001), and disagreement between two attempts catches 82–85% of first-answer errors (above the 68–70% probe); however, untrained self-check fails (72.25–74.0%) because the judge chooses the correct solution only 44–52% of the time on conflicting pairs.
+- **Not yet concluded:** Whether training the judgment step or correcting presentation/formatting biases can unlock reliable two-solution arbitration, or how these patterns generalize outside GSM8K and this model lineage.
+
 ## Result in brief
 
 - **Option A — vote over five attempts:** 75.0% → 83.25–85.5% for all three

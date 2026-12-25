@@ -7,6 +7,12 @@ Phase 12 judged each pair of the model's own conflicting solutions in both
 orders (A-B and B-A) and trained a DPO LoRA on order-swapped preference pairs
 (1,822 pairs), then tested it on SVAMP (960 problems never used for training).
 
+## Evidence boundaries
+
+- **Measured:** Both-orders (A–B and B–A) judging and order-swapped DPO LoRA training (`phase12-dpo-judge`, 1,822 pairs) evaluated on 960 fresh SVAMP problems against untrained judging, compute-matched `vote@3`, and `vote@5`.
+- **Supported conclusions:** Both preregistered endpoints passed: consistent both-orders verdicts reached 74.9% accuracy at 60% coverage (untrained 68.7%), DPO self-check (86.98%) was non-inferior to compute-matched `vote@3` (87.60%), and position-2 bias stayed within target (55%); however, invented third answers remained 10.5% (missing < 5%) and `vote@5` still led at 90.10%.
+- **Not yet concluded:** Transfer to harder datasets like GSM8K, whether constrained verdict formatting eliminates invented answers, or whether any judge-based policy can beat `vote@5`.
+
 ## Result in brief
 
 - **P1 passed:** the DPO judge's consistent both-orders verdicts are right

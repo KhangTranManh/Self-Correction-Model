@@ -12,6 +12,12 @@ constructed validation cases on each task do not count as thousands of
 independent tasks. The proposed position-56 transfer pilot was not run; no
 further Phase 16 work is scheduled.
 
+## Evidence boundaries
+
+- **Measured:** CPU source-capacity and overlap audits across TACO, CodeContests, EvalPlus, LiveCodeBench, LeetCodeDataset, and KodCode (including a 100-family taxonomy review and 100-item negative-stratum recall audit), deterministic CPU artifact/scorer contracts, a 9-task Colab T4 engineering smoke (9/9 solved), and CPU verification of two single-task corrections (positions 10 and 56).
+- **Supported conclusions:** The executable CPU verification and release-contract layer works, two individual single-task corrections were verified, and the proposed 300-task KodCode branch failed its CPU capacity gate (26/100 applicable vs. 260/627 required; estimated recall ~54%).
+- **Not yet concluded:** Independent cross-task transfer, substantive residual-error weight updates (the 8/16/32/64 curve), or any aggregate GPU study-pool result (the 64/80/20/40 pool and position-56 transfer pilot were never run).
+
 The remainder below preserves the earlier research plan and development
 milestones. Statements about pending or current work there are historical;
 the final report governs the phase's closed status.

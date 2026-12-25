@@ -15,6 +15,12 @@ and every amendment, including the 2026-10-15 amendment written before the paper
 (junction `outputs/phase14_hidden`). Consolidated results and claims: [../paper/summary/SUMMARY_ALL.md](../paper/summary/SUMMARY_ALL.md); the
 final pipeline status written on 2026-10-14 is archived in [../paper/summary/sources/FINAL_STATUS.md](../paper/summary/sources/FINAL_STATUS.md).
 
+## Evidence boundaries
+
+- **Measured:** Preregistered endpoints E1 (order-adjusted skill index) and E2 (log-prob order-averaging gain) for Llama-3.1-8B-Instruct and Mistral-7B-Instruct-v0.3 on ASDiv (822) and MATH 1–3 (785), plus a descriptive 4 models × 4 datasets (16-cell) grid, bridge re-judging of 288 Phase 13 pairs, hidden-state probes, rescued-parser checks, out-of-sample probe-weighted `vote@3`, and a 1,536-token cap check for Llama.
+- **Supported conclusions:** Positive judgment skill generalizes across models and datasets (E1 passed 4/4 preregistered cells; positive in all 16/16 descriptive cells); order-averaging gain is conditional (E2 passed 1/4); invalid choices (format errors, truncation/loops, re-solving, third answers; 51–90% valid in `base` vs. 79–99% in `base_c`) explain much more of the single-order accuracy gap than position bias (0–2.5 points); two-answer judging loses to `vote@3` in 15/16 cells and `vote@5` remains best everywhere.
+- **Not yet concluded:** Any standalone two-answer arbitration method that beats simple voting, universal out-of-sample gains from probe-weighted voting (confirmed for Llama and Mistral, not Qwen or `Self_Correction`), or confirmatory status for post-hoc/exploratory paper analyses.
+
 ## Question
 
 Phases 11–13 showed, on one Qwen-based checkpoint, that a judge's choice
