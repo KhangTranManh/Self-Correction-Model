@@ -1,5 +1,7 @@
 # Phase 28 | Closing the Open Mechanistic and Generalization Gaps
 
+**Status.** Phase 28 is **closed** (Stages 28A–28F verified with SHA-256 checksums, 12/12 unit tests passing, committed at `2784eef`). Open follow-up on conditional two-part control moves to [Phase 29](../phase29/README.md).
+
 Phase 28 systematically tests the four open questions left after [Phase 26](../phase26/README.md) and [Phase 27](../phase27/README.md):
 
 1. **GELU-trough mechanism scope (28A–28B):** Is sign reversal around the GELU minimum (`x ≈ −0.752`) specific to a handful of units like B31 neuron 9046 on `hot/cold`, or a general mechanism driving context-sensitive attenuation across all 16,384 neurons of **B31** and **B30 MLP**?
