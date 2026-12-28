@@ -25,15 +25,18 @@
   - **Stage 29A:** Zero-GPU CPU gate audit on 288 held-out Stage 28E B12 states.
   - **Stage 29B:** Prospective GPU confirmation (`Tesla T4`, FP16, 48/48 parity choices with `max_delta = 0.0000`, 2/2 exact `torch.equal` sham checks) on 64 fresh subjects (`audit packet 290000..290063`, 16 discovery / 48 unopened confirmatory = 96 cases).
   - **Stage 29C:** Confound-free relational mismatch & OOD generalization (`Tesla T4`, FP16, 48/48 parity choices with `max_delta = 0.0000`, 3/3 exact `torch.equal` sham checks) across 3 fresh panels (each 16 discovery / 32 unopened confirmatory = 64 cases): `rel_pool6` (shared 6-color pool + `unm_wrong_code` key–value binding trap), `para` (completely reworded prompt), and `domain` (non-color objects `{star, ring, cube, coin, bell, leaf}` with fresh phrasing).
+  - **Stage 29D:** Cross-family full-depth dial localization (`Tesla T4`, FP16, `3/3` exact `torch.equal` sham checks) across 3 non-Pythia architectures (`Qwen/Qwen2.5-3B` 36L, `HuggingFaceTB/SmolLM2-1.7B` [Llama] 24L, `microsoft/phi-2` 32L) on confound-free `POOL6` (32 discovery / 32 unopened confirmatory across 5 arms including `unm_invocab` and `unm_wrong_code`).
+  - **Stage 29E:** Cross-family causal importance (**1D necessity projection ablation**, removing 1 of 2,048–4,096 dims vs. orthogonal 1D sham) and **2-sided dose–response strength** (`β ∈ [−2.0, +3.0]`) across **all 4 model families** (`Pythia-6.9B`, `Phi-2`, `Qwen2.5-3B`, `SmolLM2-1.7B`; `4/4` exact `torch.equal` shams).
 - **Supported conclusions:**
   - **Two-part conditional dials pass locked gate G29-1 on unopened subjects** (first inference-only controllers in Phases 22–29 to do so): in 29B, pure single-pass **B14 residual steering** (`gated_strict × steer_10/15`) lifted `inf_mis` **86.5% → 99.0% (+12.5 pp, p = 0.0006, 12 helped / 0 harmed)** and **4-shot isolated routing** reached **100.0% (+13.5 pp, p = 0.0003)**, both with **+0.0 pp** worst preservation delta and **0/96** `noa_mis` FP. Ungated ablations (−5.2 to −19.8 pp), orthogonal noise sham (−1.0 pp), and Top-8 head scaling (+4.2 pp, p = 0.125) all failed G29-1.
   - **Stage 29B's `gate_strict` was NOT a vocabulary shortcut, and B12 encodes a 3-tier linear verification hierarchy (`rel_pool6`, 384/384 = 100%):** Frozen 29B `gate_strict` fired **19/19 (100%)** on `inf_mis` using previously negative colors (`orange/purple`) and **0/46 (0%)** on `unm_invocab` using previously positive colors (`red/blue/green/yellow`). Across 6 arms on `rel_pool6`, B12 separates (1) audit syntax (`loc_std`), (2) table-value presence (`loc_invocab`, **0/64** on `unm_invocab` but **64/64** on `unm_wrong_code`), and (3) exact key–value code binding (`loc_full`, **0/64** on `unm_wrong_code`, **+0.0 pp** worst other arm).
   - **Dial 2 (`Selector` at B12 + `v_B14` at B14) is genuinely abstract and transfers zero-shot across wording and semantic domains:** Frozen Stage 29B `sel_29b` transferred zero-shot at **100.0%** (`rel_pool6`), **98.4%–100.0%** (`para`), and **98.4%** (`domain`, objects instead of colors). Frozen Stage 29B `v_B14` aligned with panel-locked `v_B14` at cosine **`+0.930`** (`rel_pool6`), **`+0.765`** (`para`), and **`+0.577`** (`domain`), and on non-color `domain` lifted `inf_mis` **70.3% → 89.1% (+18.8 pp, CI [+10.9, +26.6], p = 0.00042, 12 helped / 0 harmed)** with **+0.0 pp** on `noa_mis`/`unm_invocab` (**PASS**) when paired with the local B12 gate (`loc_gated_invocab` also passed at **+9.4 pp, p = 0.0311**; orthogonal noise sham `+1.6 pp, p = 1.0`).
   - **Dial 1 (`Gate` at B12) is template-offset sensitive zero-shot, though re-lockable at 100% on every new wording/domain:** Frozen 29B gates stayed at **0.0%** FP on `noa_mis`/`unm_invocab` under `para` and `domain`, but under-fired on `inf_mis` (**20.3%/7.8%** on `para`, **39.1%/21.9%** on `domain`). Re-locking B12 on 16 discovery subjects restored **100.0% / 0.0%** separation on both `para` (256/256) and `domain` (192/192).
+  - **Cross-family universality of Dial 1 & family-dependent strength of Dial 2 (Stages 29D–29E):** Across **4 distinct architectures** (`Pythia-6.9B` GPT-NeoX, `Phi-2` Phi, `Qwen2.5-3B` Qwen2.5, `SmolLM2-1.7B` Llama), **Dial 1 (`Gate_full` 3-tier + `Selector`) universally reaches 100.0% / 0% FP** in the middle third (`38%–62%` depth), and **Dial 2 always sits deeper** (`44%–75%` depth) and is **causally load-bearing** in all 4 families (1D necessity ablation removes 1 of 2,048–4,096 dims and cuts logit margin by **−0.14 to −1.11 logit** vs. **±0.00** for orthogonal 1D sham). However, Dial 2's causal leverage is **5–7× stronger** in `Phi-2` (`swing±1.5 = +2.96 logit`, reaches `100%`), `Qwen2.5-3B` (`+2.09 logit`, `9.4% → 93.8%` across `β`, `+46.9 pp` peak), and `Pythia-6.9B` (`+1.83 logit`, `−18.8 pp` 1D ablation, reaches `100%`) than in `SmolLM2-1.7B` (`+0.43 logit`, `−0.14` 1D ablation, caps at `68.8%` alongside weak `inf_val` readout `+0.34 logit`).
 - **Not yet concluded:**
   - **Single-prompt zero-shot `Gate` calibration without template re-locking:** While `Selector` and `v_B14` transfer zero-shot across wordings and domains, `Gate` requires re-fitting (or multi-template training) when prompt wording shifts drastically.
   - **Statistical power on near-ceiling panels in 29C (`n = 32` subjects):** On `rel_pool6` (`85.9% → 93.8%`, `+7.8 pp`, 5 helped / 0 harmed, CI `[+1.6, +14.1]`, `p = 0.065`) and `para` (`92.2% → 98.4%`, `+6.2 pp`, 4 helped / 0 harmed, CI `[+1.6, +12.5]`, `p = 0.124`), point gains and 95% CIs were positive with zero harms, but permutation `p` remained above `0.05` due to smaller `n = 32` subject count and high native accuracy.
-  - **Beyond this model & task family:** Stated-audit override (`sta_mis`), free-generation, multi-table (`≥3`) conflict, and replication on a second model family (e.g., Qwen2.5) remain open.
+  - **Beyond single-token choice tasks:** Stated-audit override (`sta_mis`), multi-token free-generation stability under sustained hooks, multi-table (`≥3`) conflict, and larger instruction-tuned Llama/Qwen (`7B+`) scaling remain open.
 
 <!-- phase29-29a:start -->
 ## Stage 29A · Zero-GPU CPU feasibility audit of Dial 1 (`Gate` at B12)
@@ -135,3 +138,37 @@ Ran on frozen Pythia 6.9B step 143,000 (`Tesla T4`, FP16, parity **48/48** choic
 
 - [Driver](two_dial_29c.py) · [GPU scorer](two_dial_29c_gpu.py) · [Analysis script](two_dial_29c_report.py) · [Tests](test_29c.py) · [Report](../outputs/phase29/29c/report.json) · [Results CSV](../outputs/phase29/29c/generalization-results.csv) · [Checksums](../outputs/phase29/29c/SHA256SUMS)
 <!-- phase29-29c:end -->
+
+<!-- phase29-29d:start -->
+## Stage 29D · Cross-family dial localization (`Qwen2.5-3B`, `SmolLM2-1.7B` [Llama], `Phi-2`)
+
+Scanned every layer `1..L` on `Tesla T4` (FP16, `3/3` exact `torch.equal` shams) using confound-free `POOL6` (`32` discovery / `32` unopened confirmatory across 5 arms including `unm_invocab` and `unm_wrong_code`).
+
+![Phase 29D cross-family Dial 1 and Dial 2 depth localization.](figures/phase29d-cross-family.png)
+
+| Model (Family · Layers) | Dial 1 (`Gate_full` + `Selector`) | `Gate_full` / FP (`noa`/`iv`/`wc`) | Dial 2 (`Steering`) | `inf_mis` (native → gated) | Noise sham | Worst other (`gated` vs `ungated`) |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| `Pythia-6.9B` *(GPT-NeoX · 32L, 29B/29C)* | **B12** (`37.5%`) | **100%** · `0/0/0%` | **B14** (`43.8%`, β=1.0) | `86.5%` → **`99.0%` (+12.5 pp)** | `−1.0 pp` | **`+0.0 pp`** vs `−6.2 pp` |
+| `microsoft/phi-2` *(Phi · 32L)* | **B13** (`40.6%`) | **100%** · `0/0/0%` | **B20** (`62.5%`, β=1.0) | `78.1%` → **`96.9%` (+18.8 pp)** | `+0.0 pp` | **`+0.0 pp`** vs `−9.4 pp` |
+| `Qwen/Qwen2.5-3B` *(Qwen2.5 · 36L)* | **B18** (`50.0%`) | **100%** · `0/0/0%` | **B27** (`75.0%`, β=1.5) | `50.0%` → **`75.0%` (+25.0 pp)** | `+0.0 pp` | **`+0.0 pp`** vs `−15.6 pp` |
+| `HuggingFaceTB/SmolLM2-1.7B` *(Llama · 24L)* | **B15** (`62.5%`) | **100%** · `0/0/0%` | **B17** (`70.8%`, β=1.5) | `65.6%` → `68.8%` (`+3.1 pp`) | `−3.1 pp` | **`+0.0 pp`** vs `−9.4 pp` |
+
+- [Driver](cross_family.py) · [GPU scanner](cross_family_gpu.py) · [Analysis script](cross_family_report.py) · [Tests](test_29d.py) · [Report](../outputs/phase29/29d/report.json) · [Layer scan CSV](../outputs/phase29/29d/layer-scan.csv) · [Checksums](../outputs/phase29/29d/SHA256SUMS)
+<!-- phase29-29d:end -->
+
+<!-- phase29-29e:start -->
+## Stage 29E · Cross-family causal importance (1D necessity ablation) & 2-sided strength (`n = 32` fresh cases)
+
+Evaluated all 4 model families on the same 32 unopened confirmatory `POOL6` cases at their locked `(Dial 1, Dial 2)` blocks (`4/4` exact `torch.equal` shams), measuring (1) **1D necessity ablation** (projecting out ONLY 1 of 2,048–4,096 dims along `v_dial2` vs. 1 random orthogonal dim), and (2) **2-sided causal dose–response** (`β ∈ {−2.0, −1.5, −1.0, −0.5, 0, +0.5, +1.0, +1.5, +2.0, +3.0}`).
+
+![Phase 29E 2-sided causal strength and 1D necessity ablation across 4 model families.](figures/phase29e-importance.png)
+
+| Model (`Dial 1 → Dial 2`, `‖v‖/‖h‖`) | 1D Ablate `inf_mis` (Δacc / Δlogit) | 1D Orth Sham | 1D Ablate `inf_val` | `inf_mis` `β = −1.5 / 0 / +1.5 / +3.0` | `swing(±1.5)` (pp / logit) | Noise `β=1.0` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`Phi-2`** (`B13→B20`, `8.7%`) | `−9.4 pp` (**−0.75**) | `0.0` (`−0.00`) | `0.0 pp` (**−1.11**) | `62.5% / 84.4% / 93.8% /` **`100.0%`** | `+31.2 pp` (**+2.96**) | `−3.1 pp` |
+| **`Qwen2.5-3B`** (`B18→B27`, `5.0%`) | `−12.5 pp` (**−0.55**) | `0.0` (`−0.00`) | `−9.4 pp` (**−0.84**) | `18.8% / 46.9% / 84.4% /` **`93.8%`** | **`+65.6 pp`** (**+2.09**) | `+0.0 pp` |
+| **`Pythia-6.9B`** (`B12→B14`, `5.8%`) | **`−18.8 pp`** (**−0.64**) | `0.0` (`+0.01`) | **`−15.6 pp`** (**−0.73**) | `50.0% / 81.2% /` **`100.0% / 100.0%`** | `+50.0 pp` (**+1.83**) | `+0.0 pp` |
+| `SmolLM2-1.7B` (`B15→B17`, `4.5%`) | `−9.4 pp` (`−0.14`) | `0.0` (`+0.00`) | `−6.2 pp` (`−0.15`) | `46.9% / 56.2% / 65.6% / 68.8%` | `+18.8 pp` (`+0.43`) | `+0.0 pp` |
+
+- [Driver](importance_29e.py) · [GPU scorer](importance_29e_gpu.py) · [Analysis script](importance_29e_report.py) · [Tests](test_29e.py) · [Report](../outputs/phase29/29e/report.json) · [Dose-response CSV](../outputs/phase29/29e/importance-dose-response.csv) · [Checksums](../outputs/phase29/29e/SHA256SUMS)
+<!-- phase29-29e:end -->
