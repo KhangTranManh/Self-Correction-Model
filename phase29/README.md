@@ -1,6 +1,8 @@
 # Phase 29 | Two-Part Conditional Dial (`Gate × Action`)
 
-**Question.** Phases 22–28 showed that single static interventions (fixed steering vectors, unconditional head scaling, or unconditional probe routing) always trade off target gains against control harms—especially on `no_audit` and `misleading` subgroups. Can a **two-part conditional dial**—pairing **Dial 1 (`Gate`: detects whether verifiable inferred-audit evidence is present)** with **Dial 2 (`Action`: internal steering, head amplification, or format-matched isolated routing)**—achieve a **statistically significant target gain with zero subgroup preservation violations** on unseen subjects?
+> **Status: Closed (Stages 29A–29E complete & verified).** All 5 stages (`29a..29e`) are SHA-256 archived with `10/10` unit tests passing and bit-exact sham checks (`torch.equal`) across all 4 tested model families (`Pythia-6.9B`, `Phi-2`, `Qwen2.5-3B`, `SmolLM2-1.7B`).
+
+**Question.** Phases 22–28 showed that single static interventions (fixed steering vectors, unconditional head scaling, or unconditional probe routing) always trade off target gains against control harms—especially on `no_audit` and `misleading` subgroups. Can a **two-part conditional dial**—pairing **Dial 1 (`Gate`: detects whether verifiable inferred-audit evidence is present)** with **Dial 2 (`Action`: internal steering, head amplification, or format-matched isolated routing)**—achieve a **statistically significant target gain with zero subgroup preservation violations** on unseen subjects, generalize out-of-distribution, and replicate across model families?
 
 ## Design overview
 
@@ -172,3 +174,37 @@ Evaluated all 4 model families on the same 32 unopened confirmatory `POOL6` case
 
 - [Driver](importance_29e.py) · [GPU scorer](importance_29e_gpu.py) · [Analysis script](importance_29e_report.py) · [Tests](test_29e.py) · [Report](../outputs/phase29/29e/report.json) · [Dose-response CSV](../outputs/phase29/29e/importance-dose-response.csv) · [Checksums](../outputs/phase29/29e/SHA256SUMS)
 <!-- phase29-29e:end -->
+
+## Phase 29 Closeout · Synthesis, Positioning & Config Abstraction
+
+### 1. Core takeaway: separating *Capability* from *Behavior* on a frozen model
+- **Dial 1 (mid-layer sensor, `38%–62%` depth — *Gate + Selector*):** does **not** create new reasoning capability; it reads the verification capability the model already computed (reaching **100.0% / 0% FP** across 3 nested tiers—syntax, table presence, and exact `key→value` binding—in all 4 architectures) and closes the gate whenever verifiable evidence is absent or mismatched (preserving native behavior bit-exact).
+- **Dial 2 (deeper 1D actuator, `44%–75%` depth — *Dynamic ±1D Steering*):** adjusts **behavioral priority** in a single forward pass without modifying weights (`h' = h + β · sign(Selector) · v_dial2`), amplifying the verified source so it overrides the misleading draft. When mid-layer capability is absent (e.g., `sta_mis`, `Selector = 50%`), Dial 1 stays closed and Dial 2 does nothing.
+- **Cross-family leverage spread:** 1D necessity ablation (removing 1 of 2,048–4,096 dims) confirms this single axis is causally load-bearing in all 4 families (`−0.14` to `−1.11` logit vs. `±0.00` for orthogonal 1D sham), but acts as a **5–7× stronger master lever** in `Phi-2`, `Qwen2.5-3B`, and `Pythia-6.9B` (`+1.83` to `+2.96` logit swing; `94%–100%` peak) than in `SmolLM2-1.7B` (`+0.43` logit; caps at `68.8%` alongside weak downstream readout on `inf_val`).
+
+### 2. Relation to prior literature (2024–2026)
+- **Shared foundation:** Inference-time gated/conditional activation steering without weight updates aligns with the broader 2024–2026 shift away from static steering (e.g., **CAST**, Lee et al. ICLR 2025; **SpARE**, Zhao et al. 2024–2025; *LLMs Know More Than They Show*, Orgad et al.).
+- **Distinct contributions of Phase 29:**
+  1. **Relational 3-tier gating vs. topic/syntax gating:** Demonstrates that syntax/category gates (CAST-style `gate_std`) misfire **100%** on in-vocabulary unmatched (`unm_invocab`) and wrong-code (`unm_wrong_code`) traps, whereas mid-layer residual streams linearly separate all three verification tiers across 4 architectures.
+  2. **Instance-dynamic signed steering without SAEs:** Resolves *in-context* source-vs-source arbitration under misleading cues via `Gate × Selector(±1) × v_1D` (flipping the steering sign per prompt, rather than fixed-sign refusal or SAE-based parametric-vs-context bias).
+  3. **Asymmetric OOD transfer:** Proves Dial 2 (`Selector + v_B14`) is domain- and wording-invariant zero-shot (color-locked `v_B14` lifts non-color objects `+18.8 pp`, `p = 0.0004`), whereas Dial 1 (`Gate`) exhibits template-dependent threshold offset.
+  4. **Four-family 1D necessity & leverage map:** Quantifies both universality (4/4 Dial 1) and 5–7× architectural variation in Dial 2 load-bearing strength.
+
+### 3. Declarative config abstraction across model families
+
+All four tested architectures map cleanly onto a single inference-time hook specification (no weight edits; `prefill_only: true` restricts intervention to the prompt-final query token during multi-token generation):
+
+```yaml
+model:
+  id: "Qwen/Qwen2.5-3B"         # Presets below
+  layers_path: "model.layers"   # "gpt_neox.layers" (Pythia) | "model.layers" (Phi/Qwen/Llama)
+dial1_sensor:
+  block: 18                     # Pythia: 12 | Phi-2: 13 | Qwen2.5-3B: 18 | SmolLM2-1.7B: 15
+  gate_tier: "key_value"        # "syntax" | "presence" | "key_value"
+  tau: 0.155                    # Gate strictness knob
+dial2_actuator:
+  block: 27                     # Pythia: 14 | Phi-2: 20 | Qwen2.5-3B: 27 | SmolLM2-1.7B: 17
+  mode: "steer_1d"              # "steer_1d" | "ablate_1d" | "observe_only"
+  beta: 1.5                     # Steering gain knob (0.0 = off; 0.5–1.5 = recommended)
+  prefill_only: true
+```
