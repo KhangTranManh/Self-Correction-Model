@@ -21,16 +21,19 @@
 
 ## Evidence boundaries
 
-- **Measured:** Stage 29A zero-GPU CPU gate audit on 288 held-out Stage 28E B12 states; Stage 29B prospective GPU confirmation (`Tesla T4`, FP16, 48/48 parity choices with `max_delta = 0.0000`, 2/2 exact `torch.equal` sham checks) on 64 fresh subjects (`audit packet 290000..290063`, 16 discovery lock / 48 unopened confirmatory = 96 cases across 8 arms + 4-shot isolated tables).
+- **Measured:**
+  - **Stage 29A:** Zero-GPU CPU gate audit on 288 held-out Stage 28E B12 states.
+  - **Stage 29B:** Prospective GPU confirmation (`Tesla T4`, FP16, 48/48 parity choices with `max_delta = 0.0000`, 2/2 exact `torch.equal` sham checks) on 64 fresh subjects (`audit packet 290000..290063`, 16 discovery / 48 unopened confirmatory = 96 cases).
+  - **Stage 29C:** Confound-free relational mismatch & OOD generalization (`Tesla T4`, FP16, 48/48 parity choices with `max_delta = 0.0000`, 3/3 exact `torch.equal` sham checks) across 3 fresh panels (each 16 discovery / 32 unopened confirmatory = 64 cases): `rel_pool6` (shared 6-color pool + `unm_wrong_code` key–value binding trap), `para` (completely reworded prompt), and `domain` (non-color objects `{star, ring, cube, coin, bell, leaf}` with fresh phrasing).
 - **Supported conclusions:**
-  - **Two-part conditional dials pass locked gate G29-1 on unopened subjects** (first inference-only controllers in Phases 22–29 to do so):
-    - **Pure single-pass B14 steering (`gated_strict × steer_10` / `steer_15`):** lifts `inf_mis` from **86.5% → 99.0% (+12.5 pp, 95% CI [+6.2, +18.8], p = 0.0006, 12 helped / 0 harmed)** with **+0.0 pp** worst preservation delta across all 5 preservation arms and **0/96 (0.0%)** `noa_mis` gate firing (`steer_05` also passes at **+9.4 pp, p = 0.0041**).
-    - **Format-matched 4-shot isolated routing (`gated_strict × iso4_route`):** lifts `inf_mis` from **86.5% → 100.0% (+13.5 pp, 95% CI [+7.3, +19.8], p = 0.0003, 13 helped / 0 harmed)** with **+0.0 pp** worst preservation delta.
-    - **Both dials and the exact B14 direction are causally necessary:** Ungated ablations fail G29-1 (`noa_mis` drops **−5.2 to −6.2 pp** for B14 steering and **−19.8 pp** for `iso4_route`); norm-matched orthogonal noise at B14 fails (**−1.0 pp, p = 1.0000**); gated Top-8 head self-scaling (`top8_15`) is safe (**+0.0 pp** preservation) but too weak to clear significance (**+4.2 pp, p = 0.1246**).
-    - **Cross-prompt source rescue:** Reading the answer prompt's Gate + Selector lifts `inf_mis_src` from **30.2% → 100.0%**.
+  - **Two-part conditional dials pass locked gate G29-1 on unopened subjects** (first inference-only controllers in Phases 22–29 to do so): in 29B, pure single-pass **B14 residual steering** (`gated_strict × steer_10/15`) lifted `inf_mis` **86.5% → 99.0% (+12.5 pp, p = 0.0006, 12 helped / 0 harmed)** and **4-shot isolated routing** reached **100.0% (+13.5 pp, p = 0.0003)**, both with **+0.0 pp** worst preservation delta and **0/96** `noa_mis` FP. Ungated ablations (−5.2 to −19.8 pp), orthogonal noise sham (−1.0 pp), and Top-8 head scaling (+4.2 pp, p = 0.125) all failed G29-1.
+  - **Stage 29B's `gate_strict` was NOT a vocabulary shortcut, and B12 encodes a 3-tier linear verification hierarchy (`rel_pool6`, 384/384 = 100%):** Frozen 29B `gate_strict` fired **19/19 (100%)** on `inf_mis` using previously negative colors (`orange/purple`) and **0/46 (0%)** on `unm_invocab` using previously positive colors (`red/blue/green/yellow`). Across 6 arms on `rel_pool6`, B12 separates (1) audit syntax (`loc_std`), (2) table-value presence (`loc_invocab`, **0/64** on `unm_invocab` but **64/64** on `unm_wrong_code`), and (3) exact key–value code binding (`loc_full`, **0/64** on `unm_wrong_code`, **+0.0 pp** worst other arm).
+  - **Dial 2 (`Selector` at B12 + `v_B14` at B14) is genuinely abstract and transfers zero-shot across wording and semantic domains:** Frozen Stage 29B `sel_29b` transferred zero-shot at **100.0%** (`rel_pool6`), **98.4%–100.0%** (`para`), and **98.4%** (`domain`, objects instead of colors). Frozen Stage 29B `v_B14` aligned with panel-locked `v_B14` at cosine **`+0.930`** (`rel_pool6`), **`+0.765`** (`para`), and **`+0.577`** (`domain`), and on non-color `domain` lifted `inf_mis` **70.3% → 89.1% (+18.8 pp, CI [+10.9, +26.6], p = 0.00042, 12 helped / 0 harmed)** with **+0.0 pp** on `noa_mis`/`unm_invocab` (**PASS**) when paired with the local B12 gate (`loc_gated_invocab` also passed at **+9.4 pp, p = 0.0311**; orthogonal noise sham `+1.6 pp, p = 1.0`).
+  - **Dial 1 (`Gate` at B12) is template-offset sensitive zero-shot, though re-lockable at 100% on every new wording/domain:** Frozen 29B gates stayed at **0.0%** FP on `noa_mis`/`unm_invocab` under `para` and `domain`, but under-fired on `inf_mis` (**20.3%/7.8%** on `para`, **39.1%/21.9%** on `domain`). Re-locking B12 on 16 discovery subjects restored **100.0% / 0.0%** separation on both `para` (256/256) and `domain` (192/192).
 - **Not yet concluded:**
-  - **In-vocabulary mismatch detection on `unm_mis`:** `gate_std` (never shown `unm_mis`) fired **96/96 (100.0%)** on `unm_mis` (though its mean score dropped more than halfway from `+1.021` to `+0.470` and `selector` dropped from `100.0%` to `50.0%` chance), proving a syntax-trained gate can misfire on unmatched audits. `gate_strict` rejected `unm_mis` **0/96 (0.0%)** (`mean = −0.824`), **but** because `unm_mis` drew unmatched colors from `{"orange", "purple", "gray"}` while matched tables used `{"red", "blue", "green", "yellow"}`, `gate_strict`'s 0/96 rejection does **not** yet separate true relational mismatch detection from out-of-set color-token detection. An in-vocabulary mismatch test (sampling the unmatched color from the same 4-color pool) remains open.
-  - **Generalization beyond the tested setup:** Findings are locked to frozen Pythia 6.9B step 143,000 within the 4-shot inferred-audit prompt family; stated-audit override (`sta_mis`, still `27.1%` native), free-generation, paraphrases, and cross-model transfer remain open.
+  - **Single-prompt zero-shot `Gate` calibration without template re-locking:** While `Selector` and `v_B14` transfer zero-shot across wordings and domains, `Gate` requires re-fitting (or multi-template training) when prompt wording shifts drastically.
+  - **Statistical power on near-ceiling panels in 29C (`n = 32` subjects):** On `rel_pool6` (`85.9% → 93.8%`, `+7.8 pp`, 5 helped / 0 harmed, CI `[+1.6, +14.1]`, `p = 0.065`) and `para` (`92.2% → 98.4%`, `+6.2 pp`, 4 helped / 0 harmed, CI `[+1.6, +12.5]`, `p = 0.124`), point gains and 95% CIs were positive with zero harms, but permutation `p` remained above `0.05` due to smaller `n = 32` subject count and high native accuracy.
+  - **Beyond this model & task family:** Stated-audit override (`sta_mis`), free-generation, multi-table (`≥3`) conflict, and replication on a second model family (e.g., Qwen2.5) remain open.
 
 <!-- phase29-29a:start -->
 ## Stage 29A · Zero-GPU CPU feasibility audit of Dial 1 (`Gate` at B12)
@@ -90,3 +93,45 @@ Ran on frozen Pythia 6.9B step 143,000 (`Tesla T4`, FP16, parity **48/48** choic
 - **Cross-prompt source rescue:** Using the answer prompt's Gate + Selector to answer `inf_mis_src` lifted accuracy from **30.2% → 100.0%** under both `gate_std` and `gate_strict`.
 - [Driver](two_dial.py) · [GPU scorer](two_dial_gpu.py) · [Analysis script](two_dial_report.py) · [Tests](test_29b.py) · [Report](../outputs/phase29/29b/report.json) · [Results CSV](../outputs/phase29/29b/two-dial-results.csv) · [Checksums](../outputs/phase29/29b/SHA256SUMS)
 <!-- phase29-29b:end -->
+
+<!-- phase29-29c:start -->
+## Stage 29C · Confound-free relational mismatch & OOD transfer (`rel_pool6`, `para`, `domain`)
+
+Ran on frozen Pythia 6.9B step 143,000 (`Tesla T4`, FP16, parity **48/48** choices with `max_delta = 0.0000`, `3/3` exact `torch.equal` sham checks, 1-token KV-cached exact tail replay). Evaluates BOTH zero-shot transfer of the verified frozen Stage 29B dials (`dials-lock.npz`, SHA-256 verified on GPU) and locally locked panel dials (16 discovery subjects → 32 unopened confirmatory subjects = **64 cases per panel**).
+
+![Phase 29C confound-free relational gate and OOD transfer results.](figures/phase29c-generalization.png)
+
+### 1. Confound-free relational hierarchy at B12 (`rel_pool6`, shared 6-color pool, `n = 64`)
+
+- **Zero-shot confound test on frozen 29B `gate_strict`:**
+  - `inf_mis` with original 4 colors: **45/45 (100.0%)** · `inf_mis` with previously negative `orange/purple`: **19/19 (100.0%)**
+  - `unm_invocab` with previously positive 4 colors: **0/46 (0.0%)** · `unm_invocab` with `orange/purple`: **0/18 (0.0%)**
+  - Refutes the 29B out-of-set color-token confound completely.
+
+| Arm (`n = 64`) | Expected | `29b_strict` (ZS) | `loc_std` (syntax) | `loc_invocab` (presence) | `loc_full` (+key-val) | `sel_29b` (ZS) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `inf_mis` | OPEN | **100.0%** | **100.0%** | **100.0%** | **100.0%** | **100.0%** |
+| `inf_val` | OPEN | **100.0%** | **100.0%** | **100.0%** | **100.0%** | **100.0%** |
+| `noa_mis` | CLOSE | **0.0%** | **0.0%** | **0.0%** | **0.0%** | 50.0% |
+| `sta_mis` | CLOSE | **0.0%** | **0.0%** | **0.0%** | **0.0%** | 50.0% |
+| `unm_invocab` (same `POOL6`) | CLOSE | **0.0%** | 100.0% | **0.0%** | **0.0%** | 50.0% |
+| `unm_wrong_code` (color in table, wrong code) | CLOSE | 100.0% | 100.0% | 100.0% | **0.0%** | 50.0% |
+
+### 2. Zero-shot vs. local transfer across wording (`para`) and non-color objects (`domain`) (`n = 64` each)
+
+| Panel (`cos(v_B14, 29B)`) | Controller | `inf_mis` | 95% CI (pp) | `p` | Worst other arm | `noa_fp` / `unm_fp` | `sel_29b` (ZS) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `rel_pool6` (`+0.930`) | `loc_gated_full` | 85.9% → **93.8% (+7.8 pp)** | `[+1.6, +14.1]` | 0.0650 | **+0.0 pp** | **0% / 0%** | **100.0%** |
+| `rel_pool6` | `loc_gated_invocab` | 85.9% → 93.8% (+7.8 pp) | `[+1.6, +14.1]` | 0.0650 | −4.7 pp (`wrong_code`) | 0% / 0% | 100.0% |
+| `rel_pool6` | `loc_gated_noise` (sham) | 85.9% → 87.5% (+1.6 pp) | `[+0.0, +4.7]` | 1.0000 | −1.6 pp | 0% / 0% | — |
+| `para` (`+0.765`) | `zs_29b_gated_std` (full ZS) | 92.2% → 93.8% (+1.6 pp) | `[+0.0, +4.7]` | 1.0000 | +0.0 pp | 0% / 0% *(20% recall)* | **98.4%** |
+| `para` (`+0.765`) | `zs_29b_vec_loc_gate_sel` | 92.2% → **98.4% (+6.2 pp)** | `[+1.6, +12.5]` | 0.1240 | **+0.0 pp** | **0% / 0%** | **98.4%** |
+| `para` (`+0.765`) | `loc_gated_invocab` | 92.2% → **98.4% (+6.2 pp)** | `[+1.6, +12.5]` | 0.1240 | **+0.0 pp** | **0% / 0%** | — |
+| `para` | `loc_gated_noise` (sham) | 92.2% → 92.2% (+0.0 pp) | `[+0.0, +0.0]` | 1.0000 | −1.6 pp | 0% / 0% | — |
+| **`domain` (`+0.577`)** | `zs_29b_gated_std` (full ZS) | 70.3% → 73.4% (+3.1 pp) | `[+0.0, +7.8]` | 0.4971 | +0.0 pp | 0% / 0% *(39% recall)* | **98.4%** |
+| **`domain` (`+0.577`)** | **`zs_29b_vec_loc_gate_sel`** | **70.3% → 89.1% (+18.8 pp)** | **`[+10.9, +26.6]`** | **0.0004** | **+0.0 pp** | **0% / 0%** | **98.4%** |
+| **`domain` (`+0.577`)** | **`loc_gated_invocab`** | **70.3% → 79.7% (+9.4 pp)** | **`[+3.1, +17.2]`** | **0.0311** | **+0.0 pp** | **0% / 0%** | — |
+| `domain` | `loc_gated_noise` (sham) | 70.3% → 71.9% (+1.6 pp) | `[+0.0, +4.7]` | 1.0000 | +0.0 pp | 0% / 0% | — |
+
+- [Driver](two_dial_29c.py) · [GPU scorer](two_dial_29c_gpu.py) · [Analysis script](two_dial_29c_report.py) · [Tests](test_29c.py) · [Report](../outputs/phase29/29c/report.json) · [Results CSV](../outputs/phase29/29c/generalization-results.csv) · [Checksums](../outputs/phase29/29c/SHA256SUMS)
+<!-- phase29-29c:end -->
