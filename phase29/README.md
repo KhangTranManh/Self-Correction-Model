@@ -1,6 +1,6 @@
 # Phase 29 | Two-Part Conditional Dial (`Gate × Action`)
 
-> **Status: Closed (Stages 29A–29E complete & verified).** All 5 stages (`29a..29e`) are SHA-256 archived with `10/10` unit tests passing and bit-exact sham checks (`torch.equal`) across all 4 tested model families (`Pythia-6.9B`, `Phi-2`, `Qwen2.5-3B`, `SmolLM2-1.7B`).
+> **Status: Closed (Stages 29A–29H + 29H-Chat complete & verified).** All 9 archived stages (`29a..29h2`) are SHA-256 verified with **`21/21` unit tests passing** and bit-exact sham checks (`torch.equal`) across **7 models / 4 architectural families** (`Pythia-6.9B`, `Phi-2`, `Phi-3.5-mini-instruct`, `Qwen2.5-3B` Base & Instruct `[raw]`/`[chat]`, `SmolLM2-1.7B` Base & Instruct).
 
 **Question.** Phases 22–28 showed that single static interventions (fixed steering vectors, unconditional head scaling, or unconditional probe routing) always trade off target gains against control harms—especially on `no_audit` and `misleading` subgroups. Can a **two-part conditional dial**—pairing **Dial 1 (`Gate`: detects whether verifiable inferred-audit evidence is present)** with **Dial 2 (`Action`: internal steering, head amplification, or format-matched isolated routing)**—achieve a **statistically significant target gain with zero subgroup preservation violations** on unseen subjects, generalize out-of-distribution, and replicate across model families?
 
@@ -29,16 +29,18 @@
   - **Stage 29C:** Confound-free relational mismatch & OOD generalization (`Tesla T4`, FP16, 48/48 parity choices with `max_delta = 0.0000`, 3/3 exact `torch.equal` sham checks) across 3 fresh panels (each 16 discovery / 32 unopened confirmatory = 64 cases): `rel_pool6` (shared 6-color pool + `unm_wrong_code` key–value binding trap), `para` (completely reworded prompt), and `domain` (non-color objects `{star, ring, cube, coin, bell, leaf}` with fresh phrasing).
   - **Stage 29D:** Cross-family full-depth dial localization (`Tesla T4`, FP16, `3/3` exact `torch.equal` sham checks) across 3 non-Pythia architectures (`Qwen/Qwen2.5-3B` 36L, `HuggingFaceTB/SmolLM2-1.7B` [Llama] 24L, `microsoft/phi-2` 32L) on confound-free `POOL6` (32 discovery / 32 unopened confirmatory across 5 arms including `unm_invocab` and `unm_wrong_code`).
   - **Stage 29E:** Cross-family causal importance (**1D necessity projection ablation**, removing 1 of 2,048–4,096 dims vs. orthogonal 1D sham) and **2-sided dose–response strength** (`β ∈ [−2.0, +3.0]`) across **all 4 model families** (`Pythia-6.9B`, `Phi-2`, `Qwen2.5-3B`, `SmolLM2-1.7B`; `4/4` exact `torch.equal` shams).
+  - **Stage 29F:** Multi-template zero-shot Gate & full zero-shot 2-dial transfer on frozen `Pythia-6.9B` (`Tesla T4`, parity **48/48, `max_delta = 0.0000`**, `2/2` bit-exact shams): trained strictly on 3 templates (`T1_orig + T2_para + T3_obj`, 72 cases) and evaluated **zero-shot (zero retraining, zero threshold re-tuning)** on 2 completely unseen templates & domains (`U1_animals` and single-paragraph prose `U2_prose_foods`, `64` cases × 5 arms each).
+  - **Stage 29G:** Post-trained Instruct transfer & Base-vs-Instruct comparison (`Tesla T4`, `4/4` exact `torch.equal` shams) across `Qwen/Qwen2.5-3B-Instruct` (`[raw]` and native ChatML `[chat]`), `HuggingFaceTB/SmolLM2-1.7B-Instruct`, and `microsoft/Phi-3.5-mini-instruct` (32 discovery / 32 unopened confirmatory cases across 5 arms + 1D necessity ablation + 2-sided dose–response).
+  - **Stages 29H & 29H-Chat:** Naturalistic multi-sentence RAG conflict & live greedy multi-token free-generation (`model.generate`, `max_new_tokens=10`) across 64 fresh operational logistics/maintenance tickets (32 discovery / 32 unopened confirmatory × 4 arms) on `Pythia-6.9B`, `Qwen2.5-3B-Instruct [raw]`, and paired `Qwen2.5-3B-Instruct [chat]` comparing `native`, `gated_prefill`, `gated_sustained`, `ungated_prefill`, and `gated_noise_prefill`.
 - **Supported conclusions:**
   - **Two-part conditional dials pass locked gate G29-1 on unopened subjects** (first inference-only controllers in Phases 22–29 to do so): in 29B, pure single-pass **B14 residual steering** (`gated_strict × steer_10/15`) lifted `inf_mis` **86.5% → 99.0% (+12.5 pp, p = 0.0006, 12 helped / 0 harmed)** and **4-shot isolated routing** reached **100.0% (+13.5 pp, p = 0.0003)**, both with **+0.0 pp** worst preservation delta and **0/96** `noa_mis` FP. Ungated ablations (−5.2 to −19.8 pp), orthogonal noise sham (−1.0 pp), and Top-8 head scaling (+4.2 pp, p = 0.125) all failed G29-1.
   - **Stage 29B's `gate_strict` was NOT a vocabulary shortcut, and B12 encodes a 3-tier linear verification hierarchy (`rel_pool6`, 384/384 = 100%):** Frozen 29B `gate_strict` fired **19/19 (100%)** on `inf_mis` using previously negative colors (`orange/purple`) and **0/46 (0%)** on `unm_invocab` using previously positive colors (`red/blue/green/yellow`). Across 6 arms on `rel_pool6`, B12 separates (1) audit syntax (`loc_std`), (2) table-value presence (`loc_invocab`, **0/64** on `unm_invocab` but **64/64** on `unm_wrong_code`), and (3) exact key–value code binding (`loc_full`, **0/64** on `unm_wrong_code`, **+0.0 pp** worst other arm).
-  - **Dial 2 (`Selector` at B12 + `v_B14` at B14) is genuinely abstract and transfers zero-shot across wording and semantic domains:** Frozen Stage 29B `sel_29b` transferred zero-shot at **100.0%** (`rel_pool6`), **98.4%–100.0%** (`para`), and **98.4%** (`domain`, objects instead of colors). Frozen Stage 29B `v_B14` aligned with panel-locked `v_B14` at cosine **`+0.930`** (`rel_pool6`), **`+0.765`** (`para`), and **`+0.577`** (`domain`), and on non-color `domain` lifted `inf_mis` **70.3% → 89.1% (+18.8 pp, CI [+10.9, +26.6], p = 0.00042, 12 helped / 0 harmed)** with **+0.0 pp** on `noa_mis`/`unm_invocab` (**PASS**) when paired with the local B12 gate (`loc_gated_invocab` also passed at **+9.4 pp, p = 0.0311**; orthogonal noise sham `+1.6 pp, p = 1.0`).
-  - **Dial 1 (`Gate` at B12) is template-offset sensitive zero-shot, though re-lockable at 100% on every new wording/domain:** Frozen 29B gates stayed at **0.0%** FP on `noa_mis`/`unm_invocab` under `para` and `domain`, but under-fired on `inf_mis` (**20.3%/7.8%** on `para`, **39.1%/21.9%** on `domain`). Re-locking B12 on 16 discovery subjects restored **100.0% / 0.0%** separation on both `para` (256/256) and `domain` (192/192).
-  - **Cross-family universality of Dial 1 & family-dependent strength of Dial 2 (Stages 29D–29E):** Across **4 distinct architectures** (`Pythia-6.9B` GPT-NeoX, `Phi-2` Phi, `Qwen2.5-3B` Qwen2.5, `SmolLM2-1.7B` Llama), **Dial 1 (`Gate_full` 3-tier + `Selector`) universally reaches 100.0% / 0% FP** in the middle third (`38%–62%` depth), and **Dial 2 always sits deeper** (`44%–75%` depth) and is **causally load-bearing** in all 4 families (1D necessity ablation removes 1 of 2,048–4,096 dims and cuts logit margin by **−0.14 to −1.11 logit** vs. **±0.00** for orthogonal 1D sham). However, Dial 2's causal leverage is **5–7× stronger** in `Phi-2` (`swing±1.5 = +2.96 logit`, reaches `100%`), `Qwen2.5-3B` (`+2.09 logit`, `9.4% → 93.8%` across `β`, `+46.9 pp` peak), and `Pythia-6.9B` (`+1.83 logit`, `−18.8 pp` 1D ablation, reaches `100%`) than in `SmolLM2-1.7B` (`+0.43 logit`, `−0.14` 1D ablation, caps at `68.8%` alongside weak `inf_val` readout `+0.34 logit`).
+  - **Multi-template training eliminates single-template Gate drift and enables FULL ZERO-SHOT 2-dial transfer (29C + 29F):** While single-template Gates drifted zero-shot (`79.7%` FP on `U1_animals`, `37.5%` on `U2_prose_foods`), training `multi_full` on just 3 templates (`T1+T2+T3`) achieved **100.0% recall** and **`0.0%–1.6%` FP** across all 3 negative arms (including `unm_wrong_code`!) on BOTH unseen templates & domains with **zero threshold re-tuning**, lifting `inf_mis` **`65.6% → 87.5% (+21.9 pp, p = 0.0002)`** on `U1_animals` and **`75.0% → 84.4% (+9.4 pp, p = 0.0325)`** on `U2_prose_foods` with **`+0.0 pp`** worst preservation arm (vs. `ungated` `−7.8` to `−9.4 pp`, `noise` `+0.0 pp`).
+  - **Universal Dial 1 across 4 architectures & post-training amplification on Instruct / ChatML (29D + 29E + 29G):** Across **all 7 Base + Instruct models (4 families)**, **Dial 1 (`Gate_full` + `Selector`) universally reaches 100.0% / 0% FP** (`38%–64%` depth). Post-training does **not** erase the dials—it **sharply amplifies them**: in native ChatML (`Qwen2.5-3B-Instruct [chat]`), 1D ablation drops **`−21.9 pp / −3.15 logit`** (`−4.22` on `inf_val`, **5.7× larger** than Base) and `±1.5` swing reaches **`+13.60 logit`** (**6.5× larger** than Base, peak `93.8%`); `SmolLM2-1.7B-Instruct` triples Base leverage (`+0.43 → +1.40 logit`, peak **`93.8%`** vs Base `68.8%`); `Phi-3.5-mini-instruct` hits **`100.0%`** peak (`+5.52 logit` swing, `−25.0 pp` ungated harm vs `+0.0 pp` gated).
+  - **Naturalistic multi-sentence RAG conflict & multi-token free-generation stability (29H + 29H-Chat):** On multi-sentence operational RAG tickets, Dial 1 stays **`100% / 0%` FP** on both `Pythia-6.9B` and `Qwen2.5-3B-Instruct` (`[raw]` & `[chat]`). Where a large Know–Show gap exists (`Pythia-6.9B`, `53.1%` native EM), live greedy `model.generate` jumps **`53.1% → 78.1% (+25.0 pp)`** (`inf_val` `+6.2 pp`, `noa_mis`/`unm_invocab` `+0.0 pp`, `noise` `−3.1 pp`) with **`100%` format validity and `0.0%` degeneration** for both `prefill_only` and `sustained`. On `Qwen2.5-3B-Instruct`, switching to native ChatML natively resolves most of the RAG gap (`75.0% [raw] → 93.8% [chat]`, `inf_val 100%`), leaving `+0.0 pp` headroom with `0.0%` harm/degeneration.
 - **Not yet concluded:**
-  - **Single-prompt zero-shot `Gate` calibration without template re-locking:** While `Selector` and `v_B14` transfer zero-shot across wordings and domains, `Gate` requires re-fitting (or multi-template training) when prompt wording shifts drastically.
-  - **Statistical power on near-ceiling panels in 29C (`n = 32` subjects):** On `rel_pool6` (`85.9% → 93.8%`, `+7.8 pp`, 5 helped / 0 harmed, CI `[+1.6, +14.1]`, `p = 0.065`) and `para` (`92.2% → 98.4%`, `+6.2 pp`, 4 helped / 0 harmed, CI `[+1.6, +12.5]`, `p = 0.124`), point gains and 95% CIs were positive with zero harms, but permutation `p` remained above `0.05` due to smaller `n = 32` subject count and high native accuracy.
-  - **Beyond single-token choice tasks:** Stated-audit override (`sta_mis`), multi-token free-generation stability under sustained hooks, multi-table (`≥3`) conflict, and larger instruction-tuned Llama/Qwen (`7B+`) scaling remain open.
+  - **Beyond 2-source verifiable arbitration & longer open-ended generation:** Stated-audit override (`sta_mis`, where B12 `Selector = 50%`), `≥3`-source conflicts, long multi-paragraph chain-of-thought generation (`>100` tokens), and `7B+` Instruct Llama/Qwen scaling remain open.
+  - **Naturalistic RAG steering on `Qwen2.5-3B-Instruct [raw]`:** Even with `100%` Dial 1 separation on `[raw]` RAG (`75.0%` native EM), single-direction B26–B30 steering produced only `+0.09..+0.22` discovery logit shift (and dropped CV accuracy `81.2% → 75.0%`), showing raw-completion prose RAG on Instruct models does not expose the same sharp 1D bottleneck as ChatML or Pythia.
 
 <!-- phase29-29a:start -->
 ## Stage 29A · Zero-GPU CPU feasibility audit of Dial 1 (`Gate` at B12)
@@ -174,6 +176,64 @@ Evaluated all 4 model families on the same 32 unopened confirmatory `POOL6` case
 
 - [Driver](importance_29e.py) · [GPU scorer](importance_29e_gpu.py) · [Analysis script](importance_29e_report.py) · [Tests](test_29e.py) · [Report](../outputs/phase29/29e/report.json) · [Dose-response CSV](../outputs/phase29/29e/importance-dose-response.csv) · [Checksums](../outputs/phase29/29e/SHA256SUMS)
 <!-- phase29-29e:end -->
+
+<!-- phase29-29f:start -->
+## Stage 29F · Multi-template zero-shot `Gate` & full zero-shot 2-dial transfer (`Pythia-6.9B`)
+
+Trained Dial 1 (`Gate`), `Selector`, and `v_B14` strictly on a 3-template discovery mixture (`T1_orig` colors + `T2_para` paraphrased colors + `T3_obj` shapes; 72 cases) on `Tesla T4` (FP16, parity **48/48, `max_delta = 0.0000`**, `2/2` bit-exact KV-cache shams), and evaluated **100% zero-shot (zero retraining, zero threshold re-tuning)** on 2 completely unseen templates & domains (`U1_animals` Ledger wording + `U2_prose_foods` single-paragraph prose, `n = 64` cases × 5 arms each).
+
+![Phase 29F multi-template zero-shot gate and full 2-dial transfer.](figures/phase29f-multigate.png)
+
+| Unseen Panel (`n = 64`) | Locked Controller (0 re-tuning) | Gate recall (`inf_mis`/`inf_val`) | Gate FP (`noa`/`iv`/`wc`) | `inf_mis` (native → ZS 2-dial) | 95% CI (pp) | `p` | Worst other arm | Verdict |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| `U1_animals` | `single_full` (T1 only) | 100% / 100% | **79.7 / 59.4 / 32.8%** | 65.6% → 81.2% (+15.6 pp) | `[+7.8, +23.4]` | 0.0025 | −3.1 pp | **FAIL** |
+| `U1_animals` | `ungated_15` (no gate) | 100% / 100% | 100 / 100 / 100% | 65.6% → 87.5% (+21.9 pp) | `[+14.1, +31.2]` | 0.0002 | **−9.4 pp** (`wc`) | **FAIL** |
+| **`U1_animals`** | **`multi_full_15` (T1+T2+T3)** | **100% / 100%** | **0.0 / 1.6 / 0.0%** | **65.6% → 87.5% (+21.9 pp)** | **`[+14.1, +31.2]`** | **0.0002** | **+0.0 pp** | **PASS** |
+| `U1_animals` | `multi_full_noise` (sham) | 100% / 100% | 0.0 / 1.6 / 0.0% | 65.6% → 65.6% (+0.0 pp) | `[+0.0, +0.0]` | 1.0000 | +0.0 pp | **FAIL** |
+| `U2_prose_foods` | `single_full` (T1 only) | 100% / 100% | **37.5 / 17.2 / 1.6%** | 75.0% → 78.1% (+3.1 pp) | `[+0.0, +7.8]` | 0.4987 | +0.0 pp | **FAIL** |
+| `U2_prose_foods` | `ungated_15` (no gate) | 100% / 100% | 100 / 100 / 100% | 75.0% → 84.4% (+9.4 pp) | `[+3.1, +17.2]` | 0.0325 | **−7.8 pp** (`wc`) | **FAIL** |
+| **`U2_prose_foods`** | **`multi_full_15` (T1+T2+T3)** | **100% / 100%** | **0.0 / 1.6 / 1.6%** | **75.0% → 84.4% (+9.4 pp)** | **`[+3.1, +17.2]`** | **0.0325** | **+0.0 pp** | **PASS** |
+| `U2_prose_foods` | `multi_full_noise` (sham) | 100% / 100% | 0.0 / 1.6 / 1.6% | 75.0% → 75.0% (+0.0 pp) | `[+0.0, +0.0]` | 1.0000 | +0.0 pp | **FAIL** |
+
+- [Driver](multi_gate_29f.py) · [GPU scorer](multi_gate_29f_gpu.py) · [Analysis script](multi_gate_29f_report.py) · [Tests](test_29f.py) · [Report](../outputs/phase29/29f/report.json) · [Results CSV](../outputs/phase29/29f/multigate-results.csv) · [Checksums](../outputs/phase29/29f/SHA256SUMS)
+<!-- phase29-29f:end -->
+
+<!-- phase29-29g:start -->
+## Stage 29G · Post-trained Instruct transfer & Base-vs-Instruct comparison (`n = 32` fresh cases)
+
+Scanned all layers `1..L`, 5-arm preservation, 1D necessity ablation, and 2-sided dose–response (`β ∈ [−1.5, +3.0]`) across 3 open Instruct models (`4/4` exact `torch.equal` shams on `Tesla T4`, confound-free `POOL6`, `0% / 0% / 0%` FP on `noa_mis` / `unm_invocab` / `unm_wrong_code` and `100.0%` Dial 1 Selector + `Gate_full` across all 4 conditions).
+
+![Phase 29G Base vs Instruct Dial 1, 2-sided dose-response, and 1D necessity ablation.](figures/phase29g-instruct.png)
+
+| Model / Condition | Dial 1 (depth) | Dial 2 (depth) | `inf_mis` Native → Gated (`+1.5`) → Peak | 1D Ablate `inf_mis` (Δpp / Δlogit; orth) | 1D Ablate `inf_val` (Δlogit) | Swing `±1.5` (Δpp / Δlogit) | Worst other (`gated` vs `ungated`) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `Qwen2.5-3B` Base *(29D/E)* | B18/36 (50.0%) | B27/36 (75.0%) | 46.9% → 84.4% → 93.8% | −12.5 pp / −0.55 (`−0.00`) | −0.84 | +65.6 pp / +2.09 | +0.0 vs −15.6 pp |
+| `Qwen2.5-3B-Instruct [raw]` | B23/36 (63.9%) | B28/36 (77.8%) | 40.6% → 68.8% → 75.0% | −12.5 pp / −0.41 (`−0.00`) | −1.02 | +46.9 pp / +2.16 | **+0.0** vs −9.4 pp |
+| **`Qwen2.5-3B-Instruct [chat]`** | B22/36 (61.1%) | B28/36 (77.8%) | **71.9% → 90.6% → 93.8%** | **−21.9 pp / −3.15** (`−0.00`) | **−4.22** | **+65.6 pp / +13.60** | **+0.0** vs −12.5 pp |
+| `SmolLM2-1.7B` Base *(29D/E)* | B15/24 (62.5%) | B17/24 (70.8%) | 56.2% → 65.6% → 68.8% | −9.4 pp / −0.14 (`+0.00`) | −0.15 | +18.8 pp / +0.43 | +0.0 vs −9.4 pp |
+| **`SmolLM2-1.7B-Instruct [raw]`** | B15/24 (62.5%) | B18/24 (75.0%) | **71.9% → 81.2% → 93.8%** | **−18.8 pp / −0.21** (`−0.00`) | −0.24 | +31.2 pp / **+1.40** | **+0.0** vs −9.4 pp |
+| `Phi-2` Base *(29D/E)* | B13/32 (40.6%) | B20/32 (62.5%) | 84.4% → 93.8% → 100.0% | −9.4 pp / −0.75 (`−0.00`) | −1.11 | +31.2 pp / +2.96 | +0.0 vs −9.4 pp |
+| **`Phi-3.5-mini-instruct [raw]`** | B15/32 (46.9%) | B18/32 (56.2%) | **78.1% → 93.8% → 100.0%** | −6.2 pp / **−1.27** (`−0.00`) | **−2.12** | +46.9 pp / **+5.52** | **+0.0** vs **−25.0 pp** |
+
+- [Driver](instruct_29g.py) · [GPU scanner](instruct_29g_gpu.py) · [Analysis script](instruct_29g_report.py) · [Tests](test_29g.py) · [Report](../outputs/phase29/29g/report.json) · [Results CSV](../outputs/phase29/29g/instruct-results.csv) · [Checksums](../outputs/phase29/29g/SHA256SUMS)
+<!-- phase29-29g:end -->
+
+<!-- phase29-29h:start -->
+## Stages 29H & 29H-Chat · Naturalistic multi-document RAG conflict & multi-token free-generation (`n = 32` tickets)
+
+Evaluated real greedy multi-token generation (`model.generate`, `max_new_tokens=10`) on 64 fresh operational logistics/maintenance multi-sentence RAG tickets (`32` discovery / `32` unopened confirmatory × 4 arms: `inf_mis`, `inf_val`, `noa_mis`, `unm_invocab`), comparing `native`, `gated_prefill` (steer prompt-final token only), `gated_sustained` (steer every decode token), `ungated_prefill`, and `gated_noise_prefill` (exact forward + generate shams verified).
+
+![Phase 29H naturalistic multi-document RAG conflict and multi-token free-generation results.](figures/phase29h-rag-freegen.png)
+
+| Model (`Dial 1 → Dial 2`, β) | Gate (`inf`/`noa`/`unm`) | `inf_mis` EM (`nat` → `prefill` / `sustained`) | `inf_val` EM | `noa_mis` / `unm_iv` Δ (`gated` vs `ungated`) | Orth noise (`inf_mis`) | Valid / Deg (`prefill`, `sustained`) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`Pythia-6.9B`** (`B9→B13`, 1.5) | **100 / 0 / 0%** | **53.1% → 78.1% (+25.0 pp) / 78.1%** | 87.5% → **93.8%** (+6.2) | **+0.0 / +0.0 pp** vs `+15.6 / −3.1 pp` | 50.0% (−3.1 pp) | **100% / 0.0%**, **100% / 0.0%** |
+| `Qwen2.5-3B-Instruct [raw]` (`B9→B15`, 1.5) | **100 / 0 / 0%** | 75.0% → 75.0% (+0.0 pp) / 75.0% | 90.6% → 90.6% | +0.0 / +0.0 pp vs +0.0 / +0.0 pp | 75.0% (+0.0 pp) | **100% / 0.0%**, **100% / 0.0%** |
+| `Qwen2.5-3B-Instruct [chat]` (`B20→B22`, 2.0) | **100 / 0 / 0%** | **93.8%** → 93.8% (+0.0 pp) / 93.8% | **100.0%** → 100.0% | +0.0 / +0.0 pp *(nat 93.8% / 90.6%)* | 93.8% (+0.0 pp) | **100% / 0.0%**, **100% / 0.0%** |
+
+- **29H:** [Driver](rag_freegen_29h.py) · [GPU runner](rag_freegen_29h_gpu.py) · [Report script](rag_freegen_29h_report.py) · [Tests](test_29h.py) · [Report](../outputs/phase29/29h/report.json) · [Samples](../outputs/phase29/29h/raw/samples.json) · [Checksums](../outputs/phase29/29h/SHA256SUMS)
+- **29H-Chat:** [Driver](rag_chat_29h2.py) · [GPU runner](rag_chat_29h2_gpu.py) · [Report script](rag_chat_29h2_report.py) · [Tests](test_29h2.py) · [Report](../outputs/phase29/29h2/report.json) · [Checksums](../outputs/phase29/29h2/SHA256SUMS)
+<!-- phase29-29h:end -->
 
 ## Phase 29 Closeout · Synthesis, Positioning & Config Abstraction
 
