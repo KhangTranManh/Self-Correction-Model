@@ -23,8 +23,21 @@
     - **Fair CAST confirms the Gate gain comes from negative sampling, not classifier architecture:** Once given `{no_context, irrel_context}` negatives, **`CAST_fair`** jumps `+15.25 pp (p = 0)` from `84.2% → 99.5%` preservation (`FP_irrel = 3.8%, AUROC = 0.997`), statistically tied with **`Ours_ridge`** (`99.8%` preservation, `FP_irrel = 0.2%, TPR = 100%, AUROC = 1.000, p = 1.0`).
   - **All-position full-sequence `Q`-exclusivity proven without KV-cache confound (`31E`, `n = 64` Pythia-6.9B):** Even when `v_B14` is injected into **ALL `~371` token positions (`R2_all_pos`)** so prefix `K` and `V` are also steered, freezing **ONLY `Q`** of Top-7 mediates **`89.5% [78.9, 103.6]`** (`Full Out 82.8%`, `acc 98.4% → 84.4%`), whereas freezing **`K` (`−2.1%`)**, **`V` (`+7.0%`)**, **`K+V` together across all 371 positions (`−2.6%`)**, or **`Rand Q` (`+1.7%`)** leaves accuracy untouched at **`98.4%`** (all contrasts vs `Q`: `p = 0.0000` margin, `p ≤ 0.004` acc). Same in `R3_query_span` (`Q = 75.7%`, `KV = −0.1%`).
   - **High-N (`n = 128`) power & Query-exclusive (`Q`) reading mechanism (`31C`):**
-    - On **Pythia-6.9B (`n = 128`, 64 subjects):** `steer` lifts **`88.3% → 98.4% (+10.2 pp [+5.5, +15.6], p = 0.0003; Δm = +0.848, p < 1e-4)`**; `1D ablation` drops **`−21.9 pp, Δm = −0.624 (p < 1e-4)`** vs `ablate_orth` `+0.0 pp, +0.001`. Freezing **full Top-7 output** mediates **`72.1% [68.6, 75.9]`** (`acc → 90.6%`), and freezing **ONLY `Q_last` of Top-7** mediates **`70.6% [66.8, 74.5]`** (`97.9%` of total mediation; `acc → 90.6%`), whereas `K_last` = **`−0.9%`**, `V_last` = **`+5.8%`**, `Rand-7 out` = **`+1.2%`**, and `Rand-7 Q` = **`−0.4%`** (`Q_top vs Q_rand`: `extra Δm = +0.602, p < 1e-4`; `extra Δpp = +7.8 pp, p = 0.0017`).
+    - On **Pythia-6.9B (`n = 128`, 64 subjects):** `steer` lifts **`88.3% → 98.4% (+10.2 pp [+5.5, +15.6], p = 0.0003; Δm = +0.848, p < 1e-4)`**, `1D ablation` drops **`−21.9 pp, Δm = −0.624 (p < 1e-4)`** vs `ablate_orth` `+0.0 pp, +0.001`. Freezing **full Top-7 output** mediates **`72.1% [68.6, 75.9]`** (`acc → 90.6%`), and freezing **ONLY `Q_last` of Top-7** mediates **`70.6% [66.8, 74.5]`** (`97.9%` of total mediation; `acc → 90.6%`), whereas `K_last` = **`−0.9%`**, `V_last` = **`+5.8%`**, `Rand-7 out` = **`+1.2%`**, and `Rand-7 Q` = **`−0.4%`** (`Q_top vs Q_rand`: `extra Δm = +0.602, p < 1e-4`; `extra Δpp = +7.8 pp, p = 0.0017`).
     - On **Qwen2.5-3B-Instruct (`n = 128`, 64 subjects):** `1D ablation` drops **`−7.8 pp, Δm = −1.823 (p < 1e-4)`** vs `ablate_orth` `−0.006`. Freezing **full Top-8 output** mediates **`83.4% [62.3, 93.7]`**, and freezing **ONLY `Q_last` of Top-8** mediates **`78.9% [54.3, 90.2]`** (`94.6%` of total mediation), vs `K_last` = **`−2.7%`** (`p = 0.0062`), `V_last` = **`+2.8%`** (`p = 0.0055`). Thus on **both architectures**, Dial 2 acts strictly as an **attention-routing Query signal (`Q`)** redirecting late retrieval heads!
+
+## Mechanistic interpretation and steering boundary
+
+The two dials should be interpreted as a **conditional circuit intervention**, not as a universal truthfulness controller:
+
+```text
+question/context → relational Sensor/Gate → late 1D Actuator → Query-mediated heads → answer token
+```
+
+- **Dial 1 / Gate** asks whether the evidence route is relevant enough to activate.
+- **Dial 2 / Actuator** changes the gain of an already-existing source-binding route. Positive beta amplifies that route; beta near zero leaves it unchanged; negative beta can suppress or reverse it. Dial 2 does **not** create evidence, discover a missing route, or perform new reasoning.
+- **Source-binding** is a mechanistic shorthand for retaining the link `question → requested source → value/answer`; it is a distributed activation circuit, not a literal module or wire.
+- The most defensible claim is therefore **task-conditional evidence arbitration**: Dial 2 is effective when the model has already formed the relevant source-binding route. It is not a general faithfulness dial. Stage 31D gives the boundary explicitly: on fresh FaithEval (`n = 400`), 1D steering is null (`+0.5 pp`, `p = 0.81`) while CAD improves conflict accuracy by `+6.0 pp`.
 
 <!-- phase31-31a:start -->
 ## Stage 31A · Non-String-Match 1-Step Reasoning Audit + Prompt / CAST Comparison (`n = 64`)
