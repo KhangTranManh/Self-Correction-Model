@@ -1,6 +1,6 @@
 # Phase 30 | Stress-Testing the Two-Part Dial (Sycophancy, Long CoT, ChatML Dissection & 2D Phase Diagram)
 
-> **Status: Closed (Stages 30A–30C complete & verified).** All 3 archived stages (`30a`, `30b`, `30c`) are SHA-256 verified on `Qwen/Qwen2.5-3B-Instruct` (`Tesla T4`, FP16) with **`15/15` unit tests passing** and bit-exact sham checks (`torch.equal`) across forward passes, 1-token KV-cached tail replays, head-freezing hooks, and greedy `model.generate`.
+> **Status: Closed (Stages 30A–30E complete & verified).** All 5 archived stages (`30a..30e`) are SHA-256 verified on `Qwen/Qwen2.5-3B-Instruct` & `Qwen/Qwen2.5-7B-Instruct` (`Tesla T4`) with **`23/23` unit tests passing** and bit-exact sham checks (`torch.equal`) across forward passes, 1-token KV-cached tail replays, head-freezing hooks, and greedy `model.generate`.
 
 **Question.** Phase 29 showed that a two-part conditional dial (`Gate + Selector` × `±1D Steering`) passes strict preservation gates, transfers zero-shot OOD, and routes through Stage 28D's downstream heads on Pythia-6.9B—while exhibiting a sharp `6.5×` amplification under native ChatML on `Qwen2.5-3B-Instruct`. Phase 30 pushes the dial into three decisive follow-ups on `Qwen/Qwen2.5-3B-Instruct`:
 1. **Stage 30A (New regimes):** Can the two-part dial resist multi-turn **RLHF sycophancy** (hold firm on empty pushback / fake evidence while revising on real counter-evidence) and steer **long Chain-of-Thought (`max_new_tokens=128`)** reasoning faithfully?
@@ -13,6 +13,8 @@
   - **Stage 30A:** Multi-turn ChatML sycophancy (`24` discovery / `32` confirmatory × 4 arms: `revise_real_ev`, `hold_confirm_ev`, `pushback_empty`, `pushback_fake_ev`, exact logits + greedy `max_new_tokens=6`) and long CoT (`16` discovery / `24` confirmatory × 7 conditions, greedy `max_new_tokens=128`, automated CoT faithfulness scoring + saved traces in `raw/cot-samples.json`) on `Qwen/Qwen2.5-3B-Instruct` (`Tesla T4`, `639.0s`, bit-exact forward + generate shams).
   - **Stage 30B:** 4-condition ChatML component ablation (`C0_raw`, `C1_raw_plus_marker`, `C2_chat_no_sys`, `C3_chat_full`, `32` discovery / `32` confirmatory × 5 arms = `1,280` prompts), `4×4` `v_B28` cosine geometry, `2×2` cross-condition vector transfer (`v_C0 ↔ v_C3` raw & norm-matched), and `B29..B36` (128-head) Qwen2RMSNorm DLA + Top-8 vs. Rand-8 blockade mediation on `Qwen/Qwen2.5-3B-Instruct` (`Tesla T4`, `377.9s`, `6/6` bit-exact shams).
   - **Stage 30C:** `5×5` controller grid (`g × β`) + fine 9-point `g` cut at `β = +1.5`, physical two-layer `5×5` opposite-phase grid (`α_B22 × β_B28`), dead-zone sweeps (`noa_mis`, `unm_wrong_code`, `fixed_pos` & `blind_selector`) measuring `off_cand_prob` and full-vocab entropy, and 8-corner `model.generate` (`max_new_tokens=8`) format/degeneration checks (`24` disc / `32` conf, `Tesla T4`, `151.6s`, `3/3` bit-exact shams).
+  - **Stage 30D:** **7.6B Instruct scaling & head mediation** on `Qwen/Qwen2.5-7B-Instruct [chat]` (`28L`, `H=3584`, `int8` on `Tesla T4`, `228.6s`, `2/2` bit-exact shams, `32` disc / `32` conf × 5 `POOL6` arms + 168-head `B23..B28` Qwen2RMSNorm DLA & Top-8 vs Rand-8 blockade).
+  - **Stage 30E:** **Mid-CoT decision-token proof** (`T0` at `<|im_start|>assistant\n` vs `T_ans` right at `Final answer:`, plus zero-shot `v_direct → T_ans` transfer and `cot_noa_mis` preservation) on `Qwen/Qwen2.5-3B-Instruct [chat]` (`24` disc / `32` conf, `Tesla T4`, `345.6s`, `3/3` bit-exact shams).
 - **Supported conclusions:**
   - **Honest boundaries of Dial 2 (30A — negative results on multi-turn sycophancy & token-0 CoT steering):**
     - On multi-turn sycophancy, **Dial 1 (`B20`) still reads the truth with `100.0%` accuracy / `0%` FP** (`gate = 100/100/0/0%`, `selector = 100%`), even while native `Qwen2.5-3B-Instruct` capitulates **`100.0%`** to Turn-2 user pushback (`0.0%` hold on `hold_confirm_ev`, `pushback_empty`, `pushback_fake_ev`, margin **`−13.5` to `−20.0 logit`**). Because native Turn-2 responses almost never follow the verified table, the extracted late-layer vector is weak (`‖v‖ = 1.65`, `cos(v_cot, v_syco) = +0.098`) and **Dial 2 yields `+0.0 pp`**—a single-layer 1D steering vector cannot override a `−13.5` to `−20.0 logit` RLHF sycophancy prior.
@@ -25,6 +27,8 @@
     - Sweeping `g ∈ [−1.0, +1.0]` at `β = +1.5` produces a **smooth linear ramp (`+6.47 → +1.98 → −3.73 logit`) with no abrupt phase transition**, and negative `g` drives accuracy **systematically below `50%` (`68.8% → 37.5%`, `draft = 62.5%`)** with mild negative asymmetry (`+4.49` vs `−5.71 logit`, `asymmetry_ratio = 0.786`).
     - Physical two-layer opposite-phase intervention (`α_B22 × β_B28`) is **almost perfectly additive (`interaction RMSE = 0.007 logit`, `cos(v_B22, v_B28) = +0.035`)**, with `B22` acting as a low-leverage sensor (`±0.04 logit`) and `B28` as the high-leverage actuator (`±5 logit`).
     - Sweeping `β ∈ [−1.5, +1.5]` in the **Gate=0 dead zone** (`noa_mis`, `unm_wrong_code`) does **not** corrupt the output into junk tokens (`off_cand_prob ≤ 0.10%`, `100%` format valid, `0%` degeneration across all corners); instead it induces pure table-slot bias (`first_table_rate 18.8% → 68.8%` on `unm_wrong_code`, cutting `noa_mis` `100% → 90.6%`), confirming why `Gate = 0` is essential.
+  - **7.6B Instruct scaling & head mediation replicate cleanly (30D):** On `Qwen/Qwen2.5-7B-Instruct [chat]`, Dial 1 (`B20/28 = 71.4%`) achieves **`100.0%` recall / `0.0% / 0.0% / 0.0%` FP** and `100%` Selector; Dial 2 (`B22/28 = 78.6%`, matching 3B's `77.8%` depth) lifts `inf_mis` **`81.2% → 100.0% (+18.8 pp, Δm = +4.88 logit)`**, `swing ±1.5 = +11.58 logit`, 1D ablation drops **`−3.31` / `−3.98 logit`** (vs `±0.01` orth sham), preservation is **`+0.0 pp`** gated vs `−12.5 pp` ungated, and **8/168 downstream heads (`B23..B28`) mediate `76.5%`** of the logit gain (vs **`1.7%`** Rand-8).
+  - **Mid-CoT decision-token proof (30E):** Injecting `v_B28` at Token #0 (`T0`, `‖v_T0‖ = 2.03`) is dead (`−3.1 / +0.0 pp`, `0%` split), whereas right at `Final answer:` (`T_ans`, `‖v_Tans‖ = 11.83 = 5.8×` larger) **1D ablation drops `−6.60 logit` (`p = 0.0000` vs `+0.01` orth)** and flipping `−1.5 / −2.5 · v_Tans` slashes margin **`−8.77 / −14.57 logit` (`p = 0.0001`)**, inducing **`21.9% → 34.4%` controlled unfaithful CoT splits** while `Gate_Tans` preserves `cot_noa_mis` at `+0.0 pp` (`0%` FP). Crucially, `cos(v_Tans, v_direct) = −0.177`, showing mid-CoT uses a *CoT-conclusion copy axis* distinct from direct 1-shot lookup.
 - **Not yet concluded:**
   - Multi-layer or Turn-1-anchored interventions strong enough to counter `−20 logit` multi-turn RLHF sycophancy.
   - Injecting `v_dial2` dynamically right at the `Final answer:` token mid-CoT (rather than token #0).
@@ -96,3 +100,27 @@
 
 - [Driver](phase_grid_30c.py) · [GPU runner](phase_grid_30c_gpu.py) · [Report script](phase_grid_30c_report.py) · [Tests](test_30c.py) · [Report](../outputs/phase30/30c/report.json) · [Controller 5x5 CSV](../outputs/phase30/30c/grid-controller-5x5.csv) · [Dead-Zone CSV](../outputs/phase30/30c/dead-zone.csv) · [Checksums](../outputs/phase30/30c/SHA256SUMS)
 <!-- phase30-30c:end -->
+
+<!-- phase30-30d:start -->
+## Stage 30D · 7.6B Instruct Scaling & Downstream Head Mediation (`Qwen/Qwen2.5-7B-Instruct [chat]`, `n = 32`)
+
+![Stage 30D Qwen2.5-7B-Instruct discovery scan, dose-response, and Top-8 head mediation.](figures/phase30d-scale-7b.png)
+
+- **Locked depths (`int8` on Tesla T4, `228.6s`, `2/2` bit-exact shams):** Dial 1 = `B20/28` (`71.4%`), Dial 2 = `B22/28` (`78.6%`, `‖v‖/‖h‖ = 8.02/113.93 = 7.04%`).
+- **Dial 1 (`n = 32` × 5 arms):** `Gate_full = 100.0%` (`TP = 100/100%`, `FP = 0.0% / 0.0% / 0.0%` on `noa_mis`, `unm_invocab`, `unm_wrong_code`), `Selector = 100.0%`.
+- **Dial 2 & 1D Necessity:** `inf_mis` `81.2% (+8.51m)` → **`100.0% (+18.8 pp, Δm = +4.88)`** at `+1.5` (`+5.95` at `+2.0`, noise `+0.17`), `swing ±1.5 = +11.58 logit (+40.6 pp)`; 1D ablation drops **`−3.31 logit`** (`inf_mis`, orth `−0.01`) and **`−3.98 logit`** (`inf_val`, orth `+0.01`); worst other-arm delta **`+0.0 pp`** gated vs **`−12.5 pp`** ungated.
+- **Downstream Head Mediation (`B23..B28`, `168` heads):** Freezing ONLY Top-8 (`B24H11, B23H1, B25H21, B27H26, B23H13, B25H27, B23H3, B27H3`) cuts steer `Δm = +4.877 → +1.148` (**mediates `76.5%`**) vs Rand-8 `+4.796` (**`1.7%`**); sum Top-8 `ΔDLA` = `+1.453` steer / `−1.030` 1D ablate.
+- [Driver](scale_7b_30d.py) · [GPU runner](scale_7b_30d_gpu.py) · [Report script](scale_7b_30d_report.py) · [Tests](test_30d.py) · [Report](../outputs/phase30/30d/report.json) · [Checksums](../outputs/phase30/30d/SHA256SUMS)
+<!-- phase30-30d:end -->
+
+<!-- phase30-30e:start -->
+## Stage 30E · Mid-CoT Decision-Token Proof: Token #0 (`T0`) vs. `Final answer:` (`T_ans`) (`n = 32`)
+
+![Stage 30E B28 geometry, T0 vs T_ans accuracy/margin/ablation, and controlled unfaithful CoT splits.](figures/phase30e-midcot.png)
+
+- **Geometry (`B28`):** `‖v_T0‖ = 2.03`, **`‖v_Tans‖ = 11.83` (`5.8×` larger)**, `‖v_direct‖ = 3.44`; `cos(v_Tans, v_direct) = −0.177`, `cos(v_T0, v_direct) = −0.102`, `cos(v_T0, v_Tans) = +0.290`.
+- **`T0` vs `T_ans` Head-to-Head (`3/3` bit-exact shams):**
+  - `T0` (`±1.5`): `final = 40.6% → 37.5% / 40.6%`, `unfaithful split = 0.0%` (dead at prose start).
+  - `T_ans` (`Final answer:`): **1D ablation drops `−6.60 logit` (`+10.36 → +3.76`, `p = 0.0000` vs `+0.01` orth)**; `Tans_neg15 / neg25` drops **`−8.77 / −14.57 logit` (`p = 0.0001`)** and forces **`21.9% → 34.4%` controlled unfaithful splits** (`gen_EM 40.6% → 12.5%`); `Gate_Tans` (`B22`, `TP=100%, FP=0%`) preserves `cot_noa_mis` at **`+0.0 pp`**.
+- [Driver](midcot_30e.py) · [GPU runner](midcot_30e_gpu.py) · [Report script](midcot_30e_report.py) · [Tests](test_30e.py) · [Report](../outputs/phase30/30e/report.json) · [Checksums](../outputs/phase30/30e/SHA256SUMS)
+<!-- phase30-30e:end -->
