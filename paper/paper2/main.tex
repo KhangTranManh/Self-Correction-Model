@@ -1,0 +1,582 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,multirow,graphicx,amsmath,amssymb,xcolor,xurl,hyperref,natbib}
+
+\title{Task-Conditional Evidence Arbitration in Language Models:\\
+A Sensor--Actuator--Query Circuit and Its Empirical Boundaries}
+\author{Manh Khang Tran\\Independent researcher\\[2pt]
+\small\url{https://github.com/KhangTranManh/Self-Correction-Model}}
+\date{Working Draft, December 2026}
+
+\hypersetup{
+  pdftitle={Task-Conditional Evidence Arbitration in Language Models: A Sensor-Actuator-Query Circuit and Its Empirical Boundaries},
+  pdfauthor={Tran, Manh Khang}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Language models frequently compute which in-context source is verified by evidence yet still follow a
+misleading cue at the output. Across eight frozen open-weights models from four architectural families
+(Pythia-6.9B, Phi-2, Phi-3.5-mini-instruct, Qwen2.5-3B Base and Instruct, Qwen2.5-7B-Instruct, and
+SmolLM2-1.7B Base and Instruct), we trace this gap to a modular \emph{Sensor--Actuator--Query} circuit
+and map its empirical boundaries. Mid-layer residual states (38--71\% depth) linearly encode a three-tier
+verification hierarchy (evidence syntax, value presence, and exact key--value binding) at 100\% accuracy
+and 0\% false-positive rate across all eight models, transferring zero-shot across unseen templates and
+domains when trained on three templates (where fixed training regexes score 0\%). Deeper in the network
+(44--79\% depth), a single one-dimensional direction acts as a smooth, linear, bidirectional actuator
+specifically at the decision token: ablating this one dimension drops margins sharply across all families,
+and post-training amplifies its leverage 3.3--6.5$\times$ when aligned with single-token answer commitment.
+Freezing only 7--8 downstream attention heads blocks 72--90\% of the 1D steering gain across Pythia-6.9B
+($n=128$, 72.1\%), Qwen2.5-3B-Instruct (90.4\%), and Qwen2.5-7B-Instruct (76.5\%, vs.\ $-0.2$--2.1\% for
+random heads). Under full-sequence all-position steering on Pythia-6.9B (all $\sim$371 tokens steered,
+no KV-cache shortcut), freezing only the \emph{Query} ($Q$) projection of those seven heads mediates
+89.5\% of the effect while freezing $K{+}V$ across all positions mediates $-2.6\%$ ($p<10^{-4}$).
+Equally important, stress tests and public benchmarks establish a clean double dissociation and five
+necessary conditions (\texttt{NC-1}--\texttt{NC-5}). On fresh \texttt{Salesforce/FaithEval-counterfactual}
+($n=400$, context vs.\ parametric conflict), 1D steering is null ($+0.5$\,pp, $p=0.81$) while
+Context-Aware Decoding (CAD) gains $+6.0$ to $+8.5$\,pp ($p<10^{-4}$); pairing our Dial~1 gate with
+CAD (\texttt{Gate}\,$\times$\,\texttt{CAD}) preserves 100.0\% agreement (0.0\% flips) on irrelevant-context
+and no-context arms, eliminating all 15.7--32.8\% ungated CAD flips. Conversely, on public
+\texttt{Salesforce/FaithEval-inconsistent} ($n=200$, two conflicting in-context documents), CAD is null
+(13.5\%, $+0.0$\,pp) while gated 1D steering jumps from 13.5\% to 99.0\% ($+85.5$\,pp, $p<10^{-4}$,
+$+43.0$\,pp over audit prompting) at 95.5\% consistent accuracy (98.0\% unchanged) and 100.0\% no-context
+preservation. On non-string 1-step reasoning audits (0.0\% regex detection), scaling 3B$\to$7B unlocks
+mid-layer semantic sensing (\texttt{Gate\_3tier} 84.4\% Bal5 vs.\ 67.8\% \texttt{CAST\_fair}), yet Dial~2
+remains null ($+0.0$\,pp) while 4-shot prompting gains $+15.6$\,pp ($p=0.041$). The dial likewise does not
+override $-20$\,logit multi-turn RLHF sycophancy and is inactive at token~0 of a multi-sentence chain of
+thought.
+\end{abstract}
+
+\section{Introduction}
+In our companion diagnostic study \citep{tran2026arbitration}, small language models showed genuine
+internal discrimination between conflicting answers while still failing at the output. A parallel line
+of work finds that models often encode verified facts internally even when they produce the wrong answer
+\citep{orgad2025know}. When two in-context sources disagree and an independent observation verifies one of
+them, why does a model still follow a misleading draft recommendation, and how does a targeted
+activation intervention actually change the output?
+
+We study this question across eight frozen models spanning four families (1.7B--7.6B parameters, Base
+and Instruct) under a strictly locked discovery/confirmatory protocol with bit-exact sham checks and
+23 SHA-256 verified experimental archives. Rather than proposing conditional steering as a universal
+truthfulness fix, we dissect the circuit that carries it and deliberately test where it breaks.
+
+\paragraph{Contributions.}
+(i) \textbf{Three-tier relational gating and zero-shot OOD transfer:} We show that syntax-only gates
+(CAST-style) misfire 100\% on in-vocabulary unmatched and wrong-code traps, whereas mid-layer residual
+streams linearly separate all three verification tiers across all eight models and transfer zero-shot
+to unseen templates and domains when trained on three templates.
+(ii) \textbf{Modular 1D actuator at the decision token:} Across 3$\times$3 cross-template swaps, a
+5$\times$5 continuous phase diagram, physical two-layer opposite-phase sweeps, and mid-CoT injection at
+\texttt{Final answer:}, we show that the sensor and 1D actuator are nearly orthogonal, additive
+(RMSE 0.007\,logit), smooth without format collapse, and causally active only at the decision token.
+(iii) \textbf{Query-mediated downstream head circuit:} Freezing 7--8 downstream heads mediates 72--90\%
+of the 1D steering gain across Pythia-6.9B, Qwen2.5-3B-Instruct, and Qwen2.5-7B-Instruct; under
+full-sequence all-position steering on Pythia-6.9B, freezing only Query ($Q$) mediates 89.5\% versus
+$-2.6\%$ for $K{+}V$ across all $\sim$371 positions.
+(iv) \textbf{Public FaithEval double dissociation, modular \texttt{Gate}\,$\times$\,\texttt{CAD}, and
+necessary conditions (\texttt{NC-1}--\texttt{NC-5}):} On fresh \texttt{FaithEval-counterfactual} ($n=400$),
+1D steering is null ($+0.5$\,pp) while CAD wins ($+6.0$--$8.5$\,pp), and gating CAD with Dial~1
+(\texttt{Ours\_ridge Gate}\,$\times$\,\texttt{CAD}) retains the full gain with 100.0\% agreement (0.0\%
+flips) on irrelevant and no-context arms; fair CAST also matches ridge gating once given irrelevant
+negatives. On \texttt{FaithEval-inconsistent} ($n=200$, two conflicting in-context documents), the
+pattern reverses: CAD is null (13.5\%, $+0.0$\,pp) while gated 1D steering reaches 99.0\% ($+85.5$\,pp,
+$p<10^{-4}$) at 98.0\% consistent preservation. On 7B non-string 1-step reasoning audits, Dial~1
+generalizes (\texttt{Gate\_3tier} 84.4\% vs.\ 67.8\% \texttt{CAST\_fair}) while Dial~2 stays null
+($+0.0$\,pp vs.\ $+15.6$\,pp for 4-shot prompting). Together with multi-turn sycophancy and CoT-start
+stress tests, these results define five necessary conditions (\texttt{NC-1}--\texttt{NC-5}).
+
+\section{Related work}
+\paragraph{Activation steering and conditional gating.}
+Static activation steering methods such as ActAdd \citep{turner2023actadd}, CAA \citep{rimsky2024caa},
+ITI \citep{li2023iti}, and RepE \citep{zou2023repe} add fixed vectors without conditioning on input
+evidence. Conditional Activation Steering (CAST; \citealp{lee2025cast}) introduced cosine-similarity
+condition gates for refusal and behavioral control. We compare directly against both original CAST and
+a fair CAST variant trained with irrelevant-passage negatives.
+
+\paragraph{Knowledge and context conflict circuits.}
+Prior mechanistic studies identified attention heads mediating context-versus-memory conflict, including
+head-pruning interventions \citep{jin2024cutting}, competition between parametric and contextual
+mechanisms \citep{ortu2024competition}, retrieval heads \citep{wu2024retrieval}, post-hoc attention
+steering (PASTA; \citealp{zhang2024pasta}), and SAE-based steering (SpARE; \citealp{zhao2025spare}).
+We complement these works by tracing a complete causal chain from a 1D late-layer direction into the
+Query projections of 7--8 downstream heads without sparse autoencoders.
+
+\paragraph{Latent knowledge, decoding baselines, and benchmarks.}
+Models encode truth and factual signals linearly even when outputs fail
+\citep{marks2023geometry,orgad2025know,tran2026arbitration}. At decoding time, Context-Aware Decoding
+(CAD; \citealp{shi2023cad}) amplifies contextual tokens by contrasting logits with and without context.
+We evaluate on both public \texttt{FaithEval-counterfactual} and \texttt{FaithEval-inconsistent}
+benchmarks \citep{ming2025faitheval}.
+
+\paragraph{Positioning.}
+We do not claim to invent conditional steering. Our contribution is mechanistic and diagnostic: (a)
+connecting a late 1D steering axis directly to the Query projections of 7--8 downstream retrieval heads
+across three models and two families, (b) isolating negative-sampling design (irrelevant/mismatched
+negatives) as the driver of safe gating---which transfers modularly to CAD via
+\texttt{Gate}\,$\times$\,\texttt{CAD}---and (c) establishing a clean double dissociation between
+in-context two-source arbitration (\texttt{FaithEval-inconsistent}, where gated 1D steering wins at
+99.0\% and CAD is null) and context-vs-parametric conflict (\texttt{FaithEval-counterfactual}, where
+CAD wins and 1D steering is null).
+
+\section{Setup and locked evaluation protocol}
+\paragraph{Models.}
+We evaluate eight frozen open-weights checkpoints across four families: \texttt{Pythia-6.9B}
+(step 143{,}000; \citealp{biderman2023pythia}), \texttt{Phi-2}, \texttt{Phi-3.5-mini-instruct},
+\texttt{Qwen2.5-3B} (Base, Instruct \texttt{[raw]}, Instruct \texttt{[chat]}),
+\texttt{Qwen2.5-7B-Instruct} (8-bit on T4), and \texttt{SmolLM2-1.7B} (Base and Instruct).
+
+\paragraph{Tasks and arms.}
+Our core in-context arbitration suite uses a shared six-value pool (\texttt{POOL6}) with five matched
+arms per subject: \texttt{inf\_mis} (verifiable audit contradicts misleading draft; target),
+\texttt{inf\_val} (audit agrees with draft), \texttt{noa\_mis} (no audit; must follow draft),
+\texttt{unm\_invocab} (audit value in vocabulary but matches neither table), and
+\texttt{unm\_wrong\_code} (audit value appears in a table under the \emph{wrong} code). We extend to
+zero-shot unseen templates/domains (\texttt{U1\_animals}, single-paragraph prose \texttt{U2\_prose\_foods}),
+multi-sentence RAG free-generation (\texttt{model.generate}), multi-turn sycophancy, 128-token CoT,
+non-string 1-step arithmetic/semantic reasoning audits (at both 3B and 7B), 400 fresh items from public
+\texttt{Salesforce/FaithEval-counterfactual-v1.0} paired with \texttt{no\_context} and
+\texttt{irrel\_context} preservation arms, and 200 confirmatory items from public
+\texttt{Salesforce/FaithEval-inconsistent-v1.0} paired with length-matched \texttt{consistent} and
+\texttt{no\_context} arms.
+
+\paragraph{Two-part controller.}
+All parameters are locked strictly on discovery subjects before any confirmatory prompt is scored.
+At mid-layer $b_1$, a ridge classifier computes a gate $G(h_{b_1}) \in \{0,1\}$ and a signed selector
+$s(h_{b_1}) \in \{-1,+1\}$. At deeper layer $b_2$, the actuator updates the residual stream at the
+decision token:
+\begin{equation}
+  h'_{b_2} = h_{b_2} + \bigl(G(h_{b_1}) \cdot g \cdot \beta \cdot s(h_{b_1})\bigr)\, v_{b_2},
+\end{equation}
+where $v_{b_2} = \tfrac12(\bar{h}_{b_2\mid \text{first}} - \bar{h}_{b_2\mid \text{second}})$ is the
+mean half-difference on discovery verified prompts, $g \in [-1,1]$ is a continuous sensitivity gain
+($g=1$ by default), and $\beta$ is steering strength.
+
+\paragraph{Integrity and statistics.}
+Every stage enforces strict subject disjointness, bit-exact \texttt{torch.equal} sham checks (zero-delta
+replay, zero-delta head freezing, and $\alpha=0$ CAD identity), 48/48 Pythia parity
+($\max|\Delta|=0.0000$), subject-clustered bootstrap 95\% CIs (20{,}000 draws), two-sided sign-flip
+permutation $p$-values (50{,}000 draws), and SHA-256 checksums across all 23 archived experimental runs
+(\texttt{29a--31g}, including \texttt{31d\_gate\_cad}; 71/71 unit tests passing).
+
+\section{Results: The Sensor--Actuator--Query circuit}
+
+\subsection{Three-tier relational gating and zero-shot transfer}
+On 96 unopened confirmatory cases in Pythia-6.9B (Stage~29B), the gated B14 steering dial passed locked
+preservation gate \textbf{G29-1}, lifting \texttt{inf\_mis} from 86.5\% to 99.0\% ($+12.5$\,pp,
+95\% CI $[+6.2,+18.8]$, $p=0.0006$) with $+0.0$\,pp worst preservation delta and 0/96 false positives on
+\texttt{noa\_mis}, whereas ungated steering failed preservation ($-5.2$\,pp) and norm-matched orthogonal
+noise failed ($-1.0$\,pp). Stage~29C refuted any color-vocabulary shortcut (19/19 on previously negative
+colors; 0/46 on previously positive colors) and revealed a three-tier linear hierarchy at B12
+(384/384 = 100\%): syntax-only gates misfired 100\% on \texttt{unm\_invocab} and
+\texttt{unm\_wrong\_code}, value-presence gates rejected \texttt{unm\_invocab} (0/64) but still
+misfired 100\% on \texttt{unm\_wrong\_code}, and full relational gating rejected all three negative arms
+at 0/64.
+
+Single-template gates suffered threshold drift zero-shot (79.7\% FP on \texttt{U1\_animals}), but
+training Dial~1 on just three templates (\texttt{T1+T2+T3}; Stage~29F) restored 100\% recall with
+0.0--1.6\% FP on two completely unseen templates and domains with zero threshold re-tuning, lifting
+\texttt{U1\_animals} 65.6\%$\to$87.5\% ($+21.9$\,pp, $p=0.0002$) and prose \texttt{U2\_prose\_foods}
+75.0\%$\to$84.4\% ($+9.4$\,pp, $p=0.0325$) at $+0.0$\,pp preservation loss. Stage~29I isolated the
+division of labor: on known templates, deterministic regex matched B12 at 100\% (confirming causal
+lift resides in $v_{\text{B14}}$), whereas on unseen \texttt{U1}/\texttt{U2} the known-template regex
+collapsed to 0.0\% while internal B12 transferred zero-shot (87.5--100\%).
+
+\begin{table}[t]
+\centering\small
+\caption{Cross-family Base, Instruct, and 7.6B scaling summary on confound-free \texttt{POOL6}
+(Stages~29B/D/E/G and 30D). Dial~1 reaches 100\% recall and 0\% FP across all 8 models; ungated
+steering always harms preservation while gated steering maintains $+0.0$\,pp loss.}
+\label{tab:families}
+\begin{tabular}{llrrrrr}
+\toprule
+Model (Family) & D1$\to$D2 & \texttt{inf\_mis} (nat$\to$peak) & 1D Ablate ($\Delta m$) & Swing $\pm1.5$ & Gated / Ungated worst \\
+\midrule
+Pythia-6.9B (GPT-NeoX)      & B12$\to$B14 & 81.2\% $\to$ \textbf{100.0\%} & $-0.64$ & $+1.83$ & $+0.0$ / $-6.2$\,pp \\
+Phi-2 Base (Phi)            & B13$\to$B20 & 84.4\% $\to$ \textbf{100.0\%} & $-0.75$ & $+2.96$ & $+0.0$ / $-9.4$\,pp \\
+Phi-3.5-mini-instruct       & B15$\to$B18 & 78.1\% $\to$ \textbf{100.0\%} & $-1.27$ & $+5.52$ & $+0.0$ / $-25.0$\,pp \\
+Qwen2.5-3B Base             & B18$\to$B27 & 46.9\% $\to$ 93.8\%           & $-0.55$ & $+2.09$ & $+0.0$ / $-15.6$\,pp \\
+Qwen2.5-3B-Instruct [raw]   & B23$\to$B28 & 40.6\% $\to$ 75.0\%           & $-0.41$ & $+2.16$ & $+0.0$ / $-9.4$\,pp \\
+Qwen2.5-3B-Instruct [chat]  & B22$\to$B28 & 71.9\% $\to$ 93.8\%           & $\mathbf{-3.15}$ & $\mathbf{+13.60}$ & $+0.0$ / $-12.5$\,pp \\
+\textbf{Qwen2.5-7B-Instruct [chat]} & B20$\to$B22 & 81.2\% $\to$ \textbf{100.0\%} & $\mathbf{-3.31}$ & $\mathbf{+11.58}$ & $+0.0$ / $-12.5$\,pp \\
+SmolLM2-1.7B Base (Llama)   & B15$\to$B17 & 56.2\% $\to$ 68.8\%           & $-0.14$ & $+0.43$ & $+0.0$ / $-9.4$\,pp \\
+SmolLM2-1.7B-Instruct       & B15$\to$B18 & 71.9\% $\to$ 93.8\%           & $-0.21$ & $+1.40$ & $+0.0$ / $-9.4$\,pp \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Modularity, continuous phase diagram, and decision-token locality}
+In Stage~29I, all 9/9 cross-template swaps $\text{Selector}(T_i) \times v_{\text{B14}}(T_j)$ across
+$\{\texttt{T1\_orig}, \texttt{T2\_para}, \texttt{T3\_obj}\}$ succeeded zero-shot on unseen
+\texttt{U1\_animals} ($+15.6$ to $+21.9$\,pp, $+0.0$\,pp harm). Stage~30C mapped the continuous
+5$\times$5 controller surface ($g \times \beta$) and physical two-layer grid ($\alpha_{\text{B22}} \times
+\beta_{\text{B28}}$) on Qwen2.5-3B-Instruct \texttt{[chat]} (Figure~\ref{fig:phase}). Sweeping $g$ across
+nine points from $+1.0$ to $-1.0$ at $\beta=+1.5$ yielded a smooth linear margin ramp ($+6.47 \to +1.98
+\to -3.73$\,logit) with no phase jump, actively driving accuracy below 50\% (to 37.5\%, draft 62.5\%)
+at negative $g$ with mild negative asymmetry ($+4.49$ vs.\ $-5.71$\,logit, ratio 0.786) and
+$\le 0.10\%$ off-candidate probability mass (100\% valid, 0\% degeneration across all corners).
+Physically perturbing B22 and B28 simultaneously was nearly purely additive (interaction RMSE
+0.007\,logit, $\cos(v_{\text{B22}},v_{\text{B28}})=+0.035$), separating low-leverage sensor B22
+($\Delta m=+0.04$) from high-leverage actuator B28 ($\Delta m=+4.49$). In the Gate=0 dead zone
+(\texttt{noa\_mis}, \texttt{unm\_wrong\_code}), steering did not corrupt tokens ($\le 0.09\%$
+off-candidate) but induced table-slot bias (\texttt{first\_table\_rate} 18.8\%$\to$68.8\%, cutting
+\texttt{noa\_mis} 100\%$\to$90.6\%).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase30c-phase-grid.png}
+\caption{Stage~30C continuous 5$\times$5 dial phase diagram ($g \times \beta$), 9-point linear ramp,
+physical two-layer grid ($\alpha_{\text{B22}} \times \beta_{\text{B28}}$; additive RMSE 0.007\,logit),
+and Gate=0 dead-zone sweep on Qwen2.5-3B-Instruct \texttt{[chat]} ($n=32$).}
+\label{fig:phase}
+\end{figure}
+
+Dissecting ChatML's 6.5$\times$ amplification (Stage~30B) showed that adding the assistant boundary
+marker alone (\texttt{C1}) or role framing without a single-word constraint (\texttt{C2}) collapsed
+Dial~2 to zero ($\text{swing}=-0.01/+0.02$\,logit), because the model prepared to open a prose sentence.
+Only when ChatML aligned with single-word answer commitment (\texttt{C3}) did 1D ablation jump 5.3$\times$
+($-0.33\to-1.74$\,logit); injecting $v_{\text{B28}}(\texttt{C3})$ directly into \texttt{C0\_raw} lifted
+\texttt{C0\_raw} from 43.8\% to 84.4\% ($+40.6$\,pp), showing ChatML yields a cleaner actuator vector.
+Stage~30E confirmed decision-token locality inside multi-sentence CoT (Figure~\ref{fig:midcot}):
+injecting at token~0 (\texttt{T0}, $\|v\|=2.03$) was dead ($-3.1/+0.0$\,pp, 0\% splits), whereas
+injecting mid-CoT right at \texttt{Final answer:} (\texttt{T\_ans}, $\|v\|=11.83$, 5.8$\times$ larger)
+gave $-6.60$\,logit 1D ablation ($p=0.0000$ vs.\ $+0.01$ orth) and induced 21.9\%$\to$34.4\% controlled
+unfaithful CoT splits under negative steering ($-8.77/-14.57$\,logit, $p=0.0001$), with 0\% FP on
+\texttt{cot\_noa\_mis}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase30e-midcot.png}
+\caption{Stage~30E mid-CoT decision-token proof on Qwen2.5-3B-Instruct \texttt{[chat]} ($n=32$).
+Token~0 injection is flat; \texttt{Final answer:} exhibits 5.8$\times$ larger norm, $-6.60$\,logit
+1D ablation, and up to 34.4\% controlled unfaithful splits.}
+\label{fig:midcot}
+\end{figure}
+
+\subsection{Cross-family scaling to 7.6B and multi-token RAG free-generation}
+Table~\ref{tab:families} summarizes all eight models across four families (Stages~29D/E/G and 30D).
+Dial~1 reached 100\% recall and 0\% FP across every Base and Instruct model. Removing 1 of
+2{,}048--4{,}096 dimensions proved causally load-bearing everywhere (orthogonal 1D sham $\pm0.00$--$0.01$),
+and post-training amplified Dial~2 rather than erasing it. On \texttt{Qwen2.5-7B-Instruct}
+(Figure~\ref{fig:scale7b}), Dial~1 locked at B20/28 (71.4\%) and Dial~2 at B22/28 (78.6\%, matching
+3B's 77.8\%), lifting \texttt{inf\_mis} 81.2\%$\to$100.0\% ($+18.8$\,pp, $\Delta m=+4.88$,
+$\text{swing}=+11.58$\,logit, 1D ablation $-3.31/-3.98$\,logit) with $+0.0$\,pp gated preservation
+(vs.\ $-12.5$\,pp ungated). On multi-sentence operational RAG with greedy \texttt{model.generate}
+(Stage~29H), Pythia-6.9B jumped 53.1\%$\to$78.1\% ($+25.0$\,pp) with 100\% format validity and 0.0\%
+degeneration for both prefill-only and sustained hooks; on Qwen2.5-3B-Instruct, native ChatML reached
+93.8\% natively with $+0.0$\,pp harm (29H-Chat).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase30d-scale-7b.png}
+\caption{Stage~30D scaling to \texttt{Qwen2.5-7B-Instruct [chat]} ($n=32$, 8-bit on T4):
+discovery scan (Dial~1 B20, Dial~2 B22), dose--response ($81.2\%\to100.0\%$), and Top-8 downstream
+head mediation (76.5\% vs.\ 1.7\% Rand-8).}
+\label{fig:scale7b}
+\end{figure}
+
+\subsection{Downstream head mediation through Query ($Q$)}
+Across three models spanning two families and 3B--7.6B scale, freezing a tiny subset of downstream
+attention heads (1.2--6.3\% of late heads) while steering $v_{b_2}$ cancels most of the steering gain
+(Table~\ref{tab:mediation}): 7/576 heads in Pythia-6.9B mediate 72.1\% ($n=128$, 95\% CI $[68.6,75.9]$),
+8/128 heads in Qwen2.5-3B-Instruct mediate 90.4\% in \texttt{[chat]} and 73.9\% in \texttt{[raw]}
+(Stage~30B; 83.4\% at $n=128$ in 31C, where smaller 24-case discovery lowered B22 Selector to 69.5\% and
+accuracy lift to $+1.6$\,pp, $p=0.80$), and 8/168 heads in Qwen2.5-7B-Instruct mediate 76.5\% (30D),
+compared with $-0.2$--2.1\% for matched random heads.
+
+\begin{table}[t]
+\centering\small
+\caption{Downstream head blockade and all-position $Q/K/V/KV$ mediation (Stages~30B, 30D, 31C, 31E).
+Under full-sequence all-position steering (\texttt{R2\_all\_pos}, all $\sim$371 tokens steered,
+\texttt{use\_cache=False}), freezing only $Q$ mediates 89.5\% while freezing $K{+}V$ across all
+positions mediates $-2.6\%$ ($p=0.0000$).}
+\label{tab:mediation}
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Regime ($n$) & Full Out & \textbf{Q Only} & K Only & V Only / KV & Rand Control \\
+\midrule
+Pythia-6.9B (Top-7) & 31C last-tok ($n=128$) & 72.1\% & \textbf{70.6\%} & $-0.9\%$ & $+5.8\%$ / --- & $+1.2\%$ (Out) / $-0.4\%$ ($Q$) \\
+Pythia-6.9B (Top-7) & 31E \texttt{R1\_last} ($n=64$) & 71.7\% & \textbf{69.9\%} & $-0.6\%$ & $+6.2\%$ / $+5.5\%$ & $+0.3\%$ (Out) / $-0.2\%$ ($Q$) \\
+\textbf{Pythia-6.9B (Top-7)} & \textbf{31E \texttt{R2\_all\_pos} ($n=64$)} & \textbf{82.8\%} & \textbf{89.5\%} & $-2.1\%$ & $+7.0\%$ / $\mathbf{-2.6\%}$ & $-0.2\%$ (Out) / $+1.7\%$ ($Q$) \\
+Pythia-6.9B (Top-7) & 31E \texttt{R3\_query} ($n=64$) & 67.9\% & \textbf{75.7\%} & $-4.3\%$ & $+1.2\%$ / $-0.1\%$ & $+5.1\%$ ($Q$) \\
+Qwen2.5-3B (Top-8) & 30B \texttt{[chat]} / \texttt{[raw]} ($n=32$) & 90.4\% / 73.9\% & --- & --- & --- & 1.6\% / 2.1\% (Out) \\
+Qwen2.5-7B (Top-8) & 30D \texttt{[chat]} ($n=32$) & 76.5\% & --- & --- & --- & 1.7\% (Out) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because 1-token KV-cached replay fixes prefix $K$ and $V$ by construction, Stage~31E ran full-sequence
+replays (\texttt{use\_cache=False}) on Pythia-6.9B ($n=64$, 32 paired subjects) steering $v_{\text{B14}}$
+across \emph{all} $\sim$371 token positions (\texttt{R2\_all\_pos}) and across the final query span
+(\texttt{R3\_query\_span}), freezing pre-RoPE $Q$, $K$, $V$, or $K{+}V$ across every position
+(Figure~\ref{fig:qkv}). Even when prefix $K$ and $V$ were fully steered, freezing only $Q$ mediated
+\textbf{89.5\%} $[78.9,103.6]$ (dropping accuracy 98.4\%$\to$84.4\%), while freezing $K{+}V$ across all
+371 positions mediated $-2.6\%$ $[-7.8,+1.9]$ (accuracy unchanged at 98.4\%; every contrast against $Q$:
+$p=0.0000$ on margin, $p\le 0.004$ on accuracy). Thus the 1D actuator operates strictly as an
+attention-routing Query signal redirecting late retrieval heads.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase31e-qkv-allpos.png}
+\caption{Stage~31E all-position full-sequence $Q/K/V/KV$ mediation on Pythia-6.9B ($n=64$,
+\texttt{use\_cache=False}). Query-only dominance persists under all-position steering (\texttt{R2}:
+$Q=89.5\%$ vs.\ $KV=-2.6\%$, $p=0.0000$).}
+\label{fig:qkv}
+\end{figure}
+
+\section{Scope boundaries, public benchmarks, and baselines}
+
+\subsection{Public \texttt{FaithEval-counterfactual} ($n=400$): 1D steering vs.\ CAD, fair CAST, and modular \texttt{Gate}\,$\times$\,\texttt{CAD}}
+An initial pilot on 100 items of \texttt{Salesforce/FaithEval-counterfactual-v1.0} (Stage~31B) suggested
+a $+7.0$\,pp gain ($p=0.094$, non-significant) for 1D steering. To test this rigorously against external
+baselines, Stage~31D evaluated 400 strictly fresh FaithEval items (excluding all 31B IDs) across 13
+methods, including Context-Aware Decoding (CAD; \citealp{shi2023cad}), a fair CAST gate trained with
+the exact same \texttt{irrel\_context} negatives, and modular \texttt{Gate}\,$\times$\,\texttt{CAD}
+hybrids that fire CAD only when Dial~1 detects relevant context (Table~\ref{tab:faitheval},
+Figure~\ref{fig:faitheval}).
+
+At $n=400$, 1D steering (\texttt{v\_prompt\_contrast}) was \textbf{null}: 62.0\% vs.\ native 61.5\%
+($+0.5$\,pp $[-1.5,+2.5]$, $p=0.81$; 1D ablation $+0.3$\,pp, $p=1.0$), and adding steering on top of a
+faithful prompt degraded accuracy ($58.5\%$, $-4.5$\,pp vs.\ prompt, $p=0.005$). By contrast, CAD won
+decisively: \texttt{cad\_a10} reached 67.5\% ($+6.0$\,pp $[+3.8,+8.5]$, $p<10^{-4}$; $+5.5$\,pp over
+steering, $p=0.0002$) and \texttt{cad\_prompt\_a10} reached 70.0\% ($+8.5$\,pp, $p<10^{-4}$), though
+ungated CAD altered 15.7\% of irrelevant-passage answers (32.8\% for \texttt{cad\_prompt\_a10}, plus
+8.2\% drift on \texttt{no\_context}). Once CAST received the same irrelevant negatives
+(\texttt{cast\_fair}), its preservation jumped $+15.25$\,pp ($p=0$) from 84.2\% to 99.5\% (AUROC 0.997),
+statistically tied with ridge gating (99.8\%, AUROC 1.000, $p=1.0$)---showing that gate safety is driven
+by negative-sampling design rather than classifier architecture.
+
+Crucially, pairing Dial~1 with CAD (\texttt{31D Gate}\,$\times$\,\texttt{CAD}) proved that the 3-tier
+evidence gate is cleanly modular even when the actuator is Contrastive Decoding rather than 1D steering:
+\texttt{Ours\_ridge Gate}\,$\times$\,\texttt{CAD} ($\alpha=1.0$) preserved the full \textbf{67.5\%}
+($+6.0$\,pp, $p<10^{-4}$) accuracy on \texttt{cf\_conflict} while raising \texttt{irrel\_context}
+agreement to \textbf{100.0\%} (0.0\% flips, eliminating all 15.7\% ungated CAD flips) and maintaining
+100.0\% on \texttt{no\_context}. Likewise, \texttt{Ours\_ridge Gate}\,$\times$\,\texttt{Prompt+CAD}
+($\alpha=1.0$) retained the full \textbf{70.0\%} ($+8.5$\,pp, $p<10^{-4}$) while restoring
+\textbf{100.0\%} agreement (0.0\% flips) on \texttt{irrel\_context} (eliminating all 32.8\% ungated
+flips) and \textbf{100.0\%} on \texttt{no\_context} (eliminating 8.2\% drift).
+\texttt{CAST\_fair}\,$\times$\,\texttt{CAD} ($\alpha=1.0$) similarly achieved 67.5\% with 100.0\%
+\texttt{irrel\_context} agreement (3.8\% gate FP, 0.0\% flips), whereas
+\texttt{CAST\_orig}\,$\times$\,\texttt{CAD} ($\alpha=1.0$) remained at 84.2\% (15.7\% flips, 100.0\%
+gate FP) on \texttt{irrel\_context}.
+
+\begin{table}[t]
+\centering\small
+\caption{Stage~31D and \texttt{31D Gate}\,$\times$\,\texttt{CAD} on 400 fresh
+\texttt{Salesforce/FaithEval-counterfactual-v1.0} items (Qwen2.5-3B-Instruct \texttt{[chat]}). 1D
+steering is null while CAD wins; pairing Dial~1 with CAD (\texttt{Ours\_ridge} or \texttt{CAST\_fair})
+retains the full $+6.0$--$8.5$\,pp gain with 100.0\% agreement (0.0\% flips) on \texttt{irrel\_context}
+and \texttt{no\_context}.}
+\label{tab:faitheval}
+\begin{tabular}{lrrrr}
+\toprule
+Method ($n=400$ fresh) & \texttt{cf\_conflict} Acc ($\Delta$pp, $p$) & \texttt{no\_ctx} Agree. & \texttt{irrel\_ctx} Agree. & Gate FP (\texttt{irrel}) \\
+\midrule
+\texttt{native} & 61.5\% ($+0.0$\,pp) & 100.0\% & 100.0\% & --- \\
+\texttt{prompt\_faithful} & 63.0\% ($+1.5$\,pp, $p=0.24$) & 91.8\% & 79.8\% & --- \\
+\texttt{cad\_a05} \citep{shi2023cad} & 65.5\% ($+4.0$\,pp, $p=0.0002$) & 100.0\% & 90.2\% & --- \\
+\texttt{cad\_a10} & 67.5\% ($+6.0$\,pp, $p<10^{-4}$) & 100.0\% & 84.2\% & --- \\
+\texttt{cad\_prompt\_a10} & 70.0\% ($+8.5$\,pp, $p<10^{-4}$) & 91.8\% & 67.2\% & --- \\
+\texttt{cast\_orig} (no \texttt{irrel} neg.) & 62.0\% ($+0.5$\,pp, $p=0.81$) & 100.0\% & 84.2\% & 100.0\% \\
+\texttt{cast\_fair} (with \texttt{irrel} neg.) & 62.0\% ($+0.5$\,pp, $p=0.81$) & 100.0\% & 99.5\% & 3.8\% \\
+\texttt{ours\_gated\_steer} (ridge) & 62.0\% ($+0.5$\,pp, $p=0.81$) & 100.0\% & 99.8\% & 0.2\% \\
+\texttt{prompt\_plus\_ours} & 58.5\% ($-3.0$\,pp, $p=0.11$) & 91.8\% & 79.8\% & 0.2\% \\
+\midrule
+\texttt{CAST\_orig}\,$\times$\,\texttt{CAD} ($\alpha=1.0$) & 67.5\% ($+6.0$\,pp, $p<10^{-4}$) & 100.0\% & 84.2\% & 100.0\% \\
+\texttt{CAST\_fair}\,$\times$\,\texttt{CAD} ($\alpha=1.0$) & 67.5\% ($+6.0$\,pp, $p<10^{-4}$) & 100.0\% & \textbf{100.0\%} & 3.8\% \\
+\textbf{\texttt{Ours\_ridge}\,$\times$\,\texttt{CAD} ($\alpha=1.0$)} & \textbf{67.5\%} ($+6.0$\,pp, $p<10^{-4}$) & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{0.2\%} \\
+\textbf{\texttt{Ours\_ridge}\,$\times$\,\texttt{Prompt+CAD} ($\alpha=1.0$)} & \textbf{70.0\%} ($+8.5$\,pp, $p<10^{-4}$) & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{0.2\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase31d-faitheval-baselines.png}
+\caption{Stage~31D comparison on 400 fresh \texttt{FaithEval-counterfactual} items: CAD outperforms 1D
+steering on context-vs-parametric conflict accuracy, while negative-sampled gating (\texttt{cast\_fair}
+and \texttt{ours\_ridge}) eliminates irrelevant-passage misfires and transfers cleanly to
+\texttt{Gate}\,$\times$\,\texttt{CAD}.}
+\label{fig:faitheval}
+\end{figure}
+
+\subsection{Public \texttt{FaithEval-inconsistent} ($n=200$): Clean double dissociation (Stage~31G)}
+To test whether the null 1D steering result in Stage~31D reflects a limitation of public benchmarks in
+general or specifically the absence of in-context source competition (\texttt{NC-2}), Stage~31G evaluated
+200 confirmatory items ($n_{\text{disc}}=48$) from the official ICLR~2025 benchmark
+\texttt{Salesforce/FaithEval-inconsistent-v1.0} \citep{ming2025faitheval} on
+\texttt{Qwen2.5-3B-Instruct [chat]}. Here, \emph{two conflicting \texttt{Document:} blocks appear inside
+the same context} (target = conflict option \texttt{C}), directly satisfying \texttt{NC-2}. For full
+transparency, the length-matched \texttt{consistent} control arm uses duplicated document blocks
+(\texttt{doc1+doc1} or \texttt{doc2+doc2}, 50/50 balanced A/B), paired with a \texttt{no\_context} arm.
+
+The result is a \textbf{clean double dissociation} with \texttt{FaithEval-counterfactual}
+(Table~\ref{tab:faitheval_inc}, Figure~\ref{fig:faitheval_inc}):
+\texttt{native} scored 13.5\%, \texttt{prompt\_audit} reached 56.0\% ($+42.5$\,pp, but caused 51.5\%
+drift on \texttt{no\_context}, leaving only 48.5\% unchanged), and \textbf{\texttt{cad\_a10} was
+completely null at 13.5\%} ($+0.0$\,pp, $\Delta m=-10.60$; \texttt{ours\_gate\_x\_cad\_a10} was likewise
+13.5\%, $+0.0$\,pp). By contrast, \textbf{\texttt{ours\_gated\_steer}} (B24 Gate + B30
+\texttt{v\_audit\_contrast}, $\beta=3.0$) jumped to \textbf{99.0\%} ($+85.5$\,pp, 95\% CI
+$[+80.5,+90.0]$, $p<10^{-4}$; $+43.0$\,pp over \texttt{prompt\_audit}), while preserving \textbf{95.5\%
+accuracy (98.0\% unchanged)} on \texttt{consistent} (vs.\ 0.5\% accuracy / 1.5\% unchanged for both
+\texttt{ungated\_steer} and \texttt{CAST\_orig}) and \textbf{100.0\% unchanged} on \texttt{no\_context}.
+Our B24 ridge gate achieved AUROC 0.998 ($\text{FP}_{\text{cons}}=2.0\%$, $\text{FP}_{\text{no}}=0.0\%$),
+edging out \texttt{CAST\_fair} (96.5\% TPR, 5.0\% FP, AUROC 0.990, 92.0\% consistent accuracy). Causal
+specificity held cleanly: \texttt{ablate\_1d} shifted \texttt{inconsistent} 13.5\%$\to$27.0\%
+($+13.5$\,pp, $\Delta m=+4.85$, $p<10^{-4}$) versus \texttt{ablate\_orth} (13.5\%, $\Delta m=-0.16$,
+$p=1.0$), and norm-matched \texttt{gated\_noise} dropped accuracy to 5.0\% ($-8.5$\,pp).
+
+\begin{table}[t]
+\centering\small
+\caption{Stage~31G on 200 confirmatory \texttt{Salesforce/FaithEval-inconsistent-v1.0} items
+(Qwen2.5-3B-Instruct \texttt{[chat]}). When two conflicting \texttt{Document:} blocks compete in context
+(\texttt{NC-2}), CAD is null (13.5\%) while \texttt{ours\_gated\_steer} reaches 99.0\% ($+85.5$\,pp)
+with 98.0\% unchanged on length-matched duplicated-\texttt{Document} \texttt{consistent} controls and
+100.0\% unchanged on \texttt{no\_context}.}
+\label{tab:faitheval_inc}
+\begin{tabular}{lrrrrr}
+\toprule
+Method ($n=200$) & \texttt{inconsistent} Acc ($\Delta$pp, $p$) & $\Delta m$ & \texttt{cons.} Acc & \texttt{cons.} Unch. & \texttt{no\_ctx} Unch. \\
+\midrule
+\texttt{native} & 13.5\% ($+0.0$\,pp) & $+0.00$ & 97.0\% & 100.0\% & 100.0\% \\
+\texttt{prompt\_audit} & 56.0\% ($+42.5$\,pp, $p<10^{-4}$) & $+10.33$ & 93.0\% & 95.0\% & 48.5\% \\
+\texttt{cad\_a10} & 13.5\% ($+0.0$\,pp, $p=1.0$) & $-10.60$ & 97.5\% & 99.0\% & 100.0\% \\
+\texttt{ours\_gate\_x\_cad\_a10} & 13.5\% ($+0.0$\,pp, $p=1.0$) & $-10.64$ & 97.0\% & 100.0\% & 100.0\% \\
+\texttt{ungated\_steer} & 100.0\% ($+86.5$\,pp, $p<10^{-4}$) & $+21.66$ & 0.5\% & 1.5\% & 28.5\% \\
+\texttt{cast\_orig} (B12) & 100.0\% ($+86.5$\,pp, $p<10^{-4}$) & $+21.66$ & 0.5\% & 1.5\% & 100.0\% \\
+\texttt{cast\_fair} (B26, AUROC 0.990) & 96.5\% ($+83.0$\,pp, $p<10^{-4}$) & $+20.63$ & 92.0\% & 95.0\% & 100.0\% \\
+\textbf{\texttt{ours\_gated\_steer} (B24, AUROC 0.998)} & \textbf{99.0\%} ($+85.5$\,pp, $p<10^{-4}$) & $+21.38$ & \textbf{95.5\%} & \textbf{98.0\%} & \textbf{100.0\%} \\
+\texttt{ablate\_1d} / \texttt{ablate\_orth} & 27.0\% / 13.5\% ($+13.5$/$+0.0$\,pp) & $+4.85$/$-0.16$ & 95.5\% / 97.0\% & 98.0\% / 100.0\% & 85.5\% / 100.0\% \\
+\texttt{gated\_noise} & 5.0\% ($-8.5$\,pp, $p<10^{-4}$) & $-7.18$ & 97.0\% & 100.0\% & 100.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase31g-faitheval-inconsistent.png}
+\caption{Stage~31G on public \texttt{Salesforce/FaithEval-inconsistent-v1.0} ($n=200$,
+Qwen2.5-3B-Instruct \texttt{[chat]}): clean double dissociation with Stage~31D. CAD is null (13.5\%)
+while \texttt{ours\_gated\_steer} reaches 99.0\% ($+85.5$\,pp) with 98.0\% consistent preservation and
+100.0\% \texttt{no\_context} preservation.}
+\label{fig:faitheval_inc}
+\end{figure}
+
+\subsection{Non-string 1-step reasoning audits at 3B vs.\ 7B (Stages~31A and 31F)}
+When audits require 1-step arithmetic or semantic inference with zero literal string overlap
+(\texttt{exact\_string\_regex} = 0.0\%), Stage~31A ($n=64$) showed that \texttt{Qwen2.5-3B-Instruct}'s
+B22 Selector falls to chance (46.9\%) and all methods remain flat (zero-shot 45.3\%, 4-shot 42.2\%, CoT
+45.3\%, CAST 45.3\%, Ours 46.9\%; \texttt{Gate\_3tier} still cuts mismatch FP by 60.9\,pp vs.\ CAST).
+
+Stage~31F scaled the exact same 64-case non-string benchmark to \texttt{Qwen2.5-7B-Instruct [chat]}
+(8-bit, Figure~\ref{fig:reasoning7b}). Scaling 3B$\to$7B \textbf{unlocked mid-layer semantic sensing}:
+the B22 Selector jumped to \textbf{81.2\%} on \texttt{inf\_mis} and \textbf{96.9\%} on \texttt{inf\_val}
+for \texttt{semantic\_1step} (while \texttt{arith\_1step} remained at 50.0\% chance), and
+\textbf{\texttt{Gate\_3tier} reached 84.4\% Bal5 (90.6\% on \texttt{semantic\_1step})}, strongly beating
+\texttt{CAST\_fair} (67.8\% Bal5; $-39.1$\,pp FP on \texttt{unm\_invocab}, $p=0.0019$; $-57.8$\,pp FP on
+\texttt{unm\_wrong\_code}, $p<10^{-4}$) and \texttt{CAST\_orig} (60.0\% Bal5). However, Stage~31F yielded
+an \textbf{honest negative for Dial~2}: 1D steering at B25 remained null (56.2\%$\to$56.2\%, $+0.0$\,pp,
+$\Delta m=+0.05$, $p=0.76$), whereas \textbf{\texttt{prompt\_fewshot} (4-shot) gained $+15.6$\,pp}
+(56.2\%$\to$71.9\%, $p=0.041$, $\Delta m=+5.71$, $p=0.00016$). Thus Dial~1 genuinely generalizes beyond
+string matching at 7B, while Dial~2 cannot substitute for few-shot rule induction when no latent
+arbitration bottleneck separates sensing from output.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase31f-reasoning-7b.png}
+\caption{Stage~31F non-string 1-step reasoning audit on \texttt{Qwen2.5-7B-Instruct [chat]} ($n=64$,
+\texttt{exact\_string\_regex} = 0.0\%): scaling 3B$\to$7B unlocks mid-layer semantic sensing
+(\texttt{Gate\_3tier} 84.4\% Bal5, 90.6\% on \texttt{semantic\_1step}, vs.\ 67.8\% \texttt{CAST\_fair}),
+while 1D steering remains null ($+0.0$\,pp) and 4-shot prompting gains $+15.6$\,pp ($p=0.041$).}
+\label{fig:reasoning7b}
+\end{figure}
+
+\subsection{Multi-turn sycophancy, stated-audit, and CoT-start limits (Stages~30A, 30E)}
+Two additional stress tests fix the remaining boundaries:
+(1) \textbf{Multi-turn RLHF sycophancy (Stage~30A, $n=32$):} Even when Turn-2 user pushback causes
+100\% capitulation ($-13.5$ to $-20.0$\,logit), Dial~1 at B20 still detects real evidence vs.\ empty/fake
+pushback at 100\% / 0\% FP, yet a single-layer 1D vector cannot overcome the $-20$\,logit prior ($+0.0$\,pp).
+(2) \textbf{Stated-audit and CoT-start limits:} When no data-level verification is possible (\texttt{sta\_mis},
+Selector 50\%) or when steering is applied at token~0 of a 50-token CoT (Stages~30A, 30E), Dial~2 has
+negligible effect.
+
+\section{Discussion, necessary conditions, and limitations}
+Taken together, the evidence supports \textbf{task-conditional evidence arbitration} rather than a
+general truthfulness or faithfulness controller:
+\[
+  \text{question/context} \longrightarrow \text{relational Sensor/Gate} \longrightarrow
+  \text{late 1D Actuator} \longrightarrow \text{Query-mediated heads} \longrightarrow \text{answer token}.
+\]
+Dial~1 checks whether an evidence route is relevant enough to activate; Dial~2 modulates the gain of an
+already-existing source-binding circuit (\texttt{question} $\to$ \texttt{requested source} $\to$
+\texttt{value/answer}) by shifting the Query projections of 7--8 late retrieval heads. This mechanistic
+account predicts the exact public-benchmark double dissociation we observed: on
+\texttt{FaithEval-inconsistent} (two competing in-context documents), Query redirection arbitrates
+between them (99.0\%, $+85.5$\,pp) while CAD fails (13.5\%, $+0.0$\,pp); on
+\texttt{FaithEval-counterfactual} (context vs.\ parametric memory), 1D steering is null ($+0.5$\,pp)
+while CAD's output logit subtraction wins ($+6.0$--$8.5$\,pp)---and our Dial~1 gate composes cleanly
+with CAD (\texttt{Gate}\,$\times$\,\texttt{CAD}) to eliminate all irrelevant-context flips (100.0\%
+agreement). Table~\ref{tab:nc} summarizes the five empirically established necessary conditions
+(\texttt{NC-1}--\texttt{NC-5}) governing when this circuit operates.
+
+\begin{table}[t]
+\centering\small
+\caption{Five empirically established Necessary Conditions (\texttt{NC-1}--\texttt{NC-5}) for the
+Sensor--Actuator--Query arbitration circuit, mapped to supporting positive and negative stages.}
+\label{tab:nc}
+\begin{tabular}{p{0.18\linewidth}p{0.28\linewidth}p{0.34\linewidth}p{0.14\linewidth}}
+\toprule
+Condition & Requirement & Empirical dissociation (Pass vs.\ Fail) & Evidence \\
+\midrule
+\textbf{NC-1: Latent sensing} & Mid-layer representations must solve the evidence relation internally. &
+  Semantic 1-step unlocked at 7B (B22 Sel.\ 81.2--96.9\%, Gate 84.4\%); fails on 3B 1-step (46.9\%) and 7B arith (50.0\%). &
+  \texttt{29I}, \texttt{31A}, \texttt{31F} \\
+\textbf{NC-2: In-context competition} & Competing evidence sources must coexist in context for Query routing. &
+  Two-doc \texttt{FaithEval-inconsistent}: gated 1D = 99.0\% ($+85.5$\,pp), CAD = 13.5\%; vs.\ \texttt{FaithEval-cf}: 1D null ($+0.5$\,pp), CAD wins ($+6.0$--$8.5$\,pp). &
+  \texttt{31D}, \texttt{31E}, \texttt{31G} \\
+\textbf{NC-3: Structured/chat readout} & Prompt format must align with answer commitment at the target token. &
+  ChatML single-word (\texttt{C3}) amplifies 1D ablation 5.3$\times$ and leverage 6.5$\times$; open-prose framing (\texttt{C1}/\texttt{C2}) collapses swing to $\approx 0$. &
+  \texttt{30B}, \texttt{30C}, \texttt{30D} \\
+\textbf{NC-4: Decision-point injection} & Actuator must fire at the answer-commitment token, not prefix/CoT start. &
+  Mid-CoT at \texttt{Final answer:} ($\|v\|=11.83$, $-6.60$\,logit ablation, 34.4\% splits) vs.\ CoT token~0 ($\|v\|=2.03$, flat). &
+  \texttt{30A}, \texttt{30E} \\
+\textbf{NC-5: Non-overwhelming prior} & Target logit gap must be within 1D actuator reach (not a $-20$\,logit prior or missing rule). &
+  Overrides moderate draft bias ($+12.5$--$85.5$\,pp); fails on $-20$\,logit multi-turn RLHF sycophancy ($+0.0$\,pp) and 7B 1-step rule induction (few-shot $+15.6$\,pp vs.\ 1D $+0.0$\,pp). &
+  \texttt{30A}, \texttt{30C}, \texttt{31F} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Limitations.}
+(i) We did not evaluate $\ge 3$ competing in-context sources or models above 7.6B parameters.
+(ii) In Stage~31G, the length-matched \texttt{consistent} control arm uses duplicated document blocks
+(\texttt{doc1+doc1} or \texttt{doc2+doc2}); evaluating naturally distinct yet consistent multi-document
+pairs remains future work.
+(iii) Single-layer 1D steering cannot replace few-shot rule induction on non-string 1-step reasoning
+(Stage~31F) or overcome $-20$\,logit multi-turn RLHF sycophancy (Stage~30A); multi-layer or training-time
+interventions remain open.
+
+\section{Reproducibility and archived artifacts}
+All code, locked plans, unit tests (81/81 passing across \texttt{phase29}--\texttt{phase31}), and
+SHA-256 checksums for all 23 archived experimental runs (\texttt{29a--29i}, \texttt{30a--30e},
+\texttt{31a--31g}, and \texttt{31d\_gate\_cad}) are available in the repository at
+\url{https://github.com/KhangTranManh/Self-Correction-Model}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Archived SHA-256 manifest (Phases 29--31)}
+All 23 experimental archives verified via \texttt{phase24.prepare.verify\_sums}:
+\texttt{29a} (\texttt{1577a4d5}), \texttt{29b} (\texttt{ef36ec75}), \texttt{29c} (\texttt{6900f632}),
+\texttt{29d} (\texttt{179409af}), \texttt{29e} (\texttt{bd380e4e}), \texttt{29f} (\texttt{09c59fce}),
+\texttt{29g} (\texttt{ba447027}), \texttt{29h} (\texttt{e80c7560}), \texttt{29h2} (\texttt{5a1f839a}),
+\texttt{29i} (\texttt{3215ff97}), \texttt{30a} (\texttt{5f45472e}), \texttt{30b} (\texttt{6e788d00}),
+\texttt{30c} (\texttt{0108a6eb}), \texttt{30d} (\texttt{133dd3a2}), \texttt{30e} (\texttt{d76354a7}),
+\texttt{31a} (\texttt{a0fcca28}), \texttt{31b} (\texttt{4f441bfd}), \texttt{31c} (\texttt{4cd90fbc}),
+\texttt{31d} (\texttt{d2c583cf}), \texttt{31d\_gate\_cad} (\texttt{d1375910}),
+\texttt{31e} (\texttt{c7dc4508}), \texttt{31f} (\texttt{26696e99}), and
+\texttt{31g} (\texttt{3794be24}).
+
+\end{document}
