@@ -70,6 +70,7 @@
     font-size: 12.2pt;
     font-weight: 700;
     margin: 15pt 0 6pt 0;
+    text-align: left;
     page-break-after: avoid;
     break-after: avoid;
   }
@@ -77,6 +78,7 @@
     font-size: 10.8pt;
     font-weight: 700;
     margin: 11pt 0 4pt 0;
+    text-align: left;
     page-break-after: avoid;
     break-after: avoid;
   }
@@ -157,6 +159,7 @@
   tbody td {
     padding: 3.2pt 4.5pt;
     vertical-align: top;
+    text-align: left;
   }
   tr.mid-sep td {
     border-top: 0.6pt solid #888;
@@ -186,7 +189,7 @@
   <div class="author">Manh Khang Tran</div>
   <div class="affil">Independent researcher</div>
   <div class="affil mono">https://github.com/KhangTranManh/Self-Correction-Model</div>
-  <div class="date">Working Draft, December 2026</div>
+  <div class="date">Preprint, December 2026</div>
 </div>
 
 <div class="abstract">
@@ -214,7 +217,7 @@
   <div class="eq-num">(1)</div>
 </div>
 <p>where <em>v</em><sub><em>b</em><sub>2</sub></sub> = &frac12;(<em>h&#772;</em><sub><em>b</em><sub>2</sub>|first</sub> &minus; <em>h&#772;</em><sub><em>b</em><sub>2</sub>|second</sub>) is the mean half-difference on discovery verified prompts, <em>g</em> &isin; [&minus;1, 1] is a continuous sensitivity gain (<em>g</em> = 1 by default), and &beta; is steering strength.</p>
-<p><span class="para-lead">Integrity and statistics.</span> Every stage enforces strict subject disjointness, bit-exact <span class="mono">torch.equal</span> sham checks (zero-delta replay, zero-delta head freezing, and &alpha;=0 CAD identity), 48/48 Pythia parity (max|&Delta;|=0.0000), subject-clustered bootstrap 95% CIs (20,000 draws), two-sided sign-flip permutation <em>p</em>-values (50,000 draws), and SHA-256 checksums across all 23 archived experimental runs (<span class="mono">29a–31g</span>, including <span class="mono">31d_gate_cad</span>; 71/71 unit tests passing).</p>
+<p><span class="para-lead">Integrity and statistics.</span> Every stage enforces strict subject disjointness, bit-exact <span class="mono">torch.equal</span> sham checks (zero-delta replay, zero-delta head freezing, and &alpha;=0 CAD identity), 48/48 Pythia parity (max|&Delta;|=0.0000), subject-clustered bootstrap 95% CIs (20,000 draws), two-sided sign-flip permutation <em>p</em>-values (50,000 draws), and SHA-256 checksums across all 23 archived experimental runs (<span class="mono">29a–31g</span>, including <span class="mono">31d_gate_cad</span>; 81/81 unit tests passing).</p>
 
 <h2>4 &nbsp; Results: The Sensor–Actuator–Query circuit</h2>
 
@@ -401,7 +404,27 @@
   </table>
 </div>
 
-<p><span class="para-lead">Limitations.</span> (i) We did not evaluate &ge;3 competing in-context sources or models above 7.6B parameters. (ii) In Stage 31G, the length-matched <span class="mono">consistent</span> control arm uses duplicated document blocks (<span class="mono">doc1+doc1</span> or <span class="mono">doc2+doc2</span>); evaluating naturally distinct yet consistent multi-document pairs remains future work. (iii) Single-layer 1D steering cannot replace few-shot rule induction on non-string 1-step reasoning (Stage 31F) or overcome &minus;20 logit multi-turn RLHF sycophancy (Stage 30A); multi-layer or training-time interventions remain open.</p>
+<p><span class="para-lead">Practical deployment regimes and positioning.</span> Viewed as an inference-time system, Dial 1 acts as a single-pass safety guard whose optimal downstream actuator depends on the conflict regime (Table 6): (a) on no-context, irrelevant-context, or consistent-context inputs, Dial 1 shuts off intervention (1 pass, 98–100% preservation); (b) on <em>in-context source competition</em> (<span class="mono">NC-2</span> satisfied, e.g., <span class="mono">FaithEval-inconsistent</span> or two-source audits), pairing Dial 1 with Dial 2 (1D steering) achieves +85.5 pp in a single forward pass where CAD is null (+0.0 pp); and (c) on <em>context-vs-parametric conflict</em> (<span class="mono">NC-2</span> violated, e.g., <span class="mono">FaithEval-counterfactual</span>), pairing Dial 1 with CAD (<span class="mono">Gate &times; CAD</span>) retains CAD's +6.0–8.5 pp gain while eliminating all 15.7–32.8% irrelevant-context flips. When the task instead requires rule induction beyond single-pass capacity (Stage 31F) or faces a &minus;20 logit RLHF prior (Stage 30A), neither 1D steering nor CAD substitutes for few-shot prompting or multi-step CoT.</p>
+
+<div class="tbl-wrap">
+  <div class="tbl-cap"><strong>Table 6:</strong> Positioning against prior steering, decoding, and mechanistic-conflict methods across safety, conflict regime, and causal mechanism.</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%">Method family</th><th style="width:22%">Mechanism</th><th style="width:27%">Strength</th><th style="width:33%">Limitation / Our contrast</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="text-align:left"><strong>CAST</strong> (Lee et al., 2025)</td><td style="text-align:left">2-tier cosine gate + fixed-sign steering</td><td style="text-align:left">Conditional refusal / style control</td><td style="text-align:left">100% FP on <span class="mono">irrel</span>/<span class="mono">consistent</span> traps; <span class="mono">CAST_fair</span> fixes 31D but still trails our ridge gate by 16.6 pp Bal5 at 7B (31F).</td></tr>
+      <tr><td style="text-align:left"><strong>CAD</strong> (Shi et al., 2024)</td><td style="text-align:left">2-pass output logit contrast</td><td style="text-align:left">+6.0–8.5 pp on context-vs-memory (<span class="mono">FaithEval-cf</span>)</td><td style="text-align:left">15.7–32.8% <span class="mono">irrel</span> flips (fixed by our <span class="mono">Gate &times; CAD</span>) and null (+0.0 pp) on 2-doc <span class="mono">FaithEval-inc</span> (31G).</td></tr>
+      <tr><td style="text-align:left"><strong>Static steering</strong> (CAA, ITI, RepE)</td><td style="text-align:left">Unconditional 1D residual addition</td><td style="text-align:left">Simple 1-pass control</td><td style="text-align:left">Always harms non-target preservation (&minus;6.2 to &minus;25.0 pp); lacks <span class="mono">NC-1–NC-5</span> scope map.</td></tr>
+      <tr><td style="text-align:left"><strong>Retrieval heads</strong> (Wu et al., 2024; Jin et al., 2024)</td><td style="text-align:left">Head identification / pruning</td><td style="text-align:left">Locates conflict heads</td><td style="text-align:left">Does not link a mid-layer sensor + late 1D vector causally into Query-exclusive (<em>Q</em>) routing.</td></tr>
+      <tr><td style="text-align:left"><strong>Ours (Sensor–Actuator–Query)</strong></td><td style="text-align:left">3-tier Dial 1 guard &rarr; Dial 2 (1D &rarr; <em>Q</em>) or CAD</td><td style="text-align:left">+85.5 pp on 2-doc <span class="mono">FaithEval-inc</span> (1 pass); 0.0% <span class="mono">irrel</span> flip with <span class="mono">Gate &times; CAD</span>; 89.5% <em>Q</em>-only mediation</td><td style="text-align:left">Requires <span class="mono">NC-1–NC-5</span>; does not replace 4-shot rule induction (31F) or override &minus;20 logit RLHF sycophancy (30A).</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p><span class="para-lead">Limitations.</span> (i) We did not evaluate &ge;3 competing in-context sources or models above 7.6B parameters. (ii) In Stage 31G, the length-matched <span class="mono">consistent</span> control arm uses duplicated document blocks (<span class="mono">doc1+doc1</span> or <span class="mono">doc2+doc2</span>); evaluating naturally distinct yet consistent multi-document pairs remains future work. (iii) We validated <span class="mono">Dial 1 &times; CAD</span> (31D) and <span class="mono">Dial 1 &times; Dial 2</span> (31G) on their respective benchmarks; training a single multi-class router over a pooled mixture of both benchmarks remains future work. (iv) Single-layer 1D steering cannot replace few-shot rule induction on non-string 1-step reasoning (Stage 31F) or overcome &minus;20 logit multi-turn RLHF sycophancy (Stage 30A); multi-layer or training-time interventions remain open.</p>
 
 <h2>7 &nbsp; Reproducibility and archived artifacts</h2>
 <p>All code, locked plans, unit tests (81/81 passing across <span class="mono">phase29–phase31</span>), and SHA-256 checksums for all 23 archived experimental runs (<span class="mono">29a–29i</span>, <span class="mono">30a–30e</span>, <span class="mono">31a–31g</span>, and <span class="mono">31d_gate_cad</span>) are available at <span class="mono">https://github.com/KhangTranManh/Self-Correction-Model</span>.</p>

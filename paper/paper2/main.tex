@@ -6,7 +6,7 @@
 A Sensor--Actuator--Query Circuit and Its Empirical Boundaries}
 \author{Manh Khang Tran\\Independent researcher\\[2pt]
 \small\url{https://github.com/KhangTranManh/Self-Correction-Model}}
-\date{Working Draft, December 2026}
+\date{Preprint, December 2026}
 
 \hypersetup{
   pdftitle={Task-Conditional Evidence Arbitration in Language Models: A Sensor-Actuator-Query Circuit and Its Empirical Boundaries},
@@ -158,7 +158,7 @@ Every stage enforces strict subject disjointness, bit-exact \texttt{torch.equal}
 replay, zero-delta head freezing, and $\alpha=0$ CAD identity), 48/48 Pythia parity
 ($\max|\Delta|=0.0000$), subject-clustered bootstrap 95\% CIs (20{,}000 draws), two-sided sign-flip
 permutation $p$-values (50{,}000 draws), and SHA-256 checksums across all 23 archived experimental runs
-(\texttt{29a--31g}, including \texttt{31d\_gate\_cad}; 71/71 unit tests passing).
+(\texttt{29a--31g}, including \texttt{31d\_gate\_cad}; 81/81 unit tests passing).
 
 \section{Results: The Sensor--Actuator--Query circuit}
 
@@ -548,12 +548,48 @@ Condition & Requirement & Empirical dissociation (Pass vs.\ Fail) & Evidence \\
 \end{tabular}
 \end{table}
 
+\paragraph{Practical deployment regimes and positioning.}
+Viewed as an inference-time system, Dial~1 acts as a single-pass safety guard whose optimal downstream
+actuator depends on the conflict regime (Table~\ref{tab:positioning}):
+(a) on no-context, irrelevant-context, or consistent-context inputs, Dial~1 shuts off intervention
+(1~pass, 98--100\% preservation);
+(b) on \emph{in-context source competition} (\texttt{NC-2} satisfied, e.g., \texttt{FaithEval-inconsistent}
+or two-source audits), pairing Dial~1 with Dial~2 (1D steering) achieves $+85.5$\,pp in a single forward
+pass where CAD is null ($+0.0$\,pp); and
+(c) on \emph{context-vs-parametric conflict} (\texttt{NC-2} violated, e.g.,
+\texttt{FaithEval-counterfactual}), pairing Dial~1 with CAD (\texttt{Gate}\,$\times$\,\texttt{CAD})
+retains CAD's $+6.0$--$8.5$\,pp gain while eliminating all 15.7--32.8\% irrelevant-context flips.
+When the task instead requires rule induction beyond single-pass capacity (Stage~31F) or faces a
+$-20$\,logit RLHF prior (Stage~30A), neither 1D steering nor CAD substitutes for few-shot prompting or
+multi-step CoT.
+
+\begin{table}[t]
+\centering\small
+\caption{Positioning against prior steering, decoding, and mechanistic-conflict methods across safety,
+conflict regime, and causal mechanism.}
+\label{tab:positioning}
+\begin{tabular}{p{0.18\linewidth}p{0.23\linewidth}p{0.28\linewidth}p{0.25\linewidth}}
+\toprule
+Method family & Mechanism & Strength & Limitation / Our contrast \\
+\midrule
+\textbf{CAST} \citep{lee2025cast} & 2-tier cosine gate + fixed-sign steering & Conditional refusal / style control & 100\% FP on \texttt{irrel}/\texttt{consistent} traps; \texttt{CAST\_fair} fixes 31D but still trails our ridge gate by 16.6\,pp Bal5 at 7B (31F). \\
+\textbf{CAD} \citep{shi2023cad} & 2-pass output logit contrast & $+6.0$--$8.5$\,pp on context-vs-memory (\texttt{FaithEval-cf}) & 15.7--32.8\% \texttt{irrel} flips (fixed by our \texttt{Gate}\,$\times$\,\texttt{CAD}) and null ($+0.0$\,pp) on 2-doc \texttt{FaithEval-inc} (31G). \\
+\textbf{Static steering} (CAA, ITI, RepE) & Unconditional 1D residual addition & Simple 1-pass control & Always harms non-target preservation ($-6.2$ to $-25.0$\,pp); lacks \texttt{NC-1}--\texttt{NC-5} scope map. \\
+\textbf{Retrieval heads} \citep{wu2024retrieval,jin2024cutting} & Head identification / pruning & Locates conflict & Does not link a mid-layer sensor + late 1D vector causally into Query-exclusive ($Q$) routing. \\
+\textbf{Ours (Sensor--Actuator--Query)} & 3-tier Dial~1 guard $\to$ Dial~2 (1D $\to Q$) or CAD & $+85.5$\,pp on 2-doc \texttt{FaithEval-inc} (1~pass); 0.0\% \texttt{irrel} flip with \texttt{Gate}\,$\times$\,\texttt{CAD}; 89.5\% $Q$-only mediation & Requires \texttt{NC-1}--\texttt{NC-5}; does not replace 4-shot rule induction (31F) or override $-20$\,logit RLHF sycophancy (30A). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Limitations.}
 (i) We did not evaluate $\ge 3$ competing in-context sources or models above 7.6B parameters.
 (ii) In Stage~31G, the length-matched \texttt{consistent} control arm uses duplicated document blocks
 (\texttt{doc1+doc1} or \texttt{doc2+doc2}); evaluating naturally distinct yet consistent multi-document
 pairs remains future work.
-(iii) Single-layer 1D steering cannot replace few-shot rule induction on non-string 1-step reasoning
+(iii) We validated \texttt{Dial~1}\,$\times$\,\texttt{CAD} (31D) and \texttt{Dial~1}\,$\times$\,\texttt{Dial~2}
+(31G) on their respective benchmarks; training a single multi-class router over a pooled mixture of both
+benchmarks remains future work.
+(iv) Single-layer 1D steering cannot replace few-shot rule induction on non-string 1-step reasoning
 (Stage~31F) or overcome $-20$\,logit multi-turn RLHF sycophancy (Stage~30A); multi-layer or training-time
 interventions remain open.
 
