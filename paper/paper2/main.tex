@@ -30,9 +30,11 @@ specifically at the decision token: ablating this one dimension drops margins sh
 and post-training amplifies its leverage 3.3--6.5$\times$ when aligned with single-token answer commitment.
 Freezing only 7--8 downstream attention heads blocks 72--90\% of the 1D steering gain across Pythia-6.9B
 ($n=128$, 72.1\%), Qwen2.5-3B-Instruct (90.4\%), and Qwen2.5-7B-Instruct (76.5\%, vs.\ $-0.2$--2.1\% for
-random heads). Under full-sequence all-position steering on Pythia-6.9B (all $\sim$371 tokens steered,
-no KV-cache shortcut), freezing only the \emph{Query} ($Q$) projection of those seven heads mediates
-89.5\% of the effect while freezing $K{+}V$ across all positions mediates $-2.6\%$ ($p<10^{-4}$).
+random heads). Under full-sequence all-position steering (\texttt{use\_cache=False}, no KV-cache shortcut), freezing
+only the \emph{Query} ($Q$) projection of those 7--8 heads mediates 89.5\% of the effect on Pythia-6.9B
+MHA (vs.\ $-2.6\%$ for $K{+}V$, $p<10^{-4}$) and 112.5\% on Qwen2.5-3B-Instruct GQA (post-\texttt{repeat\_kv}
+per-head freezing, vs.\ $+6.0\%$ for $K{+}V$ and $+0.7\%$ for random-$Q$, $p<10^{-4}$, 7/7 bit-exact shams),
+proving Query-exclusivity across both MHA and GQA families.
 Equally important, stress tests and public benchmarks establish a clean double dissociation and five
 necessary conditions (\texttt{NC-1}--\texttt{NC-5}). On fresh \texttt{Salesforce/FaithEval-counterfactual}
 ($n=400$, context vs.\ parametric conflict), 1D steering is null ($+0.5$\,pp, $p=0.81$) while
@@ -42,7 +44,11 @@ and no-context arms, eliminating all 15.7--32.8\% ungated CAD flips. Conversely,
 \texttt{Salesforce/FaithEval-inconsistent} ($n=200$, two conflicting in-context documents), CAD is null
 (13.5\%, $+0.0$\,pp) while gated 1D steering jumps from 13.5\% to 99.0\% ($+85.5$\,pp, $p<10^{-4}$,
 $+43.0$\,pp over audit prompting) at 95.5\% consistent accuracy (98.0\% unchanged) and 100.0\% no-context
-preservation. On non-string 1-step reasoning audits (0.0\% regex detection), scaling 3B$\to$7B unlocks
+preservation---and holds on a strictly non-duplicate \texttt{consistent\_distinct} control (AUROC 0.995,
+2.0\% FP, 95.0\% accuracy / 98.0\% unchanged vs.\ \texttt{CAST\_fair} 80.5\%, $+14.0$\,pp, $p<10^{-4}$).
+A single 3-way Ridge router at B24 over 600 pooled \texttt{31D+31G} prompts achieves 99.0\% routing
+macro-accuracy and 92.7\% end-to-end accuracy (vs.\ 79.2\% native, 77.7\% CAD, within 1.0\,pp of oracle
+93.7\%) while keeping 83.3\% of prompts single-pass (1.17 avg passes). On non-string 1-step reasoning audits (0.0\% regex detection), scaling 3B$\to$7B unlocks
 mid-layer semantic sensing (\texttt{Gate\_3tier} 84.4\% Bal5 vs.\ 67.8\% \texttt{CAST\_fair}), yet Dial~2
 remains null ($+0.0$\,pp) while 4-shot prompting gains $+15.6$\,pp ($p=0.041$). The dial likewise does not
 override $-20$\,logit multi-turn RLHF sycophancy and is inactive at token~0 of a multi-sentence chain of
@@ -59,7 +65,7 @@ activation intervention actually change the output?
 
 We study this question across eight frozen models spanning four families (1.7B--7.6B parameters, Base
 and Instruct) under a strictly locked discovery/confirmatory protocol with bit-exact sham checks and
-23 SHA-256 verified experimental archives. Rather than proposing conditional steering as a universal
+25 SHA-256 verified experimental archives. Rather than proposing conditional steering as a universal
 truthfulness fix, we dissect the circuit that carries it and deliberately test where it breaks.
 
 \paragraph{Contributions.}
@@ -71,18 +77,23 @@ to unseen templates and domains when trained on three templates.
 5$\times$5 continuous phase diagram, physical two-layer opposite-phase sweeps, and mid-CoT injection at
 \texttt{Final answer:}, we show that the sensor and 1D actuator are nearly orthogonal, additive
 (RMSE 0.007\,logit), smooth without format collapse, and causally active only at the decision token.
-(iii) \textbf{Query-mediated downstream head circuit:} Freezing 7--8 downstream heads mediates 72--90\%
-of the 1D steering gain across Pythia-6.9B, Qwen2.5-3B-Instruct, and Qwen2.5-7B-Instruct; under
-full-sequence all-position steering on Pythia-6.9B, freezing only Query ($Q$) mediates 89.5\% versus
-$-2.6\%$ for $K{+}V$ across all $\sim$371 positions.
-(iv) \textbf{Public FaithEval double dissociation, modular \texttt{Gate}\,$\times$\,\texttt{CAD}, and
-necessary conditions (\texttt{NC-1}--\texttt{NC-5}):} On fresh \texttt{FaithEval-counterfactual} ($n=400$),
-1D steering is null ($+0.5$\,pp) while CAD wins ($+6.0$--$8.5$\,pp), and gating CAD with Dial~1
+(iii) \textbf{Cross-family Query-mediated downstream head circuit:} Freezing 7--8 downstream heads mediates
+72--90\% of the 1D steering gain across Pythia-6.9B, Qwen2.5-3B-Instruct, and Qwen2.5-7B-Instruct; under
+full-sequence all-position steering (\texttt{use\_cache=False}), freezing only Query ($Q$) mediates 89.5\%
+vs.\ $-2.6\%$ for $K{+}V$ on Pythia-6.9B MHA and 112.5\% vs.\ $+6.0\%$ for $K{+}V$ ($+0.7\%$ random-$Q$,
+$p<10^{-4}$, 7/7 bit-exact shams) on Qwen2.5-3B-Instruct GQA.
+(iv) \textbf{Public FaithEval double dissociation, Unified 3-Way Router, and necessary conditions
+(\texttt{NC-1}--\texttt{NC-5}):} On fresh \texttt{FaithEval-counterfactual} ($n=400$), 1D steering is null
+($+0.5$\,pp) while CAD wins ($+6.0$--$8.5$\,pp), and gating CAD with Dial~1
 (\texttt{Ours\_ridge Gate}\,$\times$\,\texttt{CAD}) retains the full gain with 100.0\% agreement (0.0\%
 flips) on irrelevant and no-context arms; fair CAST also matches ridge gating once given irrelevant
 negatives. On \texttt{FaithEval-inconsistent} ($n=200$, two conflicting in-context documents), the
 pattern reverses: CAD is null (13.5\%, $+0.0$\,pp) while gated 1D steering reaches 99.0\% ($+85.5$\,pp,
-$p<10^{-4}$) at 98.0\% consistent preservation. On 7B non-string 1-step reasoning audits, Dial~1
+$p<10^{-4}$) at 98.0\% consistent preservation---and holds on strictly non-duplicate
+\texttt{consistent\_distinct} controls (AUROC 0.995, 2.0\% FP, 95.0\% acc / 98.0\% unchanged vs.\
+\texttt{CAST\_fair} 80.5\%, $+14.0$\,pp, $p<10^{-4}$). Over 600 pooled \texttt{31D+31G} prompts, a single
+Unified 3-Way Router at B24 achieves 99.0\% routing macro-accuracy and 92.7\% end-to-end accuracy (vs.\
+79.2\% native / 77.7\% CAD, within 1.0\,pp of oracle 93.7\%) with 83.3\% 1-pass compute. On 7B non-string 1-step reasoning audits, Dial~1
 generalizes (\texttt{Gate\_3tier} 84.4\% vs.\ 67.8\% \texttt{CAST\_fair}) while Dial~2 stays null
 ($+0.0$\,pp vs.\ $+15.6$\,pp for 4-shot prompting). Together with multi-turn sycophancy and CoT-start
 stress tests, these results define five necessary conditions (\texttt{NC-1}--\texttt{NC-5}).
@@ -157,8 +168,9 @@ mean half-difference on discovery verified prompts, $g \in [-1,1]$ is a continuo
 Every stage enforces strict subject disjointness, bit-exact \texttt{torch.equal} sham checks (zero-delta
 replay, zero-delta head freezing, and $\alpha=0$ CAD identity), 48/48 Pythia parity
 ($\max|\Delta|=0.0000$), subject-clustered bootstrap 95\% CIs (20{,}000 draws), two-sided sign-flip
-permutation $p$-values (50{,}000 draws), and SHA-256 checksums across all 23 archived experimental runs
-(\texttt{29a--31g}, including \texttt{31d\_gate\_cad}; 81/81 unit tests passing).
+permutation $p$-values (50{,}000 draws), and SHA-256 checksums across all 25 archived experimental runs
+(\texttt{29a--31i}, including \texttt{31d\_gate\_cad}; 90/90 unit tests passing across
+\texttt{phase29}--\texttt{phase31}: $23+23+44$).
 
 \section{Results: The Sensor--Actuator--Query circuit}
 
@@ -287,10 +299,11 @@ compared with $-0.2$--2.1\% for matched random heads.
 
 \begin{table}[t]
 \centering\small
-\caption{Downstream head blockade and all-position $Q/K/V/KV$ mediation (Stages~30B, 30D, 31C, 31E).
-Under full-sequence all-position steering (\texttt{R2\_all\_pos}, all $\sim$371 tokens steered,
-\texttt{use\_cache=False}), freezing only $Q$ mediates 89.5\% while freezing $K{+}V$ across all
-positions mediates $-2.6\%$ ($p=0.0000$).}
+\caption{Downstream head blockade and all-position $Q/K/V/KV$ mediation across MHA (Pythia-6.9B) and GQA
+(Qwen2.5-3B-Instruct) families (Stages~30B, 30D, 31C, 31E, 31I). Under full-sequence all-position
+steering (\texttt{R2\_all\_pos}, \texttt{use\_cache=False}), freezing only $Q$ mediates 89.5\% on
+Pythia-6.9B (vs.\ $-2.6\%$ for $K{+}V$) and 112.5\% on Qwen2.5-3B GQA (vs.\ $+6.0\%$ for $K{+}V$,
+$+0.7\%$ random-$Q$; $p<10^{-4}$, 7/7 bit-exact shams).}
 \label{tab:mediation}
 \begin{tabular}{llrrrrr}
 \toprule
@@ -300,6 +313,10 @@ Pythia-6.9B (Top-7) & 31C last-tok ($n=128$) & 72.1\% & \textbf{70.6\%} & $-0.9\
 Pythia-6.9B (Top-7) & 31E \texttt{R1\_last} ($n=64$) & 71.7\% & \textbf{69.9\%} & $-0.6\%$ & $+6.2\%$ / $+5.5\%$ & $+0.3\%$ (Out) / $-0.2\%$ ($Q$) \\
 \textbf{Pythia-6.9B (Top-7)} & \textbf{31E \texttt{R2\_all\_pos} ($n=64$)} & \textbf{82.8\%} & \textbf{89.5\%} & $-2.1\%$ & $+7.0\%$ / $\mathbf{-2.6\%}$ & $-0.2\%$ (Out) / $+1.7\%$ ($Q$) \\
 Pythia-6.9B (Top-7) & 31E \texttt{R3\_query} ($n=64$) & 67.9\% & \textbf{75.7\%} & $-4.3\%$ & $+1.2\%$ / $-0.1\%$ & $+5.1\%$ ($Q$) \\
+\midrule
+Qwen2.5-3B GQA (Top-8) & 31I \texttt{R1\_last} ($n=64$) & 87.4\% & \textbf{83.6\%} & $-0.8\%$ & $+12.2\%$ / $+11.7\%$ & $+2.2\%$ (Out) / $+1.1\%$ ($Q$) \\
+\textbf{Qwen2.5-3B GQA (Top-8)} & \textbf{31I \texttt{R2\_all\_pos} ($n=64$)} & \textbf{87.7\%} & \textbf{112.5\%} & $-7.1\%$ & $+11.8\%$ / $\mathbf{+6.0\%}$ & $-0.3\%$ (Out) / $+0.7\%$ ($Q$) \\
+Qwen2.5-3B GQA (Top-8) & 31I \texttt{R3\_query} ($n=64$) & 89.8\% & \textbf{112.0\%} & $-6.9\%$ & $+13.0\%$ / $+6.9\%$ & $-0.5\%$ (Out) / $+0.6\%$ ($Q$) \\
 Qwen2.5-3B (Top-8) & 30B \texttt{[chat]} / \texttt{[raw]} ($n=32$) & 90.4\% / 73.9\% & --- & --- & --- & 1.6\% / 2.1\% (Out) \\
 Qwen2.5-7B (Top-8) & 30D \texttt{[chat]} ($n=32$) & 76.5\% & --- & --- & --- & 1.7\% (Out) \\
 \bottomrule
@@ -313,16 +330,37 @@ across \emph{all} $\sim$371 token positions (\texttt{R2\_all\_pos}) and across t
 (Figure~\ref{fig:qkv}). Even when prefix $K$ and $V$ were fully steered, freezing only $Q$ mediated
 \textbf{89.5\%} $[78.9,103.6]$ (dropping accuracy 98.4\%$\to$84.4\%), while freezing $K{+}V$ across all
 371 positions mediated $-2.6\%$ $[-7.8,+1.9]$ (accuracy unchanged at 98.4\%; every contrast against $Q$:
-$p=0.0000$ on margin, $p\le 0.004$ on accuracy). Thus the 1D actuator operates strictly as an
-attention-routing Query signal redirecting late retrieval heads.
+$p=0.0000$ on margin, $p\le 0.004$ on accuracy).
+
+Stage~31I replicated this full-sequence all-position test across architectural families on
+\texttt{Qwen2.5-3B-Instruct [chat]} (Qwen2 GQA: 36 layers, 16 $Q$ heads, 2 $KV$ heads, $n=64$, mean
+$T=361$ tokens, \texttt{use\_cache=False}; Figure~\ref{fig:qkv_qwen}). To prevent cross-head leakage
+inside GQA groups, $K$ and $V$ were frozen strictly \emph{after} \texttt{repeat\_kv} ($n_{\text{rep}}=8$)
+on the exact target head index inside wrapped \texttt{Qwen2Attention.forward} across layers B29--B36,
+passing all 7/7 bit-exact \texttt{torch.equal} shams ($\max|\Delta|=0.0$). Under \texttt{R2\_all\_pos},
+freezing Top-8 $Q$ mediated \textbf{112.5\%} $[103.6,121.6]$ (vs.\ 87.7\% Full Out), whereas freezing
+$K$ ($-7.1\%$), $V$ ($+11.8\%$), $K{+}V$ ($+6.0\%$ $[2.9,9.8]$), and Rand-8 $Q$ ($+0.7\%$) had minimal
+effect (every contrast against $Q$: $p<10^{-4}$). \texttt{R1\_last} ($Q=83.6\%$ vs.\ $KV=+11.7\%$) and
+\texttt{R3\_query\_span} ($Q=112.0\%$ vs.\ $KV=+6.9\%$) matched identically. Thus Query-exclusive
+mediation generalizes across both GPT-NeoX MHA and Qwen2 GQA architectures.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/phase31e-qkv-allpos.png}
-\caption{Stage~31E all-position full-sequence $Q/K/V/KV$ mediation on Pythia-6.9B ($n=64$,
+\caption{Stage~31E all-position full-sequence $Q/K/V/KV$ mediation on Pythia-6.9B MHA ($n=64$,
 \texttt{use\_cache=False}). Query-only dominance persists under all-position steering (\texttt{R2}:
 $Q=89.5\%$ vs.\ $KV=-2.6\%$, $p=0.0000$).}
 \label{fig:qkv}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase31i-qkv-qwen.png}
+\caption{Stage~31I cross-family all-position full-sequence $Q/K/V/KV$ mediation on
+\texttt{Qwen2.5-3B-Instruct} GQA ($n=64$, \texttt{use\_cache=False}, post-\texttt{repeat\_kv} exact
+per-head freezing, 7/7 bit-exact shams). Under \texttt{R2\_all\_pos}, $Q=112.5\%$ vs.\ $KV=+6.0\%$ and
+Rand-8 $Q=+0.7\%$ ($p<10^{-4}$).}
+\label{fig:qkv_qwen}
 \end{figure}
 
 \section{Scope boundaries, public benchmarks, and baselines}
@@ -463,6 +501,75 @@ while \texttt{ours\_gated\_steer} reaches 99.0\% ($+85.5$\,pp) with 98.0\% consi
 \label{fig:faitheval_inc}
 \end{figure}
 
+\subsection{Non-duplicate \texttt{consistent\_distinct} control and Unified 3-Way Router (Stage~31H)}
+Stage~31H directly closes two potential reviewer objections on \texttt{Qwen2.5-3B-Instruct [chat]}
+(2/2 bit-exact shams; Table~\ref{tab:router}, Figure~\ref{fig:router}).
+
+\paragraph{Part A: Non-duplicate \texttt{consistent\_distinct} control ($n=200$).}
+To test whether Stage~31G's Dial~1 gate relied on exact-duplicate detection (\texttt{doc1+doc1}),
+we replaced duplicated consistent documents with strictly non-duplicate sentence/clause-reordered and
+neutrally framed passages (248/248 = 100.0\% verified non-duplicate, 100\% target answer preserved,
+mean normalized edit difference 0.68, range 0.10--0.95). Trained on \texttt{consistent\_distinct}
+negatives, \texttt{Ours\_ridge@B24} achieved \textbf{98.5\%} \texttt{inconsistent} accuracy and
+\textbf{95.0\%} \texttt{consistent\_distinct} accuracy (\textbf{98.0\%} unchanged, 2.0\% FP, AUROC
+\textbf{0.995}, Bal3 98.8\%, 100.0\% \texttt{no\_context} unchanged), outperforming
+\texttt{CAST\_fair@B26} (80.5\% acc / 84.0\% unchanged, 16.0\% FP, AUROC 0.976) by \textbf{$+14.0$\,pp}
+($[+8.5,+19.5]$, $p<10^{-4}$). Honestly noting transfer limits, when that same \texttt{consistent\_distinct}-trained
+gate was evaluated unadapted on unseen \texttt{consistent\_dup}, FP rose to 24.5\% (73.0\% acc / 75.5\%
+unchanged), confirming that negative-distribution coverage governs gate generalization.
+
+\paragraph{Part B: Unified 3-Way Multi-Regime Router over 600 pooled \texttt{31D+31G} prompts.}
+We trained a single 3-class Ridge router strictly on 288 discovery prompts ($48\times 3$ from 31D +
+$48\times 3$ from 31G; 4-fold item-grouped CV locked B24) to route 600 unopened confirmatory prompts
+across \{\texttt{Native}, \texttt{Dial~2}, \texttt{CAD $\alpha=1.0$}\}, with matched system prompts
+within each benchmark to prevent prompt shortcuts. The unified router reached \textbf{99.0\%} 3-way
+routing macro-accuracy (98.8\% 5-regime macro-accuracy: 100\% \texttt{cf\_conflict}$\to$CAD, 98\%
+\texttt{inconsistent}$\to$Dial~2, 96\% \texttt{consistent\_distinct} / 100\% \texttt{irrel\_context} /
+100\% \texttt{no\_context}$\to$Native). End-to-end pooled accuracy reached \textbf{92.7\%} versus
+79.2\% \texttt{always\_native} ($+13.5$\,pp, $p<10^{-4}$), 77.7\% \texttt{always\_cad\_a10} ($+15.0$\,pp,
+$p<10^{-4}$), and 38.5\% \texttt{always\_dial2\_ungated} ($+54.2$\,pp, $p<10^{-4}$), within 1.0\,pp of
+\texttt{oracle\_router} (93.7\%), with \textbf{99.0\%} non-conflict preservation and \textbf{83.3\%}
+single-pass inference (1.17 avg passes vs.\ 1.67 for always-CAD).
+
+\begin{table}[t]
+\centering\small
+\caption{Stage~31H on \texttt{Qwen2.5-3B-Instruct [chat]}. Top (Part~A, $n=200$): strictly non-duplicate
+\texttt{consistent\_distinct} control (mean edit diff 0.68). Bottom (Part~B, $n=600$ pooled
+\texttt{31D+31G}): Unified 3-Way Router @ B24 (99.0\% routing macro-acc) vs.\ single-regime baselines
+and oracle.}
+\label{tab:router}
+\begin{tabular}{lrrrrrr}
+\toprule
+\multicolumn{7}{l}{\emph{Part A: Non-duplicate \texttt{consistent\_distinct} control ($n=200$)}} \\
+Method & \texttt{inc} Acc & \texttt{cons\_dist} Acc & \texttt{cons\_dist} Unch. & FP (\texttt{dist} / \texttt{dup}) & AUROC (\texttt{dist}) & \texttt{no\_ctx} Unch. \\
+\midrule
+\texttt{native} & 13.5\% & 96.5\% & 100.0\% & --- & --- & 100.0\% \\
+\texttt{ungated\_steer} & 100.0\% & 0.0\% & 2.0\% & --- & --- & 28.5\% \\
+\texttt{cast\_fair} (B26) & 97.0\% & 80.5\% & 84.0\% & 16.0\% / 6.5\% & 0.976 & 100.0\% \\
+\textbf{\texttt{ours\_gated\_steer} (B24)} & \textbf{98.5\%} & \textbf{95.0\%} & \textbf{98.0\%} & \textbf{2.0\%} / 24.5\% & \textbf{0.995} & \textbf{100.0\%} \\
+\midrule
+\multicolumn{7}{l}{\emph{Part B: Pooled 3-Way Policy Comparison over 600 \texttt{31D+31G} confirmatory prompts}} \\
+Policy & \texttt{cf\_conf} & \texttt{incons.} & \texttt{cons\_dist} & Non-Conf Pres (400) & \textbf{Pooled E2E (600)} & 1-Pass / Avg Passes \\
+\midrule
+\texttt{always\_native} & 59.0\% & 19.0\% & 97.0\% & 100.0\% & 79.2\% & 100.0\% / 1.00 \\
+\texttt{always\_cad\_a10} & 65.0\% & 17.0\% & 98.0\% & 96.2\% & 77.7\% & 33.3\% / 1.67 \\
+\texttt{always\_dial2\_ungated} & 33.0\% & 100.0\% & 0.0\% & 25.2\% & 38.5\% & 100.0\% / 1.00 \\
+\textbf{\texttt{unified\_router} (B24)} & \textbf{65.0\%} & \textbf{98.0\%} & \textbf{93.0\%} & \textbf{99.0\%} & \textbf{92.7\%} & \textbf{83.3\% / 1.17} \\
+\texttt{oracle\_router} & 65.0\% & 100.0\% & 97.0\% & 100.0\% & 93.7\% & 83.3\% / 1.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase31h-unified-router.png}
+\caption{Stage~31H on \texttt{Qwen2.5-3B-Instruct [chat]}: (left) Part~A non-duplicate
+\texttt{consistent\_distinct} control ($n=200$, AUROC 0.995, $+14.0$\,pp over \texttt{CAST\_fair});
+(right) Part~B Unified 3-Way Router @ B24 across 600 pooled \texttt{31D+31G} prompts (99.0\% routing
+macro-acc, 92.7\% E2E vs.\ 79.2\% native / 77.7\% CAD, 83.3\% 1-pass compute).}
+\label{fig:router}
+\end{figure}
+
 \subsection{Non-string 1-step reasoning audits at 3B vs.\ 7B (Stages~31A and 31F)}
 When audits require 1-step arithmetic or semantic inference with zero literal string overlap
 (\texttt{exact\_string\_regex} = 0.0\%), Stage~31A ($n=64$) showed that \texttt{Qwen2.5-3B-Instruct}'s
@@ -533,8 +640,8 @@ Condition & Requirement & Empirical dissociation (Pass vs.\ Fail) & Evidence \\
   Semantic 1-step unlocked at 7B (B22 Sel.\ 81.2--96.9\%, Gate 84.4\%); fails on 3B 1-step (46.9\%) and 7B arith (50.0\%). &
   \texttt{29I}, \texttt{31A}, \texttt{31F} \\
 \textbf{NC-2: In-context competition} & Competing evidence sources must coexist in context for Query routing. &
-  Two-doc \texttt{FaithEval-inconsistent}: gated 1D = 99.0\% ($+85.5$\,pp), CAD = 13.5\%; vs.\ \texttt{FaithEval-cf}: 1D null ($+0.5$\,pp), CAD wins ($+6.0$--$8.5$\,pp). &
-  \texttt{31D}, \texttt{31E}, \texttt{31G} \\
+  Two-doc \texttt{FaithEval-inconsistent}: gated 1D = 99.0\% ($+85.5$\,pp), CAD = 13.5\%; vs.\ \texttt{FaithEval-cf}: 1D null ($+0.5$\,pp), CAD wins ($+6.0$--$8.5$\,pp); unified 3-way router = 92.7\% E2E. &
+  \texttt{31D}, \texttt{31E}, \texttt{31G--I} \\
 \textbf{NC-3: Structured/chat readout} & Prompt format must align with answer commitment at the target token. &
   ChatML single-word (\texttt{C3}) amplifies 1D ablation 5.3$\times$ and leverage 6.5$\times$; open-prose framing (\texttt{C1}/\texttt{C2}) collapses swing to $\approx 0$. &
   \texttt{30B}, \texttt{30C}, \texttt{30D} \\
@@ -576,27 +683,25 @@ Method family & Mechanism & Strength & Limitation / Our contrast \\
 \textbf{CAD} \citep{shi2023cad} & 2-pass output logit contrast & $+6.0$--$8.5$\,pp on context-vs-memory (\texttt{FaithEval-cf}) & 15.7--32.8\% \texttt{irrel} flips (fixed by our \texttt{Gate}\,$\times$\,\texttt{CAD}) and null ($+0.0$\,pp) on 2-doc \texttt{FaithEval-inc} (31G). \\
 \textbf{Static steering} (CAA, ITI, RepE) & Unconditional 1D residual addition & Simple 1-pass control & Always harms non-target preservation ($-6.2$ to $-25.0$\,pp); lacks \texttt{NC-1}--\texttt{NC-5} scope map. \\
 \textbf{Retrieval heads} \citep{wu2024retrieval,jin2024cutting} & Head identification / pruning & Locates conflict & Does not link a mid-layer sensor + late 1D vector causally into Query-exclusive ($Q$) routing. \\
-\textbf{Ours (Sensor--Actuator--Query)} & 3-tier Dial~1 guard $\to$ Dial~2 (1D $\to Q$) or CAD & $+85.5$\,pp on 2-doc \texttt{FaithEval-inc} (1~pass); 0.0\% \texttt{irrel} flip with \texttt{Gate}\,$\times$\,\texttt{CAD}; 89.5\% $Q$-only mediation & Requires \texttt{NC-1}--\texttt{NC-5}; does not replace 4-shot rule induction (31F) or override $-20$\,logit RLHF sycophancy (30A). \\
+\textbf{Ours (Sensor--Actuator--Query)} & 3-tier Dial~1 guard / 3-way router $\to$ Dial~2 (1D $\to Q$) or CAD & $+85.5$\,pp on 2-doc \texttt{FaithEval-inc} (1~pass); 92.7\% pooled E2E (83.3\% 1-pass); 89.5--112.5\% $Q$-only mediation (MHA+GQA) & Requires \texttt{NC-1}--\texttt{NC-5}; does not replace 4-shot rule induction (31F) or override $-20$\,logit RLHF sycophancy (30A). \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Limitations.}
-(i) We did not evaluate $\ge 3$ competing in-context sources or models above 7.6B parameters.
-(ii) In Stage~31G, the length-matched \texttt{consistent} control arm uses duplicated document blocks
-(\texttt{doc1+doc1} or \texttt{doc2+doc2}); evaluating naturally distinct yet consistent multi-document
-pairs remains future work.
-(iii) We validated \texttt{Dial~1}\,$\times$\,\texttt{CAD} (31D) and \texttt{Dial~1}\,$\times$\,\texttt{Dial~2}
-(31G) on their respective benchmarks; training a single multi-class router over a pooled mixture of both
-benchmarks remains future work.
-(iv) Single-layer 1D steering cannot replace few-shot rule induction on non-string 1-step reasoning
-(Stage~31F) or overcome $-20$\,logit multi-turn RLHF sycophancy (Stage~30A); multi-layer or training-time
+(i) Stage~31H's \texttt{consistent\_distinct} control uses sentence/clause reordering plus neutral
+framing rather than independently human-authored consistent passages, and shows 24.5\% FP when
+transferred unadapted to unseen \texttt{consistent\_dup}, highlighting that gate generalization depends
+on negative-distribution coverage.
+(ii) Evaluating $\ge 3$ competing in-context sources and models above 7.6B parameters remains open.
+(iii) Single-layer 1D steering still cannot replace 4-shot rule induction on non-string 1-step reasoning
+(Stage~31F) or override $-20$\,logit multi-turn RLHF sycophancy (Stage~30A); multi-layer or training-time
 interventions remain open.
 
 \section{Reproducibility and archived artifacts}
-All code, locked plans, unit tests (81/81 passing across \texttt{phase29}--\texttt{phase31}), and
-SHA-256 checksums for all 23 archived experimental runs (\texttt{29a--29i}, \texttt{30a--30e},
-\texttt{31a--31g}, and \texttt{31d\_gate\_cad}) are available in the repository at
+All code, locked plans, unit tests (90/90 passing across \texttt{phase29}--\texttt{phase31}: $23+23+44$),
+and SHA-256 checksums for all 25 archived experimental runs (\texttt{29a--29i}, \texttt{30a--30e},
+\texttt{31a--31i}, and \texttt{31d\_gate\_cad}) are available in the repository at
 \url{https://github.com/KhangTranManh/Self-Correction-Model}.
 
 \bibliographystyle{plainnat}
@@ -604,7 +709,7 @@ SHA-256 checksums for all 23 archived experimental runs (\texttt{29a--29i}, \tex
 
 \appendix
 \section{Archived SHA-256 manifest (Phases 29--31)}
-All 23 experimental archives verified via \texttt{phase24.prepare.verify\_sums}:
+All 25 experimental archives verified via \texttt{phase24.prepare.verify\_sums}:
 \texttt{29a} (\texttt{1577a4d5}), \texttt{29b} (\texttt{ef36ec75}), \texttt{29c} (\texttt{6900f632}),
 \texttt{29d} (\texttt{179409af}), \texttt{29e} (\texttt{bd380e4e}), \texttt{29f} (\texttt{09c59fce}),
 \texttt{29g} (\texttt{ba447027}), \texttt{29h} (\texttt{e80c7560}), \texttt{29h2} (\texttt{5a1f839a}),
@@ -612,7 +717,8 @@ All 23 experimental archives verified via \texttt{phase24.prepare.verify\_sums}:
 \texttt{30c} (\texttt{0108a6eb}), \texttt{30d} (\texttt{133dd3a2}), \texttt{30e} (\texttt{d76354a7}),
 \texttt{31a} (\texttt{a0fcca28}), \texttt{31b} (\texttt{4f441bfd}), \texttt{31c} (\texttt{4cd90fbc}),
 \texttt{31d} (\texttt{d2c583cf}), \texttt{31d\_gate\_cad} (\texttt{d1375910}),
-\texttt{31e} (\texttt{c7dc4508}), \texttt{31f} (\texttt{26696e99}), and
-\texttt{31g} (\texttt{3794be24}).
+\texttt{31e} (\texttt{c7dc4508}), \texttt{31f} (\texttt{26696e99}),
+\texttt{31g} (\texttt{3794be24}), \texttt{31h} (\texttt{d061d33f}, bundle \texttt{5c1b804a}), and
+\texttt{31i} (\texttt{b6db652c}).
 
 \end{document}

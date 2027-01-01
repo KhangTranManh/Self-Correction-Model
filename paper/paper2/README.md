@@ -2,14 +2,14 @@
 
 **Title:** *Task-Conditional Evidence Arbitration in Language Models: A Sensor–Actuator–Query Circuit and Its Empirical Boundaries*  
 **Author:** Manh Khang Tran (Independent researcher)  
-**Status:** Preprint (December 2026) — backed by 23 SHA-256 verified experimental archives (`phase29`–`phase31`) and `81/81` passing unit tests.
+**Status:** Preprint (December 2026) — backed by 25 SHA-256 verified experimental archives (`phase29`–`phase31`) and `90/90` passing unit tests (`23 + 23 + 44`).
 
 ## Files
 - `main.tex` — Camera-ready LaTeX source (`11pt article`, `booktabs`, `plainnat`, ready for Overleaf / arXiv / Zenodo).
 - `refs.bib` — 16 formatted BibTeX citations.
 - `main.html` — Exact HTML/CSS print twin of `main.tex` for zero-TeX PDF builds.
-- `main.pdf` — Compiled preprint PDF (7 figures, 6 tables, Appendix A SHA-256 manifest).
-- `figures/` — All 7 publication figures copied from `phase30/figures/` and `phase31/figures/`.
+- `main.pdf` — Compiled preprint PDF (9 figures, 7 tables, Appendix A SHA-256 manifest).
+- `figures/` — All 9 publication figures copied from `phase30/figures/` and `phase31/figures/`.
 
 ## Rebuilding the PDF
 
